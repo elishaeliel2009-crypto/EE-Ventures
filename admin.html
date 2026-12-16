@@ -1,38 +1,24 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EE Admin</title>
-<style>body{font-family:Arial;padding:16px;background:#f6f6f6}input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;background:#fff}button{padding:12px;border:0;border-radius:10px;font-weight:800;width:100%;margin:6px 0}.green{background:#0d4a2e;color:#fff}.yellow{background:#ffcc29}.card{background:#fff;padding:12px;border-radius:14px;margin:10px 0}.card img{width:100%;height:140px;object-fit:cover;border-radius:10px}</style>
-</head><body>
-<h2>EE Admin 🔒</h2>
-<div id="login"><p>Enter Passcode (First time: 1234)</p><input id="pass" type="password" placeholder="Passcode"><button class="green" onclick="login()">Login</button></div>
-<div id="panel" style="display:none">
-<h3>Add / Edit Product</h3>
-<select id="cat"><option>Agri</option><option>Fashion</option><option>Books</option><option>Movies</option></select>
-<input id="name" placeholder="Product Name e.g. Ladies Dress - Red">
-<input id="price" type="number" placeholder="Price in UGX e.g. 40000">
-<input id="img" placeholder="Photo Link - paste ImgBB / Drive link OR leave empty for default">
-<input id="sizes" placeholder="Sizes comma separated e.g. S,M,L,XL or 1kg,5kg">
-<input id="colors" placeholder="Colours e.g. Red,Black,Blue">
-<input id="link" placeholder="Book/Movie Drive Link (optional)">
-<select id="stock"><option value="IN">IN STOCK</option><option value="OUT">OUT OF STOCK</option></select>
-<button class="green" onclick="saveProduct()">SAVE PRODUCT - LIVE INSTANTLY</button>
-<hr><h3>Change Passcode</h3>
-<input id="newPass" placeholder="New Passcode"><button class="yellow" onclick="changePass()">Change & Save Passcode</button>
-<hr><h3>Your Products</h3><div id="list"></div>
-<p style="font-size:12px;color:#666">Tip for Photos: Go to imgbb.com > Upload photo > Copy Link > Paste in Photo Link box above. For Books/Movies big files: Upload to Google Drive > Share > Copy Link > Paste in Drive Link box.</p>
-</div>
-<script>
-let PASS=localStorage.getItem('ee_pass')||'1234';
-function login(){ if(document.getElementById('pass').value===PASS){document.getElementById('login').style.display='none';document.getElementById('panel').style.display='block';renderList();} else alert('Wrong passcode'); }
-function changePass(){let n=document.getElementById('newPass').value;if(!n)return alert('Type new passcode');localStorage.setItem('ee_pass',n);PASS=n;alert('Passcode changed and saved! New: '+n);}
-function getProducts(){return JSON.parse(localStorage.getItem('ee_products')||'[]');}
-function saveProduct(){
- let p={id:Date.now(),cat:document.getElementById('cat').value,name:document.getElementById('name').value,price:Number(document.getElementById('price').value),stock:document.getElementById('stock').value,img:document.getElementById('img').value||'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600',sizes:document.getElementById('sizes').value.split(',').map(s=>s.trim()).filter(Boolean),colors:document.getElementById('colors').value.split(',').map(s=>s.trim()).filter(Boolean),link:document.getElementById('link').value};
- if(!p.name||!p.price) return alert('Add Name and Price');
- if(!p.sizes.length) p.sizes=['One Size']; if(!p.colors.length) p.colors=['-'];
- let arr=getProducts();arr.push(p);localStorage.setItem('ee_products',JSON.stringify(arr));alert('Saved! Now open Shop - it is live on this phone. For all phones, do Firebase step below.');renderList();
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Admin</title><link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script></head><body>
+<header><h1>EE ADMIN</h1></header><div class="section">
+<h3>📢 General Update</h3><input id="annText" placeholder="e.g. Free delivery in Kampala this week!"><button onclick="saveAnn()">Save Update</button> <button onclick="clearAnn()" style="background:red">Clear</button>
+<h3>➕ Add Product to a Section</h3>
+<select id="pSection"><option value="xposits">EE Xposits - Fashion</option><option value="vencasts">EE Vencasts - Movies</option><option value="olebooks">EE Ole Books</option><option value="agrofarm">EE Agrofarm</option></select>
+<input id="pname" placeholder="Product / Movie / Book / Farm product name"><input id="pprice" type="number" placeholder="Price UGX"><input id="ptype" placeholder="Type - e.g. Dress Large / Digital PDF / Tray of Eggs / 1kg BSF"><input id="pimg" placeholder="Image link OR Video link for Vencasts"><textarea id="pdesc" placeholder="Description, quantity info, location, etc."></textarea>
+<button onclick="addProduct()">Add Product</button>
+<h3>📦 All Products</h3><div id="list"></div><h3>⭐ Reviews</h3><div id="revList"></div><h3>🧾 Orders</h3><div id="ordList"></div>
+</div><script>
+async function saveAnn(){await db.collection('settings').doc('announcement').set({text:document.getElementById('annText').value});alert('Saved');}
+async function clearAnn(){await db.collection('settings').doc('announcement').set({text:''});alert('Cleared');}
+async function addProduct(){let section=document.getElementById('pSection').value,name=document.getElementById('pname').value,price=Number(document.getElementById('pprice').value),type=document.getElementById('ptype').value,image=document.getElementById('pimg').value,desc=document.getElementById('pdesc').value; if(!name||!price) return alert('Name + Price'); await db.collection('products').add({section,name,price,type,image,video:image,desc}); alert('Added to '+section); load();}
+async function load(){
+ let s=await db.collection('products').get();let h='';s.forEach(d=>{let p=d.data();h+=`<div class="card"><b>[${p.section}] ${p.name}</b> - UGX ${p.price} - ${p.type||''}<br><button onclick="delP('${d.id}')" style="background:red">Delete</button></div>`});document.getElementById('list').innerHTML=h;
+ let r=await db.collection('reviews').orderBy('createdAt','desc').limit(20).get();let rh='';r.forEach(d=>{let v=d.data();rh+=`<div class="card">${v.product} - ${v.name} ${'★'.repeat(v.rating)}<br>${v.text}<br>${v.email||''} ${v.phone||''}<br><button onclick="delR('${d.id}')" style="background:red">Delete</button></div>`});document.getElementById('revList').innerHTML=rh||'No reviews';
+ let o=await db.collection('orders').orderBy('createdAt','desc').limit(20).get();let oh='';o.forEach(d=>{let v=d.data();oh+=`<div class="card">${v.product} x ${v.qty} - ${v.name} - ${v.loc} - ${v.phone} - ${v.email}</div>`});document.getElementById('ordList').innerHTML=oh||'No orders';
 }
-function del(id){let arr=getProducts().filter(x=>x.id!==id);localStorage.setItem('ee_products',JSON.stringify(arr));renderList();}
-function toggle(id){let arr=getProducts();let p=arr.find(x=>x.id===id);p.stock=p.stock==='IN'?'OUT':'IN';localStorage.setItem('ee_products',JSON.stringify(arr));renderList();}
-function renderList(){let arr=getProducts();document.getElementById('list').innerHTML=arr.map(p=>`<div class="card"><img src="${p.img}"><b>${p.name}</b> - UGX ${p.price} - ${p.stock}<br><button class="yellow" onclick="toggle(${p.id})">Toggle IN / OUT</button><button style="background:#ff6666;color:#fff" onclick="del(${p.id})">Delete</button></div>`).join('')||'No products yet - add one above';}
+async function delP(id){if(confirm('Delete?')){await db.collection('products').doc(id).delete();load();}}
+async function delR(id){if(confirm('Delete review?')){await db.collection('reviews').doc(id).delete();load();}}
+load();
 </script></body></html>
