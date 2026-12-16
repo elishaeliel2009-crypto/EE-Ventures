@@ -8,19 +8,32 @@
 <div class="banner" id="banner"></div>
 <nav><a href="index.html">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html" class="active">Agrofarm</a></nav>
 
-<div class="section"><h2>📸 AI Chicken Doctor - Upload Photo</h2><p>Take photo of sick chicken, poop, or feed - AI will give advice</p>
-<input type="file" id="scanFile" accept="image/*" style="display:none">
-<div onclick="document.getElementById('scanFile').click()" style="border:2px dashed #0d4a2e;border-radius:16px;padding:26px;text-align:center;cursor:pointer;background:#f9fdf8"><div style="font-size:42px">📷</div><p><b>Click to upload photo</b></p></div>
+<div class="section"><h2>🩺 EE Animal Doctor - Symptom Checker</h2><p>We don't guess from photo alone. Tell us what you SEE, we tell you the disease.</p>
+<label>1. Which animal?</label><br>
+<select id="animal" onchange="showSymptoms()" style="width:100%;padding:12px;border-radius:10px;margin:8px 0"><option value="chicken">🐔 Chicken</option><option value="goat">🐐 Goat / Sheep</option><option value="pig">🐖 Pig</option><option value="cow">🐄 Cow</option></select>
+<label>2. What signs do you see? Tick all:</label><div id="symList" style="margin:8px 0"></div>
+<label>3. (Optional) Upload photo for vet to see on WhatsApp:</label><br>
+<input type="file" id="scanFile" accept="image/*">
+<button onclick="diagnose()" style="margin-top:10px">🔍 Diagnose Now</button>
 <div id="scanResult" style="display:none;margin-top:12px;padding:14px;background:#f0f5f0;border-radius:12px"></div></div>
 
-<div class="section"><h2>🤖 Ask EE AI</h2><input id="ai-input" placeholder="e.g. My chickens are coughing, what do I do?"><button onclick="askAI2()">Ask AI</button><div id="ai-msgs" style="margin-top:10px"></div></div>
+<div class="section"><h2>📚 Disease Library - Signs & Pictures</h2>
+<div class="grid">
+<div class="card"><img src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=600"><h3>🐔 Coccidiosis - Chicken</h3><p><b>Signs:</b> Bloody poop, sleepy, ruffled feathers, not eating, pale comb</p><p><b>Treatment:</b> Amprolium in water 5 days, clean dry litter</p></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1569396116180-210c182bedb8?w=600"><h3>🐔 Newcastle Disease</h3><p><b>Signs:</b> Twisted neck, gasping, green poop, sudden death, drop in eggs</p><p><b>Treatment:</b> No cure - Vaccinate! Isolate, give vitamins. Vaccinate chicks at day 14</p></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=600"><h3>🐐 Goat - Worms</h3><p><b>Signs:</b> Thin, pale eyes/gums, bottle jaw (swelling under jaw), rough coat, diarrhoea</p><p><b>Treatment:</b> Deworm with Albendazole, rotate grazing</p></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=600"><h3>🐖 Pig - African Swine Fever</h3><p><b>Signs:</b> High fever, red skin/ears, not eating, sudden death</p><p><b>Treatment:</b> No cure - Isolate + call vet URGENTLY. Disinfect pen</p></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=600"><h3>🐄 Cow - East Coast Fever</h3><p><b>Signs:</b> High fever, swollen lymph nodes, difficulty breathing, watery eyes</p><p><b>Treatment:</b> Call vet for Buparvaquone. Dip/spray ticks weekly</p></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=600"><h3>🐔 Chicken - Gumboro</h3><p><b>Signs:</b> White watery poop, shivering, pecking vent, sudden death 3-6 weeks old</p><p><b>Treatment:</b> No cure - Vaccinate at day 14 & 21. Give glucose + vitamins</p></div>
+</div></div>
 
+<div class="section"><h2>🤖 Ask EE AI</h2><input id="ai-input" placeholder="e.g. My chickens are coughing, what do I do?"><button onclick="askAI2()">Ask AI</button><div id="ai-msgs" style="margin-top:10px"></div></div>
 <div class="section"><input id="search" placeholder="Search farm products..." oninput="load()"></div>
 <div class="section"><div class="grid" id="products">Loading...</div></div>
 
 <div id="orderBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
 <button onclick="closeOrder()" style="float:right">X</button><h3 id="orderTitle">Order</h3>
-<input id="oQty" type="number" placeholder="Quantity - e.g. 2 trays / 5kg"><input id="oType" placeholder="Product type - e.g. Tray, Live Chicken, 1kg BSF, 25kg Frass"><input id="oName" placeholder="Your full name"><input id="oLoc" placeholder="Your location"><input id="oPhone" placeholder="Your phone / WhatsApp"><input id="oEmail" placeholder="Your email">
+<input id="oQty" type="number" placeholder="Quantity - e.g. 2 trays / 5kg"><input id="oType" placeholder="Product type"><input id="oName" placeholder="Your full name"><input id="oLoc" placeholder="Your location"><input id="oPhone" placeholder="Your phone / WhatsApp"><input id="oEmail" placeholder="Your email">
 <button onclick="sendOrder()">Send Order to WhatsApp + Email</button></div></div>
 
 <div id="revBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
@@ -32,22 +45,42 @@
 <script>
 const SECTION="agrofarm";
 let cur=null, curName="", curPrice=0, curRating=5;
+const SYMPTOMS={
+chicken:["Bloody poop","Green / white watery poop","Coughing / gasping / sneezing","Twisted neck","Not eating / sleepy","Drop in eggs","Swollen head / eyes","Lameness / cannot walk"],
+goat:["Diarrhoea","Thin / losing weight","Pale eyes / gums","Swelling under jaw","Coughing","Not eating","Hair loss / itching"],
+pig:["High fever","Red skin / ears","Not eating","Diarrhoea","Coughing","Sudden death","Lameness"],
+cow:["High fever","Not eating / not chewing","Diarrhoea","Swollen lymph nodes","Difficulty breathing","Drop in milk","Lameness"]
+};
+function showSymptoms(){let a=document.getElementById('animal').value;document.getElementById('symList').innerHTML=SYMPTOMS[a].map(s=>`<label style="display:block;padding:6px;background:#fff;border-radius:8px;margin:4px 0"><input type="checkbox" value="${s}"> ${s}</label>`).join('');}
+showSymptoms();
+function diagnose(){
+ let checks=[...document.querySelectorAll('#symList input:checked')].map(c=>c.value);
+ if(!checks.length) return alert('Tick at least 1 sign you see');
+ let a=document.getElementById('animal').value; let s=checks.join(', ').toLowerCase(); let diag="",treat="",urgent=false;
+ if(a=='chicken' && s.includes('bloody')){diag="⚠️ Likely COCCIDIOSIS";treat="Give Amprolium in drinking water for 5 days. Clean litter daily, keep dry. Isolate sick birds.";}
+ else if(a=='chicken' && (s.includes('twisted')||s.includes('green'))){diag="⚠️ Likely NEWCASTLE DISEASE - VERY DANGEROUS";treat="No cure. Isolate immediately, vaccinate healthy birds, give vitamins. Call vet.";urgent=true;}
+ else if(a=='chicken' && s.includes('coughing')){diag="⚠️ Likely Respiratory Infection / Flu";treat="Give garlic+ginger water, clean air, isolate. If swelling, give Tylosin from agrovet.";}
+ else if(a=='chicken' && s.includes('white watery')){diag="⚠️ Likely GUMBORO";treat="No cure. Give glucose + vitamins in water. Vaccinate next batch at day 14 & 21.";}
+ else if((a=='goat') && (s.includes('pale')||s.includes('swelling'))){diag="⚠️ Likely WORMS";treat="Deworm with Albendazole now. Repeat after 14 days. Give iron-rich leaves.";}
+ else if(a=='pig' && (s.includes('fever')||s.includes('red skin'))){diag="🚨 Possible AFRICAN SWINE FEVER - EMERGENCY";treat="Isolate NOW, do NOT move pigs, disinfect, call vet URGENTLY. No cure.";urgent=true;}
+ else if(a=='cow' && (s.includes('fever')||s.includes('lymph'))){diag="⚠️ Likely EAST COAST FEVER / TICK FEVER";treat="Call vet for Buparvaquone injection. Dip/spray ticks weekly.";urgent=true;}
+ else {diag="⚠️ General Infection / Stress";treat="Isolate animal, give clean water + vitamins, clean pen, observe 24h. If worse, call vet.";}
+ let f=document.getElementById('scanFile').files[0];
+ let r=document.getElementById('scanResult'); r.style.display='block';
+ r.innerHTML=`<b>Animal:</b> ${a}<br><b>Signs you ticked:</b> ${checks.join(', ')}<br><br><h3>${diag}</h3><p>${treat}</p><p><small>This is farm advice, not a vet diagnosis. For serious cases contact vet.</small></p><a href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('EE Doctor Result: '+diag+' | Signs: '+checks.join(', ')+' | Animal: '+a)}" target="_blank">→ Send result + photo to Vet on WhatsApp</a>`;
+}
 async function loadBanner(){let d=await db.collection('settings').doc('announcement').get(); if(d.exists&&d.data().text){let b=document.getElementById('banner');b.style.display='block';b.textContent='📢 '+d.data().text;}}
 function askAI2(){
  let q=document.getElementById('ai-input').value; if(!q) return;
  let m=document.getElementById('ai-msgs'); m.innerHTML+=`<div style="background:#0d4a2e;color:#fff;padding:10px;border-radius:10px;margin:6px 0">${q}</div>`;
  let a=""; let l=q.toLowerCase();
  if(l.includes('bsf')) a="BSF: 1kg starter larvae UGX 15k, market waste, 14 days. Harvest 3-4kg. Want Starter Kit?";
- else if(l.includes('chicken')||l.includes('disease')||l.includes('cough')) a="Isolate sick bird, give ginger+garlic water, clean litter. If blood in poop = coccidiosis. Upload photo above for AI Doctor.";
+ else if(l.includes('chicken')||l.includes('disease')||l.includes('cough')) a="Use the Doctor above: pick animal + tick signs. Or: Isolate, ginger+garlic water, clean litter.";
  else if(l.includes('egg')||l.includes('price')) a="Eggs tray UGX 35k, BSF 1kg UGX 15k, Frass 25kg UGX 25k, Starter Kit UGX 80k.";
  else if(l.includes('feed')) a="Mix 40% BSF + 60% maize bran + mukene. Cuts feed cost by 40%.";
  else { a="I could not answer well. I have sent a summary to EE Ventures on WhatsApp. They will reply."; let msg=`Hello EE Ventures, AI could not answer: "${q}". Customer needs help.`; window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank'); }
  m.innerHTML+=`<div style="background:#f0f5f0;padding:10px;border-radius:10px;margin:6px 0">${a}</div>`; document.getElementById('ai-input').value='';
 }
-document.getElementById('scanFile').onchange=e=>{
- let f=e.target.files[0]; if(!f) return; let url=URL.createObjectURL(f); let r=document.getElementById('scanResult'); r.style.display='block'; r.innerHTML=`<img src="${url}" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px"><p>🤖 AI Analyzing... wait 3 seconds...</p>`;
- setTimeout(()=>{ r.innerHTML=`<img src="${url}" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px"><br><br><b>⚠️ Possible Coccidiosis / Infection</b><br>Action: Isolate bird, give Amprolium in water 5 days, clean litter daily.<br><a href="https://wa.me/${WA_NUMBER}?text=I uploaded a sick chicken photo, help" target="_blank">→ Chat vet on WhatsApp</a><br><small>Free AI advice. For serious cases contact vet.</small>`; },2500);
-};
 async function load(){
  let q=document.getElementById('search').value.toLowerCase();
  let s=await db.collection('products').where('section','==',SECTION).get(); let h='';
