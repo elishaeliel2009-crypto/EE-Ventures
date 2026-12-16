@@ -1,0 +1,81 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Vencasts</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script></head><body>
+<header><h1>EE VENCASTS</h1><p>Movies • Shows • Streams</p></header>
+<div class="marquee"><span>Welcome to EE Ventures, this website is ours and we would like to serve you in the best way we can. Thank you for joining us today. Contact us at eeventureslimited1@gmail.com and subscribe for latest updates.</span></div>
+<div class="banner" id="banner"></div>
+<nav><a href="index.html">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html" class="active">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a></nav>
+<div class="section"><input id="search" placeholder="Search movies..." oninput="load()"></div>
+<div class="section"><div class="grid" id="products">Loading...</div></div>
+
+<div id="orderBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
+<button onclick="closeOrder()" style="float:right">X</button><h3 id="orderTitle">Order</h3>
+<input id="oQty" type="number" placeholder="Quantity"><input id="oType" placeholder="Type - e.g. Rent / Buy"><input id="oName" placeholder="Your full name"><input id="oLoc" placeholder="Your location"><input id="oPhone" placeholder="Your phone / WhatsApp"><input id="oEmail" placeholder="Your email">
+<button onclick="sendOrder()">Send Order to WhatsApp + Email</button></div></div>
+
+<div id="revBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
+<button onclick="closeRev()" style="float:right">X</button><h3>⭐ Reviews</h3><div id="revList"></div>
+<div><span class="star" onclick="setStar(1)">☆</span><span class="star" onclick="setStar(2)">☆</span><span class="star" onclick="setStar(3)">☆</span><span class="star" onclick="setStar(4)">☆</span><span class="star" onclick="setStar(5)">☆</span></div>
+<input id="rName" placeholder="Your name"><input id="rEmail" placeholder="Your email"><input id="rPhone" placeholder="Your phone"><textarea id="rText" placeholder="Your review"></textarea>
+<button onclick="submitReview()">Submit Review</button></div></div>
+
+<!-- YOUTUBE-STYLE PLAYER -->
+<div id="playerBox" style="display:none;position:fixed;inset:0;background:#000;z-index:100;flex-direction:column">
+<div style="color:#fff;padding:10px;display:flex;justify-content:space-between"><b id="playerTitle">Now Playing</b><button onclick="closePlayer()" style="background:#ffcc29;color:#111">X Close</button></div>
+<video id="player" style="width:100%;flex:1;background:#000" controls playsinline><source id="playerSrc" src=""><track id="capTrack" kind="captions" src="" srclang="en" label="English" default></video>
+<div style="background:#111;color:#fff;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<button onclick="togglePlay()">⏯ Play/Pause</button>
+<label>🔊 <input type="range" min="0" max="100" value="80" oninput="setVol(this.value)" style="width:90px"></label>
+<label>☀️ Brightness <input type="range" min="50" max="150" value="100" oninput="setBright(this.value)" style="width:90px"></label>
+<button onclick="toggleCaptions()">💬 Captions</button>
+<button onclick="toggleFull()">⛶ Fullscreen</button>
+<button onclick="togglePop()">🪟 Pop-up</button>
+</div></div>
+
+<script>
+const SECTION="vencasts";
+let cur=null, curName="", curPrice=0, curRating=5;
+async function loadBanner(){let d=await db.collection('settings').doc('announcement').get(); if(d.exists&&d.data().text){let b=document.getElementById('banner');b.style.display='block';b.textContent='📢 '+d.data().text;}}
+async function load(){
+ let q=document.getElementById('search').value.toLowerCase();
+ let s=await db.collection('products').where('section','==',SECTION).get(); let h='';
+ s.forEach(doc=>{let p=doc.data(); if(q&&!p.name.toLowerCase().includes(q))return;
+ h+=`<div class="card"><img src="${p.image||'https://via.placeholder.com/300'}"><h3>${p.name}</h3><p>${p.desc||''}</p><p><b>UGX ${p.price}</b></p><button onclick="openPlayer('${p.video||p.image}','${p.name.replace(/'/g,'')}')">▶ Watch</button><br><button onclick="openOrder('${doc.id}','${p.name.replace(/'/g,'')}','${p.price}')" style="margin-top:6px">Order / Book</button><br><button class="yellow" style="margin-top:6px" onclick="openRev('${doc.id}','${p.name.replace(/'/g,'')}')">⭐ Reviews</button></div>`});
+ document.getElementById('products').innerHTML=h||'No movies yet. Add from Admin.';
+}
+function openPlayer(url,title){document.getElementById('playerBox').style.display='flex';let v=document.getElementById('player');document.getElementById('playerSrc').src=url;document.getElementById('playerTitle').textContent=title;v.load();v.play();}
+function closePlayer(){let v=document.getElementById('player');v.pause();document.getElementById('playerBox').style.display='none';}
+function togglePlay(){let v=document.getElementById('player');v.paused?v.play():v.pause();}
+function setVol(val){document.getElementById('player').volume=val/100;}
+function setBright(val){document.getElementById('player').style.filter=`brightness(${val}%)`;}
+function toggleCaptions(){let t=document.getElementById('player').textTracks[0]; if(t) t.mode=t.mode==='showing'?'hidden':'showing';}
+function toggleFull(){let v=document.getElementById('player'); v.requestFullscreen? v.requestFullscreen(): v.webkitRequestFullscreen();}
+function togglePop(){let b=document.getElementById('playerBox'); if(b.style.width==='340px'){b.style.cssText='display:flex;position:fixed;inset:0;background:#000;z-index:100;flex-direction:column';} else {b.style.cssText='display:flex;position:fixed;bottom:10px;right:10px;width:340px;height:260px;background:#000;z-index:100;flex-direction:column';}}
+function openOrder(id,name,price){cur=id;curName=name;curPrice=price;document.getElementById('orderTitle').textContent='Order: '+name;document.getElementById('orderBox').style.display='block';}
+function closeOrder(){document.getElementById('orderBox').style.display='none';}
+async function sendOrder(){
+ let qty=document.getElementById('oQty').value, type=document.getElementById('oType').value, name=document.getElementById('oName').value, loc=document.getElementById('oLoc').value, phone=document.getElementById('oPhone').value, email=document.getElementById('oEmail').value;
+ if(!qty||!name||!loc||!phone) return alert('Fill Quantity, Name, Location and Phone');
+ let msg=`NEW ORDER - VENCASTS\nProduct: ${curName}\nPrice: UGX ${curPrice}\nQuantity: ${qty}\nType: ${type}\nCustomer: ${name}\nLocation: ${loc}\nPhone: ${phone}\nEmail: ${email}`;
+ await db.collection('orders').add({section:SECTION,productId:cur,product:curName,price:curPrice,qty,type,name,loc,phone,email,createdAt:new Date()});
+ window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
+ window.location.href=`mailto:${EE_EMAIL}?subject=New Order ${curName}&body=${encodeURIComponent(msg)}`;
+ alert('Order sent!'); closeOrder();
+}
+function openRev(id,name){cur=id;curName=name;document.getElementById('revBox').style.display='block';loadRev();}
+function closeRev(){document.getElementById('revBox').style.display='none';}
+function setStar(n){curRating=n;document.querySelectorAll('.star').forEach((s,i)=>s.textContent=i<n?'★':'☆');}
+async function loadRev(){let s=await db.collection('reviews').where('productId','==',cur).orderBy('createdAt','desc').get();let h='';let t=0,c=0;s.forEach(d=>{let r=d.data();t+=r.rating;c++;h+=`<div class="review"><b>${r.name}</b> - ${'★'.repeat(r.rating)}<br>${r.text}</div>`});document.getElementById('revList').innerHTML=(c?`<b>Average ${(t/c).toFixed(1)} ⭐ (${c})</b>`:'No reviews yet')+h;}
+async function submitReview(){
+ let name=document.getElementById('rName').value, email=document.getElementById('rEmail').value, phone=document.getElementById('rPhone').value, text=document.getElementById('rText').value;
+ if(!text||!name) return alert('Name + review needed');
+ await db.collection('reviews').add({productId:cur,product:curName,section:SECTION,name,email,phone,rating:curRating,text,createdAt:new Date()});
+ let msg=`New Review - ${curName}: ${name} (${email} / ${phone}) gave ${curRating} stars: ${text}`;
+ window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
+ window.location.href=`mailto:${EE_EMAIL}?subject=New Review ${curName}&body=${encodeURIComponent(msg)}`;
+ alert('Review sent!'); loadRev();
+}
+loadBanner(); load();
+</script></body></html>
