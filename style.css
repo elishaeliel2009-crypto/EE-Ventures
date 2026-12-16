@@ -1,21 +1,65 @@
-body{font-family:Arial,sans-serif;margin:0;background:#f6f6f6;color:#222}
-header{background:#0d4a2e;color:#fff;padding:16px;text-align:center}
-header h1{margin:0;font-size:26px} header p{margin:4px 0 0;color:#ffcc29}
-nav{background:#111;display:flex;overflow:auto;justify-content:center}
-nav a{color:#fff;text-decoration:none;padding:12px 14px;white-space:nowrap;font-weight:bold}
-nav a.active,nav a:hover{background:#ffcc29;color:#111}
-.marquee{background:#ffcc29;color:#111;padding:10px;font-weight:800;overflow:hidden;white-space:nowrap}
-.marquee span{display:inline-block;animation:scroll 22s linear infinite}
-@keyframes scroll{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
-.banner{background:#0d4a2e;color:#fff;padding:12px;text-align:center;font-weight:bold;display:none}
-.section{background:#fff;margin:14px 5%;padding:18px;border-radius:20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(min-width:700px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
-.card{background:#fff;border-radius:14px;padding:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.card img{width:100%;height:140px;object-fit:cover;border-radius:10px}
-button{background:#0d4a2e;color:#fff;border:0;padding:9px 14px;border-radius:10px;font-weight:bold;cursor:pointer}
-button.yellow{background:#ffcc29;color:#111}
-input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
-.star{font-size:26px;cursor:pointer}
-.review{border-top:1px solid #eee;padding:8px 0}
-#ai-btn{position:fixed;bottom:20px;right:20px;background:#0d4a2e;color:#fff;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;z-index:99}
+/* EE VENTURES - Christmas Classic Professional + Decorations */
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#faf8f2;color:#1a1a1a;line-height:1.6;overflow-x:hidden}
+a{color:#0d4a2e;text-decoration:none}
+
+/* --- CHRISTMAS LIGHTS STRING --- */
+.lights{display:flex;justify-content:center;gap:18px;background:#0d2f22;padding:6px 0 14px;margin:0;overflow:hidden}
+.lights span{width:10px;height:14px;border-radius:50%;display:inline-block;position:relative;animation:glow 1s infinite alternate;box-shadow:0 0 10px currentColor}
+.lights span:before{content:"";position:absolute;top:-8px;left:50%;width:14px;height:2px;background:#333;transform:translateX(-50%)}
+.lights span:nth-child(1){background:#ff4d4d;color:#ff4d4d}
+.lights span:nth-child(2){background:#ffd700;color:#ffd700;animation-delay:.2s}
+.lights span:nth-child(3){background:#4dff88;color:#4dff88;animation-delay:.4s}
+.lights span:nth-child(4){background:#4da6ff;color:#4da6ff;animation-delay:.6s}
+.lights span:nth-child(5){background:#ff4d4d;color:#ff4d4d;animation-delay:.8s}
+.lights span:nth-child(6){background:#ffd700;color:#ffd700;animation-delay:1s}
+.lights span:nth-child(7){background:#4dff88;color:#4dff88;animation-delay:.2s}
+.lights span:nth-child(8){background:#4da6ff;color:#4da6ff;animation-delay:.4s}
+.lights span:nth-child(9){background:#ff4d4d;color:#ff4d4d;animation-delay:.6s}
+.lights span:nth-child(10){background:#ffd700;color:#ffd700;animation-delay:.8s}
+.lights span:nth-child(11){background:#4dff88;color:#4dff88;animation-delay:1s}
+.lights span:nth-child(12){background:#4da6ff;color:#4da6ff;animation-delay:.2s}
+@keyframes glow{from{opacity:.5;transform:translateY(0)}to{opacity:1;transform:translateY(2px)}}
+
+/* --- FALLING SNOW --- */
+.snow{position:fixed;top:-20px;left:0;right:0;pointer-events:none;z-index:99;font-size:18px;display:flex;justify-content:space-between;animation:snowfall 9s linear infinite;opacity:.7}
+@keyframes snowfall{to{transform:translateY(110vh)}}
+
+/* --- HEADER --- */
+header{background:#0d2f22;color:#fff;text-align:center;padding:22px 16px 18px;border-bottom:4px solid #c9a227;position:relative}
+.xmas-top{font-size:22px;letter-spacing:6px;margin-bottom:6px}
+.xmas-top span{display:inline-block;animation:bounce 2s infinite}
+.xmas-top span:nth-child(2){animation-delay:.3s}.xmas-top span:nth-child(3){animation-delay:.6s}.xmas-top span:nth-child(4){animation-delay:.9s}.xmas-top span:nth-child(5){animation-delay:1.2s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+header h1{margin:6px 0 4px;font-size:27px;letter-spacing:2px;font-weight:700;text-transform:uppercase}
+header h1 .gold{color:#ffd700}
+header p{margin:0;color:#d4c98a;font-family:Arial,sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.xmas-sub{margin-top:10px !important;color:#fff !important;font-size:14px !important;letter-spacing:0 !important;text-transform:none !important}
+.xmas-sub b{color:#ff6b6b}
+.marquee{background:#c9a227;color:#0d2f22;overflow:hidden;white-space:nowrap;padding:9px 0;font-family:Arial,sans-serif;font-size:13px;font-weight:600}
+.marquee span{display:inline-block;padding-left:100%;animation:scroll 28s linear infinite}
+@keyframes scroll{to{transform:translateX(-100%)}}
+.banner{display:none;padding:12px 16px;background:#fff8e1;border:1px solid #e8d88a;text-align:center;font-family:Arial,sans-serif;font-size:14px;margin:12px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#fff;padding:12px;border-bottom:1px solid #e8e0d0;position:sticky;top:0;z-index:10}
+nav a{padding:8px 16px;border-radius:20px;font-family:Arial,sans-serif;font-size:13px;font-weight:600;color:#333}
+nav a.active,nav a:hover{background:#0d2f22;color:#fff}
+.section{max-width:1100px;margin:0 auto;padding:20px 16px}
+.section h2{font-size:21px;color:#0d2f22;border-bottom:2px solid #c9a227;padding-bottom:8px;margin:0 0 14px;text-transform:uppercase;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e8e0d0;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card img{width:100%;height:200px;object-fit:cover;display:block;background:#eee}
+.card h3{padding:12px 14px 0;margin:0;font-size:16px;font-family:Arial,sans-serif;color:#0d2f22}
+.card p{padding:4px 14px;margin:0;font-family:Arial,sans-serif;font-size:13px;color:#555}
+.card button{margin:12px 14px 14px}
+button,.yellow{background:#0d4a2e;color:#fff;border:none;padding:11px 18px;border-radius:6px;font-weight:700;font-family:Arial,sans-serif;cursor:pointer;font-size:14px}
+button.yellow,.yellow{background:#c9a227;color:#1a1a1a}
+button:hover{opacity:.9}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:6px;margin:6px 0;font-size:14px;font-family:Arial,sans-serif;background:#fff}
+input:focus{outline:2px solid #c9a227}
+.star{font-size:28px;cursor:pointer;color:#c9a227}
+.review{background:#faf8f2;border:1px solid #eee;padding:10px;border-radius:8px;margin:8px 0;font-family:Arial,sans-serif;font-size:13px}
+.xmas-offer{background:#fff;border:2px dashed #c21807;border-radius:12px;padding:14px;text-align:center;margin:16px}
+.xmas-offer h3{margin:0;color:#c21807;font-family:Arial,sans-serif}
+.xmas-offer p{margin:4px 0;font-family:Arial,sans-serif;font-size:13px}
+footer{background:#0d2f22;color:#d4c98a;text-align:center;padding:20px;font-family:Arial,sans-serif;font-size:12px;margin-top:20px;border-top:4px solid #c9a227}
+@media(max-width:600px){header h1{font-size:20px}.grid{grid-template-columns:1fr 1fr}.card img{height:150px}}
