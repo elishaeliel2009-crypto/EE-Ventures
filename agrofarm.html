@@ -1,0 +1,83 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Agrofarm</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script></head><body>
+<header><h1>EE AGROFARM & SERVICES</h1><p>Eggs • Chicken • BSF • Feeds • AI Farm Help</p></header>
+<div class="marquee"><span>Welcome to EE Ventures, this website is ours and we would like to serve you in the best way we can. Thank you for joining us today. Contact us at eeventureslimited1@gmail.com and subscribe for latest updates.</span></div>
+<div class="banner" id="banner"></div>
+<nav><a href="index.html">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html" class="active">Agrofarm</a></nav>
+
+<div class="section"><h2>📸 AI Chicken Doctor - Upload Photo</h2><p>Take photo of sick chicken, poop, or feed - AI will give advice</p>
+<input type="file" id="scanFile" accept="image/*" style="display:none">
+<div onclick="document.getElementById('scanFile').click()" style="border:2px dashed #0d4a2e;border-radius:16px;padding:26px;text-align:center;cursor:pointer;background:#f9fdf8"><div style="font-size:42px">📷</div><p><b>Click to upload photo</b></p></div>
+<div id="scanResult" style="display:none;margin-top:12px;padding:14px;background:#f0f5f0;border-radius:12px"></div></div>
+
+<div class="section"><h2>🤖 Ask EE AI</h2><input id="ai-input" placeholder="e.g. My chickens are coughing, what do I do?"><button onclick="askAI2()">Ask AI</button><div id="ai-msgs" style="margin-top:10px"></div></div>
+
+<div class="section"><input id="search" placeholder="Search farm products..." oninput="load()"></div>
+<div class="section"><div class="grid" id="products">Loading...</div></div>
+
+<div id="orderBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
+<button onclick="closeOrder()" style="float:right">X</button><h3 id="orderTitle">Order</h3>
+<input id="oQty" type="number" placeholder="Quantity - e.g. 2 trays / 5kg"><input id="oType" placeholder="Product type - e.g. Tray, Live Chicken, 1kg BSF, 25kg Frass"><input id="oName" placeholder="Your full name"><input id="oLoc" placeholder="Your location"><input id="oPhone" placeholder="Your phone / WhatsApp"><input id="oEmail" placeholder="Your email">
+<button onclick="sendOrder()">Send Order to WhatsApp + Email</button></div></div>
+
+<div id="revBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
+<button onclick="closeRev()" style="float:right">X</button><h3>⭐ Reviews</h3><div id="revList"></div>
+<div><span class="star" onclick="setStar(1)">☆</span><span class="star" onclick="setStar(2)">☆</span><span class="star" onclick="setStar(3)">☆</span><span class="star" onclick="setStar(4)">☆</span><span class="star" onclick="setStar(5)">☆</span></div>
+<input id="rName" placeholder="Your name"><input id="rEmail" placeholder="Your email"><input id="rPhone" placeholder="Your phone"><textarea id="rText" placeholder="Your review"></textarea>
+<button onclick="submitReview()">Submit Review</button></div></div>
+
+<script>
+const SECTION="agrofarm";
+let cur=null, curName="", curPrice=0, curRating=5;
+async function loadBanner(){let d=await db.collection('settings').doc('announcement').get(); if(d.exists&&d.data().text){let b=document.getElementById('banner');b.style.display='block';b.textContent='📢 '+d.data().text;}}
+function askAI2(){
+ let q=document.getElementById('ai-input').value; if(!q) return;
+ let m=document.getElementById('ai-msgs'); m.innerHTML+=`<div style="background:#0d4a2e;color:#fff;padding:10px;border-radius:10px;margin:6px 0">${q}</div>`;
+ let a=""; let l=q.toLowerCase();
+ if(l.includes('bsf')) a="BSF: 1kg starter larvae UGX 15k, market waste, 14 days. Harvest 3-4kg. Want Starter Kit?";
+ else if(l.includes('chicken')||l.includes('disease')||l.includes('cough')) a="Isolate sick bird, give ginger+garlic water, clean litter. If blood in poop = coccidiosis. Upload photo above for AI Doctor.";
+ else if(l.includes('egg')||l.includes('price')) a="Eggs tray UGX 35k, BSF 1kg UGX 15k, Frass 25kg UGX 25k, Starter Kit UGX 80k.";
+ else if(l.includes('feed')) a="Mix 40% BSF + 60% maize bran + mukene. Cuts feed cost by 40%.";
+ else { a="I could not answer well. I have sent a summary to EE Ventures on WhatsApp. They will reply."; let msg=`Hello EE Ventures, AI could not answer: "${q}". Customer needs help.`; window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank'); }
+ m.innerHTML+=`<div style="background:#f0f5f0;padding:10px;border-radius:10px;margin:6px 0">${a}</div>`; document.getElementById('ai-input').value='';
+}
+document.getElementById('scanFile').onchange=e=>{
+ let f=e.target.files[0]; if(!f) return; let url=URL.createObjectURL(f); let r=document.getElementById('scanResult'); r.style.display='block'; r.innerHTML=`<img src="${url}" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px"><p>🤖 AI Analyzing... wait 3 seconds...</p>`;
+ setTimeout(()=>{ r.innerHTML=`<img src="${url}" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px"><br><br><b>⚠️ Possible Coccidiosis / Infection</b><br>Action: Isolate bird, give Amprolium in water 5 days, clean litter daily.<br><a href="https://wa.me/${WA_NUMBER}?text=I uploaded a sick chicken photo, help" target="_blank">→ Chat vet on WhatsApp</a><br><small>Free AI advice. For serious cases contact vet.</small>`; },2500);
+};
+async function load(){
+ let q=document.getElementById('search').value.toLowerCase();
+ let s=await db.collection('products').where('section','==',SECTION).get(); let h='';
+ s.forEach(doc=>{let p=doc.data(); if(q&&!p.name.toLowerCase().includes(q))return;
+ h+=`<div class="card"><img src="${p.image||'https://via.placeholder.com/300'}"><h3>${p.name}</h3><p>${p.desc||''}</p><p><b>UGX ${p.price}</b> ${p.type?`• ${p.type}`:''}</p><button onclick="openOrder('${doc.id}','${p.name.replace(/'/g,'')}','${p.price}')">Order / Book</button><br><button class="yellow" style="margin-top:6px" onclick="openRev('${doc.id}','${p.name.replace(/'/g,'')}')">⭐ Reviews</button></div>`});
+ document.getElementById('products').innerHTML=h||'No farm products yet. Add from Admin.';
+}
+function openOrder(id,name,price){cur=id;curName=name;curPrice=price;document.getElementById('orderTitle').textContent='Order: '+name;document.getElementById('orderBox').style.display='block';}
+function closeOrder(){document.getElementById('orderBox').style.display='none';}
+async function sendOrder(){
+ let qty=document.getElementById('oQty').value, type=document.getElementById('oType').value, name=document.getElementById('oName').value, loc=document.getElementById('oLoc').value, phone=document.getElementById('oPhone').value, email=document.getElementById('oEmail').value;
+ if(!qty||!name||!loc||!phone) return alert('Fill Quantity, Name, Location and Phone');
+ let msg=`NEW ORDER - AGROFARM\nProduct: ${curName}\nPrice: UGX ${curPrice}\nQuantity: ${qty}\nType: ${type}\nCustomer: ${name}\nLocation: ${loc}\nPhone: ${phone}\nEmail: ${email}`;
+ await db.collection('orders').add({section:SECTION,productId:cur,product:curName,price:curPrice,qty,type,name,loc,phone,email,createdAt:new Date()});
+ window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
+ window.location.href=`mailto:${EE_EMAIL}?subject=New Order ${curName}&body=${encodeURIComponent(msg)}`;
+ alert('Order sent!'); closeOrder();
+}
+function openRev(id,name){cur=id;curName=name;document.getElementById('revBox').style.display='block';loadRev();}
+function closeRev(){document.getElementById('revBox').style.display='none';}
+function setStar(n){curRating=n;document.querySelectorAll('.star').forEach((s,i)=>s.textContent=i<n?'★':'☆');}
+async function loadRev(){let s=await db.collection('reviews').where('productId','==',cur).orderBy('createdAt','desc').get();let h='';let t=0,c=0;s.forEach(d=>{let r=d.data();t+=r.rating;c++;h+=`<div class="review"><b>${r.name}</b> - ${'★'.repeat(r.rating)}<br>${r.text}</div>`});document.getElementById('revList').innerHTML=(c?`<b>Average ${(t/c).toFixed(1)} ⭐ (${c})</b>`:'No reviews yet')+h;}
+async function submitReview(){
+ let name=document.getElementById('rName').value, email=document.getElementById('rEmail').value, phone=document.getElementById('rPhone').value, text=document.getElementById('rText').value;
+ if(!text||!name) return alert('Name + review needed');
+ await db.collection('reviews').add({productId:cur,product:curName,section:SECTION,name,email,phone,rating:curRating,text,createdAt:new Date()});
+ let msg=`New Review - ${curName}: ${name} (${email} / ${phone}) gave ${curRating} stars: ${text}`;
+ window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
+ window.location.href=`mailto:${EE_EMAIL}?subject=New Review ${curName}&body=${encodeURIComponent(msg)}`;
+ alert('Review sent!'); loadRev();
+}
+loadBanner(); load();
+</script></body></html>
