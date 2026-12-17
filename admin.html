@@ -13,7 +13,7 @@
 <p>Enter Admin Password to continue</p>
 <input type="password" id="adminPass" placeholder="Enter password">
 <button onclick="checkPass()">Unlock Admin</button>
-<p style="font-size:12px;color:#888">If wrong, you will go back to Home.</p>
+<p style="font-size:12px;color:#888">Password is EEAdmin2026 - Only you know it</p>
 </div>
 
 <!-- ADMIN CONTENT - HIDDEN UNTIL PASSWORD CORRECT -->
@@ -25,7 +25,7 @@
 <button onclick="clearAnn()" style="background:#c21807">Clear Announcement</button>
 </div>
 
-<div class="section"><h2>➕ Add New Product</h2>
+<div class="section"><h2>➕ Add New Product - Admin Adds Here, Clients See It There</h2>
 <select id="pSection">
 <option value="xposits">Xposits - Fashion</option>
 <option value="vencasts">Vencasts - Electronics</option>
@@ -34,26 +34,29 @@
 </select>
 <input id="pName" placeholder="Product name - e.g. Casual push-ins for men">
 <input id="pPrice" type="number" placeholder="Price - e.g. 30000">
-<input id="pType" placeholder="Type - e.g. Shoes / Tray / 5kg">
-<input id="pImage" placeholder="Image link - e.g. shoe1.jpg OR https://...jpg">
-<textarea id="pDesc" placeholder="Description"></textarea>
-<button onclick="addProduct()">Add Product</button>
+<input id="pType" placeholder="Type - e.g. Men - Shoes / Ladies - Dress / Kids - Shoes">
+<input id="pImage" placeholder="Main Image - e.g. shoe1.jpg OR https://...jpg">
+<input id="pColors" placeholder="Colours - e.g. Black, White, Red, Blue (separate with comma)">
+<input id="pSizes" placeholder="Sizes / Variations - e.g. 40,41,42,43 OR S,M,L,XL">
+<input id="pExtraImages" placeholder="Extra Images - e.g. shoe2.jpg, shoe3.jpg, shoe4.jpg (separate with comma)">
+<textarea id="pDesc" placeholder="Description - tell client everything about this product"></textarea>
+<button onclick="addProduct()" style="width:100%;padding:14px;font-size:16px">✅ ADD PRODUCT - Clients Will See It Now</button>
+<p style="font-size:12px;color:#666;font-family:Arial">Tip: For Filter to work, always start Type with Men / Ladies / Kids. Example: Men - Shoes</p>
 </div>
 
-<div class="section"><h2>📦 All Products</h2>
+<div class="section"><h2>📦 All Products (What Clients See)</h2>
 <div id="productList">Loading...</div>
 </div>
 
-<div class="section"><h2>🛒 Orders</h2>
+<div class="section"><h2>🛒 Orders From Clients</h2>
 <div id="orderList">Loading...</div>
 </div>
 
-<div class="section"><h2>⭐ Reviews</h2>
+<div class="section"><h2>⭐ Reviews From Clients</h2>
 <div id="reviewList">Loading...</div>
 </div>
 
 <div class="section"><button onclick="window.location.href='index.html'" style="background:#666">← Back to Home</button></div>
-
 </div>
 
 <script>
@@ -85,20 +88,23 @@ async function addProduct(){
   let type=document.getElementById('pType').value;
   let image=document.getElementById('pImage').value;
   let desc=document.getElementById('pDesc').value;
+  let colors=document.getElementById('pColors').value;
+  let sizes=document.getElementById('pSizes').value;
+  let extraImages=document.getElementById('pExtraImages').value;
   if(!name||!price) return alert("Name + Price needed");
-  await db.collection('products').add({section:s,name,price:price,type,image,desc,createdAt:new Date()});
-  alert("Product added!");
-  document.getElementById('pName').value="";document.getElementById('pPrice').value="";document.getElementById('pImage').value="";document.getElementById('pDesc').value="";
+  await db.collection('products').add({section:s,name,price:price,type,image,desc,colors,sizes,extraImages,createdAt:new Date()});
+  alert("✅ Product added! Clients can now see it on their side.");
+  document.getElementById('pName').value="";document.getElementById('pPrice').value="";document.getElementById('pType').value="";document.getElementById('pImage').value="";document.getElementById('pDesc').value="";document.getElementById('pColors').value="";document.getElementById('pSizes').value="";document.getElementById('pExtraImages').value="";
   loadAdmin();
 }
 async function loadAdmin(){
   let s=await db.collection('products').get();
   let h="";
-  s.forEach(doc=>{let p=doc.data(); h+=`<div class="review"><b>${p.name}</b> - ${p.section} - UGX ${p.price}<br><img src="${p.image||''}" style="width:80px;height:80px;object-fit:cover"><br><button onclick="deleteProduct('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete</button></div>`});
+  s.forEach(doc=>{let p=doc.data(); h+=`<div class="review"><b>${p.name}</b> - ${p.section} - UGX ${p.price}<br>Type: ${p.type||''}<br>Colours: ${p.colors||''} | Sizes: ${p.sizes||''}<br><img src="${p.image||''}" style="width:80px;height:80px;object-fit:cover"><br><button onclick="deleteProduct('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete</button> <button onclick="window.location.href='product.html?id=${doc.id}'" style="padding:6px 10px;font-size:12px">View As Client →</button></div>`});
   document.getElementById('productList').innerHTML=h||"No products";
   let o=await db.collection('orders').orderBy('createdAt','desc').limit(20).get();
   let oh="";
-  o.forEach(doc=>{let d=doc.data(); oh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.phone} - ${d.loc} - Qty: ${d.qty}</div>`});
+  o.forEach(doc=>{let d=doc.data(); oh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.phone} - ${d.loc} - Qty: ${d.qty} - Colour: ${d.color||''} - Size: ${d.size||''}</div>`});
   document.getElementById('orderList').innerHTML=oh||"No orders";
   let r=await db.collection('reviews').orderBy('createdAt','desc').limit(20).get();
   let rh="";
@@ -106,7 +112,7 @@ async function loadAdmin(){
   document.getElementById('reviewList').innerHTML=rh||"No reviews";
 }
 async function deleteProduct(id){
-  if(!confirm("Delete this product?")) return;
+  if(!confirm("Delete this product? Clients will no longer see it.")) return;
   await db.collection('products').doc(id).delete();
   loadAdmin();
 }
