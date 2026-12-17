@@ -1,60 +1,139 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Xposits Collection</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Xposits - Fashion</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script></head><body>
-<header><h1>EE XPOSITS COLLECTION</h1><p>Fashion • Design • Lifestyle</p></header>
-<div class="marquee"><span>Welcome to EE Ventures, this website is ours and we would like to serve you in the best way we can. Thank you for joining us today. Contact us at eeventureslimited1@gmail.com and subscribe for latest updates.</span></div>
-<div class="banner" id="banner"></div>
+<script src="firebase-config.js"></script>
+<style>
+.filterBar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filterBar button{background:#fff;color:#0d2f22;border:2px solid #0d2f22;padding:9px 16px;border-radius:20px}
+.filterBar button.active{background:#0d2f22;color:#fff}
+.filterBar button:nth-child(3){border-color:#c21807;color:#c21807}
+.filterBar button:nth-child(3).active{background:#c21807;color:#fff}
+/* IMAGE VIEWER POPUP */
+#imgViewer{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.9);z-index:999;align-items:center;justify-content:center;flex-direction:column;padding:16px}
+#imgViewer img{max-width:95%;max-height:75vh;border-radius:12px;border:3px solid #fff;object-fit:contain}
+#imgViewer h3{color:#fff;font-family:Arial,sans-serif;margin:10px 0 4px;text-align:center}
+#imgViewer p{color:#ffd700;font-family:Arial,sans-serif;margin:0;text-align:center}
+#imgViewer button{margin-top:12px}
+.card img{cursor:zoom-in}
+</style></head><body>
+
+<div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="snow">❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️</div>
+<header><div class="xmas-top"><span>🎄</span><span>🧦</span><span>🍬</span><span>🎁</span><span>⭐</span></div><h1>EE <span class="gold">XPOSITS</span></h1><p>Fashion • Style • Confidence</p><p class="xmas-sub">🎄 <b>Merry Christmas!</b> 🍬 Festive Fashion Deals Inside 🧦 🎁</p></header>
+<div class="marquee"><span>🎄 Christmas Fashion Sale - Xposits - Free gift wrapping on all orders 🎄</span></div>
 <nav><a href="index.html">Home</a><a href="xposits.html" class="active">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a></nav>
-<div class="section"><input id="search" placeholder="Search in Xposits..." oninput="load()"></div>
-<div class="section"><div class="grid" id="products">Loading...</div></div>
 
-<div id="orderBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
-<button onclick="closeOrder()" style="float:right">X</button><h3 id="orderTitle">Order</h3>
-<input id="oQty" type="number" placeholder="Quantity - e.g. 2"><input id="oType" placeholder="Product type / Size - e.g. Large"><input id="oName" placeholder="Your full name"><input id="oLoc" placeholder="Your location - e.g. Kawempe, Kampala"><input id="oPhone" placeholder="Your phone / WhatsApp"><input id="oEmail" placeholder="Your email">
-<button onclick="sendOrder()">Send Order to WhatsApp + Email</button></div></div>
+<div class="section">
+<h2>👗 Xposits - Fashion</h2>
+<p style="font-family:Arial,sans-serif;font-size:13px;color:#555">Tap a photo to view it BIG. Use filter to find what you want fast.</p>
 
-<div id="revBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
-<button onclick="closeRev()" style="float:right">X</button><h3>⭐ Reviews & Rating</h3><div id="revList"></div>
-<div><span class="star" onclick="setStar(1)">☆</span><span class="star" onclick="setStar(2)">☆</span><span class="star" onclick="setStar(3)">☆</span><span class="star" onclick="setStar(4)">☆</span><span class="star" onclick="setStar(5)">☆</span></div>
-<input id="rName" placeholder="Your name"><input id="rEmail" placeholder="Your email"><input id="rPhone" placeholder="Your phone"><textarea id="rText" placeholder="Your review / comment"></textarea>
-<button onclick="submitReview()">Submit Review</button></div></div>
+<!-- FILTER BUTTONS -->
+<div class="filterBar">
+<button id="btnAll" class="active" onclick="setFilter('all')">✨ All</button>
+<button id="btnMen" onclick="setFilter('men')">👨 Men</button>
+<button id="btnLadies" onclick="setFilter('ladies')">👩 Ladies</button>
+<button id="btnKids" onclick="setFilter('kids')">👶 Kids</button>
+</div>
+<input id="searchBox" placeholder="🔍 Search e.g. shoes, dress, jacket..." oninput="renderProducts()" style="margin-bottom:10px">
+
+<div class="grid" id="productGrid">Loading products...</div>
+</div>
+
+<!-- ORDER POPUP -->
+<div id="orderBox" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:998;align-items:center;justify-content:center;padding:16px">
+<div style="background:#fff;padding:18px;border-radius:12px;max-width:400px;width:100%">
+<h3 id="orderTitle" style="font-family:Arial">Order</h3>
+<input id="cName" placeholder="Your Name">
+<input id="cPhone" placeholder="Phone / WhatsApp e.g. 0700...">
+<input id="cLoc" placeholder="Location / Delivery Address">
+<input id="cQty" type="number" value="1" min="1" placeholder="Quantity">
+<button class="yellow" onclick="submitOrder()">Confirm Order via WhatsApp</button>
+<button onclick="closeOrder()" style="background:#888;margin-top:8px;width:100%">Cancel</button>
+</div></div>
+
+<!-- IMAGE VIEWER POPUP -->
+<div id="imgViewer" onclick="closeViewer()">
+<img id="viewerImg" src="">
+<h3 id="viewerName"></h3>
+<p id="viewerPrice"></p>
+<p style="color:#fff;font-size:12px;margin-top:8px">Tap anywhere to close • Tap Order below to buy</p>
+<button class="yellow" onclick="event.stopPropagation();orderFromViewer()">🛒 Order This Product</button>
+</div>
+
+<footer>© 2026 EE Ventures • Xposits • 🎄 Merry Christmas 🎄</footer>
 
 <script>
-const SECTION="xposits";
-let cur=null, curName="", curPrice=0, curRating=5;
-async function loadBanner(){let d=await db.collection('settings').doc('announcement').get(); if(d.exists&&d.data().text){let b=document.getElementById('banner');b.style.display='block';b.textContent='📢 '+d.data().text;}}
-async function load(){
- let q=document.getElementById('search').value.toLowerCase();
- let s=await db.collection('products').where('section','==',SECTION).get(); let h='';
- s.forEach(doc=>{let p=doc.data(); if(q&&!p.name.toLowerCase().includes(q))return;
- h+=`<div class="card"><img src="${p.image||'https://via.placeholder.com/300'}"><h3>${p.name}</h3><p>${p.desc||''}</p><p><b>UGX ${p.price}</b> ${p.type?`• ${p.type}`:''}</p><button onclick="openOrder('${doc.id}','${p.name.replace(/'/g,'')}','${p.price}')">Order / Book</button><br><button class="yellow" style="margin-top:6px" onclick="openRev('${doc.id}','${p.name.replace(/'/g,'')}')">⭐ Reviews</button></div>`});
- document.getElementById('products').innerHTML=h||'No products in this section yet.';
+let allProducts=[];
+let currentFilter='all';
+let currentProduct=null;
+
+function setFilter(f){
+  currentFilter=f;
+  document.querySelectorAll('.filterBar button').forEach(b=>b.classList.remove('active'));
+  if(f==='all') document.getElementById('btnAll').classList.add('active');
+  if(f==='men') document.getElementById('btnMen').classList.add('active');
+  if(f==='ladies') document.getElementById('btnLadies').classList.add('active');
+  if(f==='kids') document.getElementById('btnKids').classList.add('active');
+  renderProducts();
 }
-function openOrder(id,name,price){cur=id;curName=name;curPrice=price;document.getElementById('orderTitle').textContent='Order: '+name+' - UGX '+price;document.getElementById('orderBox').style.display='block';}
-function closeOrder(){document.getElementById('orderBox').style.display='none';}
-async function sendOrder(){
- let qty=document.getElementById('oQty').value, type=document.getElementById('oType').value, name=document.getElementById('oName').value, loc=document.getElementById('oLoc').value, phone=document.getElementById('oPhone').value, email=document.getElementById('oEmail').value;
- if(!qty||!name||!loc||!phone) return alert('Fill Quantity, Name, Location and Phone first');
- let msg=`NEW ORDER - XPOSITS\nProduct: ${curName}\nPrice: UGX ${curPrice}\nQuantity: ${qty}\nProduct Type: ${type}\nCustomer: ${name}\nLocation: ${loc}\nPhone: ${phone}\nEmail: ${email}`;
- await db.collection('orders').add({section:SECTION,productId:cur,product:curName,price:curPrice,qty,type,name,loc,phone,email,createdAt:new Date()});
- window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
- window.location.href=`mailto:${EE_EMAIL}?subject=New Order ${curName}&body=${encodeURIComponent(msg)}`;
- alert('Order sent to WhatsApp + Email!'); closeOrder();
+
+async function loadProducts(){
+  let s=await db.collection('products').where('section','==','xposits').get();
+  allProducts=[];
+  s.forEach(doc=>{let p=doc.data(); p.id=doc.id; allProducts.push(p)});
+  renderProducts();
 }
-function openRev(id,name){cur=id;curName=name;document.getElementById('revBox').style.display='block';loadRev();}
-function closeRev(){document.getElementById('revBox').style.display='none';}
-function setStar(n){curRating=n;document.querySelectorAll('.star').forEach((s,i)=>s.textContent=i<n?'★':'☆');}
-async function loadRev(){let s=await db.collection('reviews').where('productId','==',cur).orderBy('createdAt','desc').get();let h='';let t=0,c=0;s.forEach(d=>{let r=d.data();t+=r.rating;c++;h+=`<div class="review"><b>${r.name}</b> - ${'★'.repeat(r.rating)}<br>${r.text}</div>`});document.getElementById('revList').innerHTML=(c?`<b>Average ${(t/c).toFixed(1)} ⭐ (${c})</b>`:'No reviews yet')+h;}
-async function submitReview(){
- let name=document.getElementById('rName').value, email=document.getElementById('rEmail').value, phone=document.getElementById('rPhone').value, text=document.getElementById('rText').value;
- if(!text||!name) return alert('Name + review needed');
- await db.collection('reviews').add({productId:cur,product:curName,section:SECTION,name,email,phone,rating:curRating,text,createdAt:new Date()});
- let msg=`New Review - ${curName}: ${name} (${email} / ${phone}) gave ${curRating} stars: ${text}`;
- window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
- window.location.href=`mailto:${EE_EMAIL}?subject=New Review ${curName}&body=${encodeURIComponent(msg)}`;
- alert('Review sent!'); loadRev();
+
+function renderProducts(){
+  let search=(document.getElementById('searchBox').value||'').toLowerCase();
+  let list=allProducts.filter(p=>{
+    let text=(p.name+' '+p.type+' '+p.desc+' '+(p.category||'')).toLowerCase();
+    // FILTER LOGIC: checks Type + Name + Description
+    if(currentFilter==='men' && !(text.includes('men')||text.includes('male')||text.includes('gent')||text.includes('boy') && !text.includes('girl'))) return false;
+    if(currentFilter==='ladies' && !(text.includes('lad')||text.includes('women')||text.includes('female')||text.includes('girl'))) return false;
+    if(currentFilter==='kids' && !(text.includes('kid')||text.includes('child')||text.includes('baby')||text.includes('boy')||text.includes('girl'))) return false;
+    if(search && !text.includes(search)) return false;
+    return true;
+  });
+  let h="";
+  if(list.length===0) h="<p style='font-family:Arial'>No products found for this filter. Try All.</p>";
+  list.forEach((p,i)=>{
+    let img=p.image||'https://via.placeholder.com/300x200?text=EE+Xposits';
+    let safeName=(p.name||'').replace(/'/g,"");
+    h+=`<div class="card"><img src="${img}" onerror="this.src='https://via.placeholder.com/300x200?text=EE+Xposits'" onclick="openViewer(${allProducts.indexOf(p)})"><h3>${p.name}</h3><p>${p.type||''}</p><p>${p.desc||''}</p><p><b>UGX ${p.price}</b></p><button onclick="openOrder(${allProducts.indexOf(p)})">Order Now</button><button class="yellow" onclick="openViewer(${allProducts.indexOf(p)})">👁️ View Image</button></div>`;
+  });
+  document.getElementById('productGrid').innerHTML=h;
 }
-loadBanner(); load();
+
+// IMAGE VIEWER
+function openViewer(idx){
+  currentProduct=allProducts[idx];
+  document.getElementById('viewerImg').src=currentProduct.image||'https://via.placeholder.com/300x200?text=EE+Xposits';
+  document.getElementById('viewerName').innerText=currentProduct.name;
+  document.getElementById('viewerPrice').innerText='UGX '+currentProduct.price+' • '+(currentProduct.type||'');
+  document.getElementById('imgViewer').style.display='flex';
+}
+function closeViewer(){ document.getElementById('imgViewer').style.display='none'; }
+function orderFromViewer(){ closeViewer(); openOrder(allProducts.indexOf(currentProduct)); }
+
+// ORDER
+function openOrder(idx){
+  currentProduct=allProducts[idx];
+  document.getElementById('orderTitle').innerText='Order: '+currentProduct.name+' - UGX '+currentProduct.price;
+  document.getElementById('orderBox').style.display='flex';
+}
+function closeOrder(){ document.getElementById('orderBox').style.display='none'; }
+async function submitOrder(){
+  let name=document.getElementById('cName').value;
+  let phone=document.getElementById('cPhone').value;
+  let loc=document.getElementById('cLoc').value;
+  let qty=document.getElementById('cQty').value||1;
+  if(!name||!phone) return alert("Please enter Name + Phone");
+  await db.collection('orders').add({product:currentProduct.name,price:currentProduct.price,name,phone,loc,qty,section:'xposits',createdAt:new Date()});
+  let msg=`Hello EE Ventures! I want to order: ${currentProduct.name} - UGX ${currentProduct.price} - Qty: ${qty} - Name: ${name} - Location: ${loc}`;
+  window.open('https://wa.me/256700000000?text='+encodeURIComponent(msg),'_blank');
+  closeOrder(); alert("Order saved! We will contact you.");
+}
+loadProducts();
 </script></body></html>
