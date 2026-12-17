@@ -3,117 +3,45 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script></head><body>
-
 <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <header><h1>EE <span class="gold">ADMIN</span></h1><p>Private - EE Ventures Only</p></header>
-
-<!-- PASSWORD LOCK -->
-<div class="section" id="loginBox">
-<h2>🔒 Admin Login</h2>
-<p>Enter Admin Password to continue</p>
-<input type="password" id="adminPass" placeholder="Enter password">
-<button onclick="checkPass()">Unlock Admin</button>
-<p style="font-size:12px;color:#888">Password is EEAdmin2026 - Only you know it</p>
-</div>
-
-<!-- ADMIN CONTENT - HIDDEN UNTIL PASSWORD CORRECT -->
+<div class="section" id="loginBox"><h2>🔒 Admin Login</h2><input type="password" id="adminPass" placeholder="Enter password"><button onclick="checkPass()">Unlock Admin</button></div>
 <div id="adminContent" style="display:none">
-
-<div class="section"><h2>📢 Announcement Banner</h2>
-<input id="annText" placeholder="Type announcement e.g. Christmas Offer - Free delivery!">
-<button onclick="saveAnn()">Save Announcement</button>
-<button onclick="clearAnn()" style="background:#c21807">Clear Announcement</button>
-</div>
-
-<div class="section"><h2>➕ Add New Product - Admin Adds Here, Clients See It There</h2>
-<select id="pSection">
-<option value="xposits">Xposits - Fashion</option>
-<option value="vencasts">Vencasts - Electronics</option>
-<option value="olebooks">Ole Books - Books</option>
-<option value="agrofarm">Agrofarm - Farm</option>
-</select>
-<input id="pName" placeholder="Product name - e.g. Casual push-ins for men">
-<input id="pPrice" type="number" placeholder="Price - e.g. 30000">
-<input id="pType" placeholder="Type - e.g. Men - Shoes / Ladies - Dress / Kids - Shoes">
-<input id="pImage" placeholder="Main Image - e.g. shoe1.jpg OR https://...jpg">
-<input id="pColors" placeholder="Colours - e.g. Black, White, Red, Blue (separate with comma)">
-<input id="pSizes" placeholder="Sizes / Variations - e.g. 40,41,42,43 OR S,M,L,XL">
-<input id="pExtraImages" placeholder="Extra Images - e.g. shoe2.jpg, shoe3.jpg, shoe4.jpg (separate with comma)">
-<textarea id="pDesc" placeholder="Description - tell client everything about this product"></textarea>
-<button onclick="addProduct()" style="width:100%;padding:14px;font-size:16px">✅ ADD PRODUCT - Clients Will See It Now</button>
-<p style="font-size:12px;color:#666;font-family:Arial">Tip: For Filter to work, always start Type with Men / Ladies / Kids. Example: Men - Shoes</p>
-</div>
-
-<div class="section"><h2>📦 All Products (What Clients See)</h2>
-<div id="productList">Loading...</div>
-</div>
-
-<div class="section"><h2>🛒 Orders From Clients</h2>
-<div id="orderList">Loading...</div>
-</div>
-
-<div class="section"><h2>⭐ Reviews From Clients</h2>
-<div id="reviewList">Loading...</div>
-</div>
-
-<div class="section"><button onclick="window.location.href='index.html'" style="background:#666">← Back to Home</button></div>
-</div>
-
+<div class="section"><h2>📢 Announcement</h2><input id="annText" placeholder="Announcement"><button onclick="saveAnn()">Save</button><button onclick="clearAnn()" style="background:#c21807">Clear</button></div>
+<div class="section"><h2>➕ Add New Product</h2><select id="pSection"><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select><input id="pName" placeholder="Product name"><input id="pPrice" type="number" placeholder="Price"><input id="pType" placeholder="Type e.g. Men - Shoes"><input id="pImage" placeholder="Main Image"><input id="pColors" placeholder="Colours - Black, White"><input id="pSizes" placeholder="Sizes - 40,41,42"><input id="pExtraImages" placeholder="Extra Images"><input id="pStock" type="number" placeholder="Stock Quantity"><textarea id="pDesc" placeholder="Description"></textarea><button onclick="addProduct()" style="width:100%;padding:14px">✅ ADD PRODUCT</button></div>
+<div class="section" style="border:2px solid #c9a227"><h2>✈️ Add New Trip - EE Travels</h2>
+<input id="tDest" placeholder="Destination - e.g. Jinja, Murchison Falls, Sipi Falls">
+<input id="tJourney" placeholder="Journey - e.g. Kampala → Jinja → Back (2 Days)">
+<input id="tPrice" type="number" placeholder="Price per person - e.g. 150000">
+<input id="tImage" placeholder="Main Destination Picture - e.g. jinja1.jpg">
+<input id="tExtra" placeholder="Extra Pictures - e.g. jinja2.jpg, jinja3.jpg">
+<input id="tServices" placeholder="Services - e.g. Transport, Lunch, Guide, Boat Ride, Entrance Fees">
+<input id="tSeats" type="number" placeholder="Total Seats Available - e.g. 30">
+<label style="font-family:Arial;font-size:13px;font-weight:700">📅 BOOKING DEADLINE - After this date trip disappears automatically</label>
+<input id="tDeadline" type="date">
+<textarea id="tDesc" placeholder="About this trip - what will they see, do, enjoy?"></textarea>
+<button onclick="addTrip()" style="width:100%;padding:14px;background:#c9a227;color:#000">✈️ ADD TRIP - Clients Will See It</button>
+<p style="font-size:12px;font-family:Arial;color:#666">Example: Deadline 2026-12-23 means on 23rd Dec, trip disappears. Only people who booked before can go.</p></div>
+<div class="section"><h2>✈️ All Trips</h2><div id="tripList">Loading...</div></div>
+<div class="section"><h2>📦 All Products</h2><div id="productList">Loading...</div></div>
+<div class="section"><h2>🛒 Orders</h2><div id="orderList">Loading...</div></div>
+<div class="section"><h2>✈️ Trip Bookings</h2><div id="bookingList">Loading...</div></div>
+<div class="section"><h2>⭐ Reviews</h2><div id="reviewList">Loading...</div></div>
+<div class="section"><button onclick="window.location.href='index.html'" style="background:#666">← Back to Home</button></div></div>
 <script>
-const MY_PASSWORD = "EEAdmin2026";
-function checkPass(){
-  let p = document.getElementById('adminPass').value;
-  if(p === MY_PASSWORD){
-    document.getElementById('loginBox').style.display='none';
-    document.getElementById('adminContent').style.display='block';
-    loadAdmin();
-  } else {
-    alert("Wrong password!");
-    window.location.href="index.html";
-  }
-}
-async function saveAnn(){
-  let t=document.getElementById('annText').value;
-  await db.collection('settings').doc('announcement').set({text:t});
-  alert("Announcement saved!");
-}
-async function clearAnn(){
-  await db.collection('settings').doc('announcement').set({text:""});
-  alert("Cleared!");
-}
-async function addProduct(){
-  let s=document.getElementById('pSection').value;
-  let name=document.getElementById('pName').value;
-  let price=document.getElementById('pPrice').value;
-  let type=document.getElementById('pType').value;
-  let image=document.getElementById('pImage').value;
-  let desc=document.getElementById('pDesc').value;
-  let colors=document.getElementById('pColors').value;
-  let sizes=document.getElementById('pSizes').value;
-  let extraImages=document.getElementById('pExtraImages').value;
-  if(!name||!price) return alert("Name + Price needed");
-  await db.collection('products').add({section:s,name,price:price,type,image,desc,colors,sizes,extraImages,createdAt:new Date()});
-  alert("✅ Product added! Clients can now see it on their side.");
-  document.getElementById('pName').value="";document.getElementById('pPrice').value="";document.getElementById('pType').value="";document.getElementById('pImage').value="";document.getElementById('pDesc').value="";document.getElementById('pColors').value="";document.getElementById('pSizes').value="";document.getElementById('pExtraImages').value="";
-  loadAdmin();
-}
+const MY_PASSWORD="EEAdmin2026";
+function checkPass(){let p=document.getElementById('adminPass').value;if(p===MY_PASSWORD){document.getElementById('loginBox').style.display='none';document.getElementById('adminContent').style.display='block';loadAdmin();}else{alert("Wrong password!");window.location.href="index.html";}}
+async function saveAnn(){await db.collection('settings').doc('announcement').set({text:document.getElementById('annText').value});alert("Saved!");}
+async function clearAnn(){await db.collection('settings').doc('announcement').set({text:""});alert("Cleared!");}
+async function addProduct(){let s=document.getElementById('pSection').value,name=document.getElementById('pName').value,price=document.getElementById('pPrice').value,type=document.getElementById('pType').value,image=document.getElementById('pImage').value,desc=document.getElementById('pDesc').value,colors=document.getElementById('pColors').value,sizes=document.getElementById('pSizes').value,extraImages=document.getElementById('pExtraImages').value,stock=document.getElementById('pStock').value;if(!name||!price)return alert("Name + Price needed");if(stock===""||stock===null)stock=10;await db.collection('products').add({section:s,name,price:price,type,image,desc,colors,sizes,extraImages,stock:Number(stock),createdAt:new Date()});alert("✅ Product added!");loadAdmin();}
+async function addTrip(){let dest=document.getElementById('tDest').value,journey=document.getElementById('tJourney').value,price=document.getElementById('tPrice').value,image=document.getElementById('tImage').value,extraImages=document.getElementById('tExtra').value,services=document.getElementById('tServices').value,seats=document.getElementById('tSeats').value,deadline=document.getElementById('tDeadline').value,desc=document.getElementById('tDesc').value;if(!dest||!price||!deadline)return alert("Destination + Price + Deadline needed!");await db.collection('trips').add({destination:dest,journey,price:price,image,extraImages,services,seats:Number(seats||30),deadline,desc,createdAt:new Date()});alert("✈️ Trip added! It will disappear automatically after "+deadline);document.getElementById('tDest').value="";document.getElementById('tJourney').value="";document.getElementById('tPrice').value="";document.getElementById('tImage').value="";document.getElementById('tExtra').value="";document.getElementById('tServices').value="";document.getElementById('tSeats').value="";document.getElementById('tDeadline').value="";document.getElementById('tDesc').value="";loadAdmin();}
+async function updateStock(id){let v=prompt("New stock:");if(v===null)return;await db.collection('products').doc(id).update({stock:Number(v)});loadAdmin();}
+async function deleteProduct(id){if(!confirm("Delete?"))return;await db.collection('products').doc(id).delete();loadAdmin();}
+async function deleteTrip(id){if(!confirm("Delete this trip?"))return;await db.collection('trips').doc(id).delete();loadAdmin();}
 async function loadAdmin(){
-  let s=await db.collection('products').get();
-  let h="";
-  s.forEach(doc=>{let p=doc.data(); h+=`<div class="review"><b>${p.name}</b> - ${p.section} - UGX ${p.price}<br>Type: ${p.type||''}<br>Colours: ${p.colors||''} | Sizes: ${p.sizes||''}<br><img src="${p.image||''}" style="width:80px;height:80px;object-fit:cover"><br><button onclick="deleteProduct('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete</button> <button onclick="window.location.href='product.html?id=${doc.id}'" style="padding:6px 10px;font-size:12px">View As Client →</button></div>`});
-  document.getElementById('productList').innerHTML=h||"No products";
-  let o=await db.collection('orders').orderBy('createdAt','desc').limit(20).get();
-  let oh="";
-  o.forEach(doc=>{let d=doc.data(); oh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.phone} - ${d.loc} - Qty: ${d.qty} - Colour: ${d.color||''} - Size: ${d.size||''}</div>`});
-  document.getElementById('orderList').innerHTML=oh||"No orders";
-  let r=await db.collection('reviews').orderBy('createdAt','desc').limit(20).get();
-  let rh="";
-  r.forEach(doc=>{let d=doc.data(); rh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.rating} stars<br>${d.text}</div>`});
-  document.getElementById('reviewList').innerHTML=rh||"No reviews";
-}
-async function deleteProduct(id){
-  if(!confirm("Delete this product? Clients will no longer see it.")) return;
-  await db.collection('products').doc(id).delete();
-  loadAdmin();
-}
+let tr=await db.collection('trips').get();let th="";tr.forEach(doc=>{let t=doc.data();let today=new Date();today.setHours(0,0,0,0);let d=new Date(t.deadline);let expired=d<today;th+=`<div class="review"><b>${t.destination}</b> - ${t.journey} - UGX ${t.price} - Seats: ${t.seats} - Deadline: ${t.deadline} ${expired?"<b style='color:red'>❌ EXPIRED - Clients cannot see it</b>":"<b style='color:green'>✅ LIVE</b>"}<br><button onclick="deleteTrip('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete Trip</button></div>`});document.getElementById('tripList').innerHTML=th||"No trips";
+let s=await db.collection('products').get();let h="";s.forEach(doc=>{let p=doc.data();h+=`<div class="review"><b>${p.name}</b> - ${p.section} - UGX ${p.price} - Stock: ${p.stock}<br><button onclick="updateStock('${doc.id}')" style="background:#c9a227;color:#000;padding:6px 10px;font-size:12px">Update Stock</button> <button onclick="deleteProduct('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete</button></div>`});document.getElementById('productList').innerHTML=h||"No products";
+let o=await db.collection('orders').orderBy('createdAt','desc').limit(20).get();let oh="";o.forEach(doc=>{let d=doc.data();oh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.phone} - Qty: ${d.qty}</div>`});document.getElementById('orderList').innerHTML=oh||"No orders";
+let b=await db.collection('bookings').orderBy('createdAt','desc').limit(20).get();let bh="";b.forEach(doc=>{let d=doc.data();bh+=`<div class="review"><b>${d.trip}</b> - ${d.name} - ${d.phone} - People: ${d.people} - Pickup: ${d.pickup} - Deadline was: ${d.deadline}</div>`});document.getElementById('bookingList').innerHTML=bh||"No bookings";
+let r=await db.collection('reviews').orderBy('createdAt','desc').limit(20).get();let rh="";r.forEach(doc=>{let d=doc.data();rh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.rating} stars<br>${d.text}</div>`});document.getElementById('reviewList').innerHTML=rh||"No reviews";}
 </script></body></html>
