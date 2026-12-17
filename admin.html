@@ -1,24 +1,113 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Admin</title><link rel="stylesheet" href="style.css">
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Admin</title>
+<link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script></head><body>
-<header><h1>EE ADMIN</h1></header><div class="section">
-<h3>📢 General Update</h3><input id="annText" placeholder="e.g. Free delivery in Kampala this week!"><button onclick="saveAnn()">Save Update</button> <button onclick="clearAnn()" style="background:red">Clear</button>
-<h3>➕ Add Product to a Section</h3>
-<select id="pSection"><option value="xposits">EE Xposits - Fashion</option><option value="vencasts">EE Vencasts - Movies</option><option value="olebooks">EE Ole Books</option><option value="agrofarm">EE Agrofarm</option></select>
-<input id="pname" placeholder="Product / Movie / Book / Farm product name"><input id="pprice" type="number" placeholder="Price UGX"><input id="ptype" placeholder="Type - e.g. Dress Large / Digital PDF / Tray of Eggs / 1kg BSF"><input id="pimg" placeholder="Image link OR Video link for Vencasts"><textarea id="pdesc" placeholder="Description, quantity info, location, etc."></textarea>
+
+<div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<header><h1>EE <span class="gold">ADMIN</span></h1><p>Private - EE Ventures Only</p></header>
+
+<!-- PASSWORD LOCK -->
+<div class="section" id="loginBox">
+<h2>🔒 Admin Login</h2>
+<p>Enter Admin Password to continue</p>
+<input type="password" id="adminPass" placeholder="Enter password">
+<button onclick="checkPass()">Unlock Admin</button>
+<p style="font-size:12px;color:#888">If wrong, you will go back to Home.</p>
+</div>
+
+<!-- ADMIN CONTENT - HIDDEN UNTIL PASSWORD CORRECT -->
+<div id="adminContent" style="display:none">
+
+<div class="section"><h2>📢 Announcement Banner</h2>
+<input id="annText" placeholder="Type announcement e.g. Christmas Offer - Free delivery!">
+<button onclick="saveAnn()">Save Announcement</button>
+<button onclick="clearAnn()" style="background:#c21807">Clear Announcement</button>
+</div>
+
+<div class="section"><h2>➕ Add New Product</h2>
+<select id="pSection">
+<option value="xposits">Xposits - Fashion</option>
+<option value="vencasts">Vencasts - Electronics</option>
+<option value="olebooks">Ole Books - Books</option>
+<option value="agrofarm">Agrofarm - Farm</option>
+</select>
+<input id="pName" placeholder="Product name - e.g. Casual push-ins for men">
+<input id="pPrice" type="number" placeholder="Price - e.g. 30000">
+<input id="pType" placeholder="Type - e.g. Shoes / Tray / 5kg">
+<input id="pImage" placeholder="Image link - e.g. shoe1.jpg OR https://...jpg">
+<textarea id="pDesc" placeholder="Description"></textarea>
 <button onclick="addProduct()">Add Product</button>
-<h3>📦 All Products</h3><div id="list"></div><h3>⭐ Reviews</h3><div id="revList"></div><h3>🧾 Orders</h3><div id="ordList"></div>
-</div><script>
-async function saveAnn(){await db.collection('settings').doc('announcement').set({text:document.getElementById('annText').value});alert('Saved');}
-async function clearAnn(){await db.collection('settings').doc('announcement').set({text:''});alert('Cleared');}
-async function addProduct(){let section=document.getElementById('pSection').value,name=document.getElementById('pname').value,price=Number(document.getElementById('pprice').value),type=document.getElementById('ptype').value,image=document.getElementById('pimg').value,desc=document.getElementById('pdesc').value; if(!name||!price) return alert('Name + Price'); await db.collection('products').add({section,name,price,type,image,video:image,desc}); alert('Added to '+section); load();}
-async function load(){
- let s=await db.collection('products').get();let h='';s.forEach(d=>{let p=d.data();h+=`<div class="card"><b>[${p.section}] ${p.name}</b> - UGX ${p.price} - ${p.type||''}<br><button onclick="delP('${d.id}')" style="background:red">Delete</button></div>`});document.getElementById('list').innerHTML=h;
- let r=await db.collection('reviews').orderBy('createdAt','desc').limit(20).get();let rh='';r.forEach(d=>{let v=d.data();rh+=`<div class="card">${v.product} - ${v.name} ${'★'.repeat(v.rating)}<br>${v.text}<br>${v.email||''} ${v.phone||''}<br><button onclick="delR('${d.id}')" style="background:red">Delete</button></div>`});document.getElementById('revList').innerHTML=rh||'No reviews';
- let o=await db.collection('orders').orderBy('createdAt','desc').limit(20).get();let oh='';o.forEach(d=>{let v=d.data();oh+=`<div class="card">${v.product} x ${v.qty} - ${v.name} - ${v.loc} - ${v.phone} - ${v.email}</div>`});document.getElementById('ordList').innerHTML=oh||'No orders';
+</div>
+
+<div class="section"><h2>📦 All Products</h2>
+<div id="productList">Loading...</div>
+</div>
+
+<div class="section"><h2>🛒 Orders</h2>
+<div id="orderList">Loading...</div>
+</div>
+
+<div class="section"><h2>⭐ Reviews</h2>
+<div id="reviewList">Loading...</div>
+</div>
+
+<div class="section"><button onclick="window.location.href='index.html'" style="background:#666">← Back to Home</button></div>
+
+</div>
+
+<script>
+const MY_PASSWORD = "EEAdmin2026";
+function checkPass(){
+  let p = document.getElementById('adminPass').value;
+  if(p === MY_PASSWORD){
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('adminContent').style.display='block';
+    loadAdmin();
+  } else {
+    alert("Wrong password!");
+    window.location.href="index.html";
+  }
 }
-async function delP(id){if(confirm('Delete?')){await db.collection('products').doc(id).delete();load();}}
-async function delR(id){if(confirm('Delete review?')){await db.collection('reviews').doc(id).delete();load();}}
-load();
+async function saveAnn(){
+  let t=document.getElementById('annText').value;
+  await db.collection('settings').doc('announcement').set({text:t});
+  alert("Announcement saved!");
+}
+async function clearAnn(){
+  await db.collection('settings').doc('announcement').set({text:""});
+  alert("Cleared!");
+}
+async function addProduct(){
+  let s=document.getElementById('pSection').value;
+  let name=document.getElementById('pName').value;
+  let price=document.getElementById('pPrice').value;
+  let type=document.getElementById('pType').value;
+  let image=document.getElementById('pImage').value;
+  let desc=document.getElementById('pDesc').value;
+  if(!name||!price) return alert("Name + Price needed");
+  await db.collection('products').add({section:s,name,price:price,type,image,desc,createdAt:new Date()});
+  alert("Product added!");
+  document.getElementById('pName').value="";document.getElementById('pPrice').value="";document.getElementById('pImage').value="";document.getElementById('pDesc').value="";
+  loadAdmin();
+}
+async function loadAdmin(){
+  let s=await db.collection('products').get();
+  let h="";
+  s.forEach(doc=>{let p=doc.data(); h+=`<div class="review"><b>${p.name}</b> - ${p.section} - UGX ${p.price}<br><img src="${p.image||''}" style="width:80px;height:80px;object-fit:cover"><br><button onclick="deleteProduct('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete</button></div>`});
+  document.getElementById('productList').innerHTML=h||"No products";
+  let o=await db.collection('orders').orderBy('createdAt','desc').limit(20).get();
+  let oh="";
+  o.forEach(doc=>{let d=doc.data(); oh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.phone} - ${d.loc} - Qty: ${d.qty}</div>`});
+  document.getElementById('orderList').innerHTML=oh||"No orders";
+  let r=await db.collection('reviews').orderBy('createdAt','desc').limit(20).get();
+  let rh="";
+  r.forEach(doc=>{let d=doc.data(); rh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.rating} stars<br>${d.text}</div>`});
+  document.getElementById('reviewList').innerHTML=rh||"No reviews";
+}
+async function deleteProduct(id){
+  if(!confirm("Delete this product?")) return;
+  await db.collection('products').doc(id).delete();
+  loadAdmin();
+}
 </script></body></html>
