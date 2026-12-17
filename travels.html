@@ -1,47 +1,55 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Admin</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Travels - Tours & Travel</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script></head><body>
+<script src="firebase-config.js"></script>
+<style>
+.card img{cursor:pointer}
+.deadlineTag{font-family:Arial;font-size:12px;font-weight:700;padding:4px 8px;border-radius:12px;display:inline-block;margin:4px 14px;background:#fff8e1;color:#8a6d00}
+.deadlineUrgent{background:#ffe6e6;color:#c21807}
+#detailBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:999;overflow-y:auto;padding:12px}
+#detailInner{background:#fff;max-width:500px;margin:20px auto;border-radius:14px;padding:16px}
+#detailInner img.big{width:100%;max-height:380px;object-fit:contain;border-radius:10px;border:1px solid #eee}
+.thumbs{display:flex;gap:8px;margin:10px 0;overflow-x:auto}.thumbs img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid #ddd}.thumbs img.active{border-color:#c9a227}
+.stockBox{padding:10px;border-radius:8px;font-family:Arial;font-weight:700;font-size:14px;margin:10px 0;text-align:center}
+.serviceTag{display:inline-block;background:#e6f7e6;color:#0d4a2e;padding:6px 10px;border-radius:12px;margin:3px;font-family:Arial;font-size:12px;font-weight:700}
+</style></head><body>
 <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<header><h1>EE <span class="gold">ADMIN</span></h1><p>Private - EE Ventures Only</p></header>
-<div class="section" id="loginBox"><h2>🔒 Admin Login</h2><input type="password" id="adminPass" placeholder="Enter password"><button onclick="checkPass()">Unlock Admin</button></div>
-<div id="adminContent" style="display:none">
-<div class="section"><h2>📢 Announcement</h2><input id="annText" placeholder="Announcement"><button onclick="saveAnn()">Save</button><button onclick="clearAnn()" style="background:#c21807">Clear</button></div>
-<div class="section"><h2>➕ Add New Product</h2><select id="pSection"><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select><input id="pName" placeholder="Product name"><input id="pPrice" type="number" placeholder="Price"><input id="pType" placeholder="Type e.g. Men - Shoes"><input id="pImage" placeholder="Main Image"><input id="pColors" placeholder="Colours - Black, White"><input id="pSizes" placeholder="Sizes - 40,41,42"><input id="pExtraImages" placeholder="Extra Images"><input id="pStock" type="number" placeholder="Stock Quantity"><textarea id="pDesc" placeholder="Description"></textarea><button onclick="addProduct()" style="width:100%;padding:14px">✅ ADD PRODUCT</button></div>
-<div class="section" style="border:2px solid #c9a227"><h2>✈️ Add New Trip - EE Travels</h2>
-<input id="tDest" placeholder="Destination - e.g. Jinja, Murchison Falls, Sipi Falls">
-<input id="tJourney" placeholder="Journey - e.g. Kampala → Jinja → Back (2 Days)">
-<input id="tPrice" type="number" placeholder="Price per person - e.g. 150000">
-<input id="tImage" placeholder="Main Destination Picture - e.g. jinja1.jpg">
-<input id="tExtra" placeholder="Extra Pictures - e.g. jinja2.jpg, jinja3.jpg">
-<input id="tServices" placeholder="Services - e.g. Transport, Lunch, Guide, Boat Ride, Entrance Fees">
-<input id="tSeats" type="number" placeholder="Total Seats Available - e.g. 30">
-<label style="font-family:Arial;font-size:13px;font-weight:700">📅 BOOKING DEADLINE - After this date trip disappears automatically</label>
-<input id="tDeadline" type="date">
-<textarea id="tDesc" placeholder="About this trip - what will they see, do, enjoy?"></textarea>
-<button onclick="addTrip()" style="width:100%;padding:14px;background:#c9a227;color:#000">✈️ ADD TRIP - Clients Will See It</button>
-<p style="font-size:12px;font-family:Arial;color:#666">Example: Deadline 2026-12-23 means on 23rd Dec, trip disappears. Only people who booked before can go.</p></div>
-<div class="section"><h2>✈️ All Trips</h2><div id="tripList">Loading...</div></div>
-<div class="section"><h2>📦 All Products</h2><div id="productList">Loading...</div></div>
-<div class="section"><h2>🛒 Orders</h2><div id="orderList">Loading...</div></div>
-<div class="section"><h2>✈️ Trip Bookings</h2><div id="bookingList">Loading...</div></div>
-<div class="section"><h2>⭐ Reviews</h2><div id="reviewList">Loading...</div></div>
-<div class="section"><button onclick="window.location.href='index.html'" style="background:#666">← Back to Home</button></div></div>
+<div class="snow">❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️</div>
+<header><div class="xmas-top"><span>🎄</span><span>🧦</span><span>🍬</span><span>🎁</span><span>⭐</span></div><h1>EE <span class="gold">TRAVELS</span></h1><p>Tours • Travel • Adventures</p><p class="xmas-sub">🎄 <b>Merry Christmas!</b> 🎁 Christmas Trips Available 🎄</p></header>
+<div class="marquee"><span>🎄 Christmas Trips - Book Early Before Deadline! 🎄</span></div>
+<nav><a href="index.html">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a><a href="travels.html" class="active">Travels</a></nav>
+<div class="section"><h2>✈️ EE Travels - Tours & Travel</h2>
+<div style="background:#fff8e1;border:2px solid #c9a227;border-radius:12px;padding:14px;margin:12px 0">
+<h3 style="font-family:Arial;margin:0">🔒 My Trip Updates - For Booked Clients Only</h3>
+<p style="font-family:Arial;font-size:13px">Enter the phone you used to book. Only you will see updates for YOUR trip.</p>
+<input id="myPhone" placeholder="Enter phone you used to book e.g. 0700000000">
+<button onclick="checkMyUpdates()">View My Updates →</button>
+<div id="myUpdates"></div>
+</div>
+<p style="font-family:Arial;font-size:13px;color:#555">Tap any trip to see destination, services, price & deadline. Trips disappear automatically after deadline.</p>
+<input id="searchBox" placeholder="🔍 Search destination e.g. Jinja, Murchison..." oninput="renderTrips()">
+<div class="grid" id="tripGrid">Loading trips...</div></div>
+<div id="detailBox"><div id="detailInner"><button onclick="closeDetail()" style="background:#888">✕ Close</button><img id="dImg" class="big" src=""><div class="thumbs" id="dThumbs"></div><h2 id="dName" style="font-family:Arial;margin:6px 0"></h2><div id="dPrice" style="font-size:22px;color:#0d4a2e;font-family:Arial;font-weight:800"></div><p id="dJourney" style="font-family:Arial;color:#333;font-size:14px;font-weight:700"></p><div id="dDeadline" class="stockBox"></div><h3 style="font-family:Arial;font-size:15px">🎁 Services Included</h3><div id="dServices"></div><h3 style="font-family:Arial;font-size:15px">📝 About This Trip</h3><p id="dDesc" style="font-family:Arial;font-size:14px;line-height:1.7"></p><p style="font-family:Arial;font-size:13px"><b>🪑 Seats Left:</b> <span id="dSeats"></span></p><input id="cName" placeholder="Your Name"><input id="cPhone" placeholder="Phone / WhatsApp"><input id="cLoc" placeholder="Pickup Location"><input id="cQty" type="number" value="1" min="1" placeholder="Number of people"><button id="bookBtn" class="yellow" onclick="submitBooking()" style="width:100%;padding:14px;font-size:16px">✈️ BOOK THIS TRIP</button></div></div>
+<footer>© 2026 EE Ventures • Travels • 🎄 Merry Christmas 🎄</footer>
 <script>
-const MY_PASSWORD="EEAdmin2026";
-function checkPass(){let p=document.getElementById('adminPass').value;if(p===MY_PASSWORD){document.getElementById('loginBox').style.display='none';document.getElementById('adminContent').style.display='block';loadAdmin();}else{alert("Wrong password!");window.location.href="index.html";}}
-async function saveAnn(){await db.collection('settings').doc('announcement').set({text:document.getElementById('annText').value});alert("Saved!");}
-async function clearAnn(){await db.collection('settings').doc('announcement').set({text:""});alert("Cleared!");}
-async function addProduct(){let s=document.getElementById('pSection').value,name=document.getElementById('pName').value,price=document.getElementById('pPrice').value,type=document.getElementById('pType').value,image=document.getElementById('pImage').value,desc=document.getElementById('pDesc').value,colors=document.getElementById('pColors').value,sizes=document.getElementById('pSizes').value,extraImages=document.getElementById('pExtraImages').value,stock=document.getElementById('pStock').value;if(!name||!price)return alert("Name + Price needed");if(stock===""||stock===null)stock=10;await db.collection('products').add({section:s,name,price:price,type,image,desc,colors,sizes,extraImages,stock:Number(stock),createdAt:new Date()});alert("✅ Product added!");loadAdmin();}
-async function addTrip(){let dest=document.getElementById('tDest').value,journey=document.getElementById('tJourney').value,price=document.getElementById('tPrice').value,image=document.getElementById('tImage').value,extraImages=document.getElementById('tExtra').value,services=document.getElementById('tServices').value,seats=document.getElementById('tSeats').value,deadline=document.getElementById('tDeadline').value,desc=document.getElementById('tDesc').value;if(!dest||!price||!deadline)return alert("Destination + Price + Deadline needed!");await db.collection('trips').add({destination:dest,journey,price:price,image,extraImages,services,seats:Number(seats||30),deadline,desc,createdAt:new Date()});alert("✈️ Trip added! It will disappear automatically after "+deadline);document.getElementById('tDest').value="";document.getElementById('tJourney').value="";document.getElementById('tPrice').value="";document.getElementById('tImage').value="";document.getElementById('tExtra').value="";document.getElementById('tServices').value="";document.getElementById('tSeats').value="";document.getElementById('tDeadline').value="";document.getElementById('tDesc').value="";loadAdmin();}
-async function updateStock(id){let v=prompt("New stock:");if(v===null)return;await db.collection('products').doc(id).update({stock:Number(v)});loadAdmin();}
-async function deleteProduct(id){if(!confirm("Delete?"))return;await db.collection('products').doc(id).delete();loadAdmin();}
-async function deleteTrip(id){if(!confirm("Delete this trip?"))return;await db.collection('trips').doc(id).delete();loadAdmin();}
-async function loadAdmin(){
-let tr=await db.collection('trips').get();let th="";tr.forEach(doc=>{let t=doc.data();let today=new Date();today.setHours(0,0,0,0);let d=new Date(t.deadline);let expired=d<today;th+=`<div class="review"><b>${t.destination}</b> - ${t.journey} - UGX ${t.price} - Seats: ${t.seats} - Deadline: ${t.deadline} ${expired?"<b style='color:red'>❌ EXPIRED - Clients cannot see it</b>":"<b style='color:green'>✅ LIVE</b>"}<br><button onclick="deleteTrip('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete Trip</button></div>`});document.getElementById('tripList').innerHTML=th||"No trips";
-let s=await db.collection('products').get();let h="";s.forEach(doc=>{let p=doc.data();h+=`<div class="review"><b>${p.name}</b> - ${p.section} - UGX ${p.price} - Stock: ${p.stock}<br><button onclick="updateStock('${doc.id}')" style="background:#c9a227;color:#000;padding:6px 10px;font-size:12px">Update Stock</button> <button onclick="deleteProduct('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete</button></div>`});document.getElementById('productList').innerHTML=h||"No products";
-let o=await db.collection('orders').orderBy('createdAt','desc').limit(20).get();let oh="";o.forEach(doc=>{let d=doc.data();oh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.phone} - Qty: ${d.qty}</div>`});document.getElementById('orderList').innerHTML=oh||"No orders";
-let b=await db.collection('bookings').orderBy('createdAt','desc').limit(20).get();let bh="";b.forEach(doc=>{let d=doc.data();bh+=`<div class="review"><b>${d.trip}</b> - ${d.name} - ${d.phone} - People: ${d.people} - Pickup: ${d.pickup} - Deadline was: ${d.deadline}</div>`});document.getElementById('bookingList').innerHTML=bh||"No bookings";
-let r=await db.collection('reviews').orderBy('createdAt','desc').limit(20).get();let rh="";r.forEach(doc=>{let d=doc.data();rh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.rating} stars<br>${d.text}</div>`});document.getElementById('reviewList').innerHTML=rh||"No reviews";}
+let allTrips=[],currentTrip=null;
+function daysLeft(deadline){let today=new Date();today.setHours(0,0,0,0);let d=new Date(deadline);d.setHours(0,0,0,0);return Math.ceil((d-today)/(1000*60*60*24));}
+async function loadTrips(){let s=await db.collection('trips').get();allTrips=[];s.forEach(doc=>{let t=doc.data();t.id=doc.id;allTrips.push(t);});renderTrips();}
+function renderTrips(){let search=(document.getElementById('searchBox').value||'').toLowerCase();let today=new Date();today.setHours(0,0,0,0);let list=allTrips.filter(t=>{if(!t.deadline) return true;let d=new Date(t.deadline);d.setHours(0,0,0,0);if(d<today) return false;let txt=(t.destination+' '+t.journey+' '+t.desc).toLowerCase();if(search&&!txt.includes(search))return false;return true;});let h="";if(list.length===0)h="<p style='font-family:Arial'>No trips available now. Check back soon for new trips!</p>";list.forEach(t=>{let dl=daysLeft(t.deadline);let dlTxt=dl===0?"🔴 LAST DAY TODAY - BOOK NOW!":dl===1?"🔴 Only 1 day left to book!":"🟡 Booking closes in "+dl+" days - Deadline: "+t.deadline;let img=t.image||'https://via.placeholder.com/300x200?text=EE+Travels';h+=`<div class="card"><img src="${img}" onclick="openDetail('${t.id}')"><h3>${t.destination}</h3><p>${t.journey||''}</p><span class="deadlineTag ${dl<=1?'deadlineUrgent':''}">${dlTxt}</span><p><b>UGX ${t.price}</b> per person</p><p style="font-size:12px">🪑 Seats left: ${t.seats||'Many'}</p><button onclick="openDetail('${t.id}')">View Trip Details →</button><button class="yellow" onclick="openDetail('${t.id}')">✈️ Book Trip</button></div>`;});document.getElementById('tripGrid').innerHTML=h;}
+function openDetail(id){currentTrip=allTrips.find(x=>x.id===id);let t=currentTrip;let images=[];if(t.image)images.push(t.image);if(t.extraImages)images=images.concat(t.extraImages.split(',').map(s=>s.trim()).filter(s=>s));if(images.length===0)images=['https://via.placeholder.com/400x400?text=EE+Travels'];document.getElementById('dImg').src=images[0];document.getElementById('dThumbs').innerHTML=images.map((im,i)=>`<img src="${im}" class="${i===0?'active':''}" onclick="document.getElementById('dImg').src='${im}';document.querySelectorAll('.thumbs img').forEach(x=>x.classList.remove('active'));this.classList.add('active')">`).join('');document.getElementById('dName').innerText=t.destination;document.getElementById('dPrice').innerText="UGX "+t.price+" per person";document.getElementById('dJourney').innerText="🛣️ Journey: "+(t.journey||'');document.getElementById('dDesc').innerText=t.desc||"No description yet.";document.getElementById('dSeats').innerText=t.seats||'Many';let dl=daysLeft(t.deadline);let box=document.getElementById('dDeadline');let btn=document.getElementById('bookBtn');if(dl<0){box.style.background="#ffe6e6";box.style.color="#c21807";box.innerHTML="❌ BOOKING CLOSED - Deadline passed";btn.disabled=true;}else if(dl===0){box.style.background="#ffe6e6";box.style.color="#c21807";box.innerHTML="🔴 LAST DAY! Deadline TODAY - "+t.deadline+" - Book Now!";btn.disabled=false;}else if(dl<=3){box.style.background="#ffe6e6";box.style.color="#c21807";box.innerHTML="🔴 HURRY! Only "+dl+" days left - Deadline: "+t.deadline;btn.disabled=false;}else{box.style.background="#e6f7e6";box.style.color="#0d4a2e";box.innerHTML="✅ Booking Open - Deadline: "+t.deadline+" - "+dl+" days left";btn.disabled=false;}let serv=(t.services||"").split(',').map(s=>s.trim()).filter(s=>s);if(serv.length===0)serv=["Transport"];document.getElementById('dServices').innerHTML=serv.map(s=>`<span class="serviceTag">✅ ${s}</span>`).join('');document.getElementById('detailBox').style.display='block';}
+function closeDetail(){document.getElementById('detailBox').style.display='none';}
+async function submitBooking(){let name=document.getElementById('cName').value,phone=document.getElementById('cPhone').value,loc=document.getElementById('cLoc').value,qty=Number(document.getElementById('cQty').value||1);if(!name||!phone)return alert("Enter Name + Phone");if(daysLeft(currentTrip.deadline)<0)return alert("Sorry, booking closed!");let seats=Number(currentTrip.seats||999);if(qty>seats)return alert("Only "+seats+" seats left!");await db.collection('bookings').add({trip:currentTrip.destination,journey:currentTrip.journey,price:currentTrip.price,name,phone,pickup:loc,people:qty,deadline:currentTrip.deadline,createdAt:new Date()});if(currentTrip.seats!==undefined&&currentTrip.seats!==""){await db.collection('trips').doc(currentTrip.id).update({seats:seats-qty});}let msg=`Hello EE Ventures! I want to BOOK TRIP: ${currentTrip.destination} - Journey: ${currentTrip.journey} - UGX ${currentTrip.price} per person - People: ${qty} - Name: ${name} - Pickup: ${loc} - Deadline: ${currentTrip.deadline}`;window.open('https://wa.me/256700000000?text='+encodeURIComponent(msg),'_blank');alert("Trip booked! Seats left: "+(seats-qty));closeDetail();loadTrips();}
+async function checkMyUpdates(){
+let phone=document.getElementById('myPhone').value.trim();
+if(!phone) return alert("Enter your phone number");
+let box=document.getElementById('myUpdates');box.innerHTML="Checking...";
+let b=await db.collection('bookings').where('phone','==',phone).get();
+if(b.empty){box.innerHTML="<p style='font-family:Arial;color:red'><b>❌ No booking found for this phone.</b><br>Only clients who booked can see updates.</p>";return;}
+let html="<h3 style='font-family:Arial'>✅ Your Bookings:</h3>";
+b.forEach(doc=>{let bk=doc.data();html+=`<div style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><b>${bk.trip}</b> - ${bk.journey}<br>People: ${bk.people} - Pickup: ${bk.pickup}<br><b>📢 Updates for this trip:</b><div id="upd-${doc.id}">Loading updates...</div></div>`;});
+box.innerHTML=html;
+for(let doc of b.docs){let bk=doc.data();let u=await db.collection('trip_updates').where('trip','==',bk.trip).orderBy('createdAt','desc').get();let uh="";if(u.empty) uh="<p style='font-family:Arial;font-size:13px'>No updates yet. Trip is on schedule. ✅</p>";u.forEach(ud=>{let d=ud.data();uh+=`<p style="font-family:Arial;font-size:13px;background:#e6f7e6;padding:8px;border-radius:8px">📢 <b>${d.title}</b><br>${d.message}<br><small>${d.createdAt?new Date(d.createdAt.seconds*1000).toLocaleString():''}</small></p>`});document.getElementById('upd-'+doc.id).innerHTML=uh;}
+}
+loadTrips();
 </script></body></html>
