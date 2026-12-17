@@ -1,81 +1,45 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Vencasts</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Vencasts - Electronics</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script></head><body>
-<header><h1>EE VENCASTS</h1><p>Movies • Shows • Streams</p></header>
-<div class="marquee"><span>Welcome to EE Ventures, this website is ours and we would like to serve you in the best way we can. Thank you for joining us today. Contact us at eeventureslimited1@gmail.com and subscribe for latest updates.</span></div>
-<div class="banner" id="banner"></div>
+<script src="firebase-config.js"></script>
+<style>
+.filterBar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filterBar button{background:#fff;color:#0d2f22;border:2px solid #0d2f22;padding:9px 16px;border-radius:20px}
+.filterBar button.active{background:#0d2f22;color:#fff}
+.card img{cursor:pointer}
+.stockTag{font-family:Arial;font-size:12px;font-weight:700;padding:4px 8px;border-radius:12px;display:inline-block;margin:4px 14px}
+.stock-green{background:#e6f7e6;color:#0d4a2e}.stock-yellow{background:#fff8e1;color:#8a6d00}.stock-red{background:#ffe6e6;color:#c21807}
+#detailBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:999;overflow-y:auto;padding:12px}
+#detailInner{background:#fff;max-width:500px;margin:20px auto;border-radius:14px;padding:16px}
+#detailInner img.big{width:100%;max-height:380px;object-fit:contain;border-radius:10px;border:1px solid #eee}
+.thumbs{display:flex;gap:8px;margin:10px 0;overflow-x:auto}.thumbs img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid #ddd}.thumbs img.active{border-color:#c9a227}
+.colorBtn{padding:9px 14px;border-radius:20px;border:2px solid #ddd;background:#fff;margin:4px;cursor:pointer;font-family:Arial;font-weight:700}.colorBtn.active{background:#0d2f22;color:#fff;border-color:#0d2f22}
+.sizeBtn{padding:8px 12px;border-radius:8px;border:2px solid #ddd;background:#fff;margin:4px;cursor:pointer;font-family:Arial;font-weight:700}.sizeBtn.active{border-color:#c9a227;background:#fff8e1}
+.stockBox{padding:10px;border-radius:8px;font-family:Arial;font-weight:700;font-size:14px;margin:10px 0;text-align:center}
+</style></head><body>
+<div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="snow">❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️</div>
+<header><div class="xmas-top"><span>🎄</span><span>🧦</span><span>🍬</span><span>🎁</span><span>⭐</span></div><h1>EE <span class="gold">VENCASTS</span></h1><p>Electronics • Gadgets • Quality</p><p class="xmas-sub">🎄 <b>Merry Christmas!</b> 🍬 Festive Electronics Deals 🧦 🎁</p></header>
+<div class="marquee"><span>🎄 Christmas Electronics Sale - Vencasts 🎄</span></div>
 <nav><a href="index.html">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html" class="active">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a></nav>
-<div class="section"><input id="search" placeholder="Search movies..." oninput="load()"></div>
-<div class="section"><div class="grid" id="products">Loading...</div></div>
-
-<div id="orderBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
-<button onclick="closeOrder()" style="float:right">X</button><h3 id="orderTitle">Order</h3>
-<input id="oQty" type="number" placeholder="Quantity"><input id="oType" placeholder="Type - e.g. Rent / Buy"><input id="oName" placeholder="Your full name"><input id="oLoc" placeholder="Your location"><input id="oPhone" placeholder="Your phone / WhatsApp"><input id="oEmail" placeholder="Your email">
-<button onclick="sendOrder()">Send Order to WhatsApp + Email</button></div></div>
-
-<div id="revBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;overflow:auto"><div style="background:#fff;margin:20px;padding:16px;border-radius:14px">
-<button onclick="closeRev()" style="float:right">X</button><h3>⭐ Reviews</h3><div id="revList"></div>
-<div><span class="star" onclick="setStar(1)">☆</span><span class="star" onclick="setStar(2)">☆</span><span class="star" onclick="setStar(3)">☆</span><span class="star" onclick="setStar(4)">☆</span><span class="star" onclick="setStar(5)">☆</span></div>
-<input id="rName" placeholder="Your name"><input id="rEmail" placeholder="Your email"><input id="rPhone" placeholder="Your phone"><textarea id="rText" placeholder="Your review"></textarea>
-<button onclick="submitReview()">Submit Review</button></div></div>
-
-<!-- YOUTUBE-STYLE PLAYER -->
-<div id="playerBox" style="display:none;position:fixed;inset:0;background:#000;z-index:100;flex-direction:column">
-<div style="color:#fff;padding:10px;display:flex;justify-content:space-between"><b id="playerTitle">Now Playing</b><button onclick="closePlayer()" style="background:#ffcc29;color:#111">X Close</button></div>
-<video id="player" style="width:100%;flex:1;background:#000" controls playsinline><source id="playerSrc" src=""><track id="capTrack" kind="captions" src="" srclang="en" label="English" default></video>
-<div style="background:#111;color:#fff;padding:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<button onclick="togglePlay()">⏯ Play/Pause</button>
-<label>🔊 <input type="range" min="0" max="100" value="80" oninput="setVol(this.value)" style="width:90px"></label>
-<label>☀️ Brightness <input type="range" min="50" max="150" value="100" oninput="setBright(this.value)" style="width:90px"></label>
-<button onclick="toggleCaptions()">💬 Captions</button>
-<button onclick="toggleFull()">⛶ Fullscreen</button>
-<button onclick="togglePop()">🪟 Pop-up</button>
-</div></div>
-
+<div class="section"><h2>📱 Vencasts - Electronics</h2><p style="font-family:Arial;font-size:13px;color:#555">Tap any product to see details, colours, storage, stock.</p>
+<div class="filterBar"><button id="btnAll" class="active" onclick="setFilter('all')">✨ All</button><button id="btnPhones" onclick="setFilter('phones')">📱 Phones</button><button id="btnLaptops" onclick="setFilter('laptops')">💻 Laptops</button><button id="btnAccess" onclick="setFilter('access')">🎧 Accessories</button></div>
+<input id="searchBox" placeholder="🔍 Search e.g. Samsung, iPhone, charger..." oninput="renderProducts()">
+<div class="grid" id="productGrid">Loading...</div></div>
+<div id="detailBox"><div id="detailInner"><button onclick="closeDetail()" style="background:#888">✕ Close</button><img id="dImg" class="big" src=""><div class="thumbs" id="dThumbs"></div><h2 id="dName" style="font-family:Arial;margin:6px 0"></h2><div id="dPrice" style="font-size:22px;color:#0d4a2e;font-family:Arial;font-weight:800"></div><p id="dType" style="font-family:Arial;color:#888;font-size:13px"></p><div id="dStock" class="stockBox"></div><h3 style="font-family:Arial;font-size:15px">🎨 Colours</h3><div id="dColors"></div><h3 style="font-family:Arial;font-size:15px">📏 Storage / Variation</h3><div id="dSizes"></div><h3 style="font-family:Arial;font-size:15px">📝 Description</h3><p id="dDesc" style="font-family:Arial;font-size:14px;line-height:1.7"></p><input id="cName" placeholder="Your Name"><input id="cPhone" placeholder="Phone / WhatsApp"><input id="cLoc" placeholder="Location"><input id="cQty" type="number" value="1" min="1"><button id="orderBtn" class="yellow" onclick="submitOrder()" style="width:100%;padding:14px;font-size:16px">🛒 ORDER NOW</button><h3 style="font-family:Arial;font-size:15px">⭐ Rate</h3><div><span class="star" onclick="setStar(1)">☆</span><span class="star" onclick="setStar(2)">☆</span><span class="star" onclick="setStar(3)">☆</span><span class="star" onclick="setStar(4)">☆</span><span class="star" onclick="setStar(5)">☆</span></div><input id="rName" placeholder="Your Name"><textarea id="rText" placeholder="What do you think?"></textarea><button onclick="submitReview()">Submit Review</button><div id="dReviews"></div></div></div>
+<footer>© 2026 EE Ventures • Vencasts • 🎄 Merry Christmas 🎄</footer>
 <script>
-const SECTION="vencasts";
-let cur=null, curName="", curPrice=0, curRating=5;
-async function loadBanner(){let d=await db.collection('settings').doc('announcement').get(); if(d.exists&&d.data().text){let b=document.getElementById('banner');b.style.display='block';b.textContent='📢 '+d.data().text;}}
-async function load(){
- let q=document.getElementById('search').value.toLowerCase();
- let s=await db.collection('products').where('section','==',SECTION).get(); let h='';
- s.forEach(doc=>{let p=doc.data(); if(q&&!p.name.toLowerCase().includes(q))return;
- h+=`<div class="card"><img src="${p.image||'https://via.placeholder.com/300'}"><h3>${p.name}</h3><p>${p.desc||''}</p><p><b>UGX ${p.price}</b></p><button onclick="openPlayer('${p.video||p.image}','${p.name.replace(/'/g,'')}')">▶ Watch</button><br><button onclick="openOrder('${doc.id}','${p.name.replace(/'/g,'')}','${p.price}')" style="margin-top:6px">Order / Book</button><br><button class="yellow" style="margin-top:6px" onclick="openRev('${doc.id}','${p.name.replace(/'/g,'')}')">⭐ Reviews</button></div>`});
- document.getElementById('products').innerHTML=h||'No movies yet. Add from Admin.';
-}
-function openPlayer(url,title){document.getElementById('playerBox').style.display='flex';let v=document.getElementById('player');document.getElementById('playerSrc').src=url;document.getElementById('playerTitle').textContent=title;v.load();v.play();}
-function closePlayer(){let v=document.getElementById('player');v.pause();document.getElementById('playerBox').style.display='none';}
-function togglePlay(){let v=document.getElementById('player');v.paused?v.play():v.pause();}
-function setVol(val){document.getElementById('player').volume=val/100;}
-function setBright(val){document.getElementById('player').style.filter=`brightness(${val}%)`;}
-function toggleCaptions(){let t=document.getElementById('player').textTracks[0]; if(t) t.mode=t.mode==='showing'?'hidden':'showing';}
-function toggleFull(){let v=document.getElementById('player'); v.requestFullscreen? v.requestFullscreen(): v.webkitRequestFullscreen();}
-function togglePop(){let b=document.getElementById('playerBox'); if(b.style.width==='340px'){b.style.cssText='display:flex;position:fixed;inset:0;background:#000;z-index:100;flex-direction:column';} else {b.style.cssText='display:flex;position:fixed;bottom:10px;right:10px;width:340px;height:260px;background:#000;z-index:100;flex-direction:column';}}
-function openOrder(id,name,price){cur=id;curName=name;curPrice=price;document.getElementById('orderTitle').textContent='Order: '+name;document.getElementById('orderBox').style.display='block';}
-function closeOrder(){document.getElementById('orderBox').style.display='none';}
-async function sendOrder(){
- let qty=document.getElementById('oQty').value, type=document.getElementById('oType').value, name=document.getElementById('oName').value, loc=document.getElementById('oLoc').value, phone=document.getElementById('oPhone').value, email=document.getElementById('oEmail').value;
- if(!qty||!name||!loc||!phone) return alert('Fill Quantity, Name, Location and Phone');
- let msg=`NEW ORDER - VENCASTS\nProduct: ${curName}\nPrice: UGX ${curPrice}\nQuantity: ${qty}\nType: ${type}\nCustomer: ${name}\nLocation: ${loc}\nPhone: ${phone}\nEmail: ${email}`;
- await db.collection('orders').add({section:SECTION,productId:cur,product:curName,price:curPrice,qty,type,name,loc,phone,email,createdAt:new Date()});
- window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
- window.location.href=`mailto:${EE_EMAIL}?subject=New Order ${curName}&body=${encodeURIComponent(msg)}`;
- alert('Order sent!'); closeOrder();
-}
-function openRev(id,name){cur=id;curName=name;document.getElementById('revBox').style.display='block';loadRev();}
-function closeRev(){document.getElementById('revBox').style.display='none';}
-function setStar(n){curRating=n;document.querySelectorAll('.star').forEach((s,i)=>s.textContent=i<n?'★':'☆');}
-async function loadRev(){let s=await db.collection('reviews').where('productId','==',cur).orderBy('createdAt','desc').get();let h='';let t=0,c=0;s.forEach(d=>{let r=d.data();t+=r.rating;c++;h+=`<div class="review"><b>${r.name}</b> - ${'★'.repeat(r.rating)}<br>${r.text}</div>`});document.getElementById('revList').innerHTML=(c?`<b>Average ${(t/c).toFixed(1)} ⭐ (${c})</b>`:'No reviews yet')+h;}
-async function submitReview(){
- let name=document.getElementById('rName').value, email=document.getElementById('rEmail').value, phone=document.getElementById('rPhone').value, text=document.getElementById('rText').value;
- if(!text||!name) return alert('Name + review needed');
- await db.collection('reviews').add({productId:cur,product:curName,section:SECTION,name,email,phone,rating:curRating,text,createdAt:new Date()});
- let msg=`New Review - ${curName}: ${name} (${email} / ${phone}) gave ${curRating} stars: ${text}`;
- window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
- window.location.href=`mailto:${EE_EMAIL}?subject=New Review ${curName}&body=${encodeURIComponent(msg)}`;
- alert('Review sent!'); loadRev();
-}
-loadBanner(); load();
+let allProducts=[],currentFilter='all',currentProduct=null,selectedColor="",selectedSize="",selectedRating=5;
+function setFilter(f){currentFilter=f;document.querySelectorAll('.filterBar button').forEach(b=>b.classList.remove('active'));document.getElementById(f==='all'?'btnAll':f==='phones'?'btnPhones':f==='laptops'?'btnLaptops':'btnAccess').classList.add('active');renderProducts();}
+function setStar(n){selectedRating=n;document.querySelectorAll('.star').forEach((s,i)=>{s.innerText=i<n?'★':'☆';});}
+async function loadProducts(){let s=await db.collection('products').where('section','==','vencasts').get();allProducts=[];s.forEach(doc=>{let p=doc.data();p.id=doc.id;allProducts.push(p);});renderProducts();}
+function stockInfo(p){let st=p.stock===undefined?10:p.stock;if(st<=0)return{txt:"❌ OUT OF STOCK",cls:"stock-red"};if(st<=4)return{txt:"🔴 ONLY "+st+" LEFT!",cls:"stock-red"};if(st<=10)return{txt:"🟡 LOW STOCK - "+st+" left",cls:"stock-yellow"};return{txt:"✅ IN STOCK - "+st+" available",cls:"stock-green"};}
+function renderProducts(){let search=(document.getElementById('searchBox').value||'').toLowerCase();let list=allProducts.filter(p=>{let t=(p.name+' '+p.type+' '+p.desc).toLowerCase();if(currentFilter==='phones'&&!(t.includes('phone')||t.includes('iphone')||t.includes('samsung')||t.includes('tecno')||t.includes('infinix')))return false;if(currentFilter==='laptops'&&!(t.includes('laptop')||t.includes('computer')||t.includes('hp')||t.includes('dell')||t.includes('lenovo')))return false;if(currentFilter==='access'&&!(t.includes('charger')||t.includes('ear')||t.includes('head')||t.includes('case')||t.includes('cable')||t.includes('access')))return false;if(search&&!t.includes(search))return false;return true;});let h="";if(list.length===0)h="<p style='font-family:Arial'>No products for this filter.</p>";list.forEach(p=>{let si=stockInfo(p);let img=p.image||'https://via.placeholder.com/300x200?text=EE+Vencasts';h+=`<div class="card"><img src="${img}" onclick="openDetail('${p.id}')"><h3>${p.name}</h3><p>${p.type||''}</p><span class="stockTag ${si.cls}">${si.txt}</span><p><b>UGX ${p.price}</b></p><button onclick="openDetail('${p.id}')">View Details →</button><button class="yellow" onclick="openDetail('${p.id}')">🛒 Order</button></div>`;});document.getElementById('productGrid').innerHTML=h;}
+function openDetail(id){currentProduct=allProducts.find(x=>x.id===id);let p=currentProduct;let images=[];if(p.image)images.push(p.image);if(p.extraImages)images=images.concat(p.extraImages.split(',').map(s=>s.trim()).filter(s=>s));if(images.length===0)images=['https://via.placeholder.com/400x400?text=EE+Vencasts'];document.getElementById('dImg').src=images[0];document.getElementById('dThumbs').innerHTML=images.map((im,i)=>`<img src="${im}" class="${i===0?'active':''}" onclick="document.getElementById('dImg').src='${im}';document.querySelectorAll('.thumbs img').forEach(x=>x.classList.remove('active'));this.classList.add('active')">`).join('');document.getElementById('dName').innerText=p.name;document.getElementById('dPrice').innerText="UGX "+p.price;document.getElementById('dType').innerText=(p.type||'')+" • "+(p.section||'');document.getElementById('dDesc').innerText=p.desc||"No description yet.";let st=p.stock===undefined?10:p.stock;let box=document.getElementById('dStock');let btn=document.getElementById('orderBtn');if(st<=0){box.style.background="#ffe6e6";box.style.color="#c21807";box.innerHTML="❌ OUT OF STOCK";btn.innerText="❌ OUT OF STOCK";btn.disabled=true;btn.style.background="#888";}else if(st<=4){box.style.background="#ffe6e6";box.style.color="#c21807";box.innerHTML="🔴 HURRY! ONLY "+st+" LEFT";btn.disabled=false;btn.innerText="🛒 ORDER NOW";btn.style.background="";}else if(st<=10){box.style.background="#fff8e1";box.style.color="#8a6d00";box.innerHTML="🟡 LOW STOCK - Only "+st+" left";btn.disabled=false;btn.innerText="🛒 ORDER NOW";btn.style.background="";}else{box.style.background="#e6f7e6";box.style.color="#0d4a2e";box.innerHTML="✅ IN STOCK - "+st+" available";btn.disabled=false;btn.innerText="🛒 ORDER NOW";btn.style.background="";}let cols=(p.colors||"").split(',').map(s=>s.trim()).filter(s=>s);if(cols.length===0)cols=["As Pictured"];selectedColor=cols[0];document.getElementById('dColors').innerHTML=cols.map(c=>`<button class="colorBtn ${c===selectedColor?'active':''}" onclick="selectedColor='${c}';document.querySelectorAll('.colorBtn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${c}</button>`).join('');let sizes=(p.sizes||"").split(',').map(s=>s.trim()).filter(s=>s);if(sizes.length===0)sizes=["Standard"];selectedSize=sizes[0];document.getElementById('dSizes').innerHTML=sizes.map(s=>`<button class="sizeBtn ${s===selectedSize?'active':''}" onclick="selectedSize='${s}';document.querySelectorAll('.sizeBtn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${s}</button>`).join('');loadReviews();document.getElementById('detailBox').style.display='block';}
+function closeDetail(){document.getElementById('detailBox').style.display='none';}
+async function loadReviews(){let r=await db.collection('reviews').where('product','==',currentProduct.name).get();let rh="<h3 style='font-family:Arial;font-size:15px'>💬 Reviews</h3>";r.forEach(doc=>{let d=doc.data();rh+=`<div class="review"><b>${d.name}</b> - ${'⭐'.repeat(d.rating||5)}<br>${d.text}</div>`});document.getElementById('dReviews').innerHTML=rh;}
+async function submitOrder(){let st=currentProduct.stock===undefined?10:currentProduct.stock;if(st<=0)return alert("Out of stock!");let name=document.getElementById('cName').value,phone=document.getElementById('cPhone').value,loc=document.getElementById('cLoc').value,qty=Number(document.getElementById('cQty').value||1);if(!name||!phone)return alert("Enter Name + Phone");if(qty>st)return alert("Only "+st+" left.");await db.collection('orders').add({product:currentProduct.name,price:currentProduct.price,name,phone,loc,qty,color:selectedColor,size:selectedSize,section:'vencasts',createdAt:new Date()});await db.collection('products').doc(currentProduct.id).update({stock:st-qty});let msg=`Hello EE Ventures! ORDER: ${currentProduct.name} - UGX ${currentProduct.price} - Colour: ${selectedColor} - Variation: ${selectedSize} - Qty: ${qty} - Name: ${name} - Location: ${loc}`;window.open('https://wa.me/256700000000?text='+encodeURIComponent(msg),'_blank');alert("Order saved! Stock left: "+(st-qty));closeDetail();loadProducts();}
+async function submitReview(){let name=document.getElementById('rName').value,text=document.getElementById('rText').value;if(!name||!text)return alert("Name + Review needed");await db.collection('reviews').add({product:currentProduct.name,name,text,rating:selectedRating,createdAt:new Date()});alert("Thanks!");loadReviews();}
+loadProducts();
 </script></body></html>
