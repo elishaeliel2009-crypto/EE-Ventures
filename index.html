@@ -1,61 +1,55 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Ventures</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Ventures - Home</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script></head><body>
-<header><h1>EE VENTURES</h1><p>One Home • Four Worlds • Built For You</p></header>
-<div class="marquee"><span>Welcome to EE Ventures, this website is ours and we would like to serve you in the best way we can. Thank you for joining us today. Contact us at eeventureslimited1@gmail.com and subscribe for latest updates.</span></div>
-<div class="banner" id="banner"></div>
-<nav><a href="index.html">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a></nav>
 
-<div class="section"><h2>About EE Ventures</h2>
-<p><b>EE Ventures</b> is a Ugandan home-grown business built to serve everyday life — fashion, media, books and farming — in one place.</p>
-<p>We started with farming: poultry, eggs, Black Soldier Fly (BSF) larvae, animal feeds and organic fertilizer. From the farm we grew into <b>EE Xposits Collection</b> for fashion, design and lifestyle, <b>EE Vencasts</b> for movies and streams, and <b>EE Ole Books</b> for digital and physical books.</p>
-<p>Our promise is simple: <b>quality products, honest prices, fast delivery in Kampala, and help when you need it.</b></p>
-<p>📧 eeventureslimited1@gmail.com • 📱 WhatsApp: 0789 698 042 • 📍 Kampala, Uganda</p>
+<!-- LIVE CHRISTMAS LIGHTS -->
+<div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="snow">❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️</div>
+
+<!-- HEADER WITH DECORATIONS -->
+<header><div class="xmas-top"><span>🎄</span><span>🧦</span><span>🍬</span><span>🎁</span><span>⭐</span></div><h1>EE <span class="gold">VENTURES</span></h1><p>Quality • Trust • Excellence</p><p class="xmas-sub">🎄 <b>Merry Christmas!</b> 🍬 Thank you for shopping with us this season 🧦 🎁</p></header>
+
+<div class="marquee"><span id="annText">🎄 Merry Christmas from EE Ventures — Thank you for choosing us this festive season. Contact us at eeventureslimited1@gmail.com 🎄</span></div>
+<div class="banner" id="bannerBox"></div>
+
+<!-- MENU - NO ADMIN HERE -->
+<nav><a href="index.html" class="active">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a></nav>
+
+<!-- CHRISTMAS OFFER -->
+<div class="section"><div class="xmas-offer"><h3>🎄 CHRISTMAS OFFER 🎄</h3><p>🧦 Free delivery on orders above UGX 100,000 | 🍬 Christmas gift wrapping on all orders | 🎁 Ends 31st December</p></div></div>
+
+<div class="section"><h2>🔥 Featured Products</h2><div class="grid" id="featured">Loading products...</div></div>
+
+<div class="section"><h2>⭐ Customer Reviews</h2><div id="homeReviews">Loading reviews...</div></div>
+
+<div class="section"><h2>📞 Contact Us</h2>
+<p style="font-family:Arial,sans-serif;font-size:14px">📧 Email: eeventureslimited1@gmail.com<br>📱 WhatsApp: 0700 000 000<br>📍 Kampala, Uganda</p>
 </div>
 
-<div class="section"><h2>Choose Your World</h2><div class="grid">
-<div class="card"><h3>👗 EE Xposits</h3><p>Fashion, Design & Lifestyle</p><a href="xposits.html"><button>Enter Xposits</button></a></div>
-<div class="card"><h3>🎬 EE Vencasts</h3><p>Movies, Shows & Streams</p><a href="vencasts.html"><button>Enter Vencasts</button></a></div>
-<div class="card"><h3>📚 EE Ole Books</h3><p>Digital Books & Hard Copies</p><a href="olebooks.html"><button>Enter Ole Books</button></a></div>
-<div class="card"><h3>🌾 EE Agrofarm</h3><p>Eggs, Chicken, BSF, Feeds & AI Farm Help</p><a href="agrofarm.html"><button>Enter Agrofarm</button></a></div>
-</div></div>
-
-<div class="section"><h2>✉️ Subscribe for Latest Updates</h2>
-<input id="subName" placeholder="Your name"><input id="subEmail" placeholder="Your email"><input id="subPhone" placeholder="Your phone / WhatsApp">
-<button class="yellow" onclick="subscribe()">Subscribe</button><p id="subMsg"></p></div>
-
-<div id="ai-btn" onclick="toggleAI()">🤖</div>
-<div id="ai-chat" style="display:none;position:fixed;bottom:90px;right:20px;width:340px;max-width:90vw;height:420px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.2);flex-direction:column;overflow:hidden;z-index:99">
-<div style="background:#0d4a2e;color:#fff;padding:14px;font-weight:700">EE AI Assistant</div>
-<div id="ai-msgs" style="flex:1;padding:12px;overflow:auto;font-size:14px"><div style="background:#f0f5f0;padding:10px;border-radius:10px">Hello! Ask me about poultry, BSF, prices, books, fashion or movies. If I fail, I will send a summary to EE Ventures on WhatsApp for you.</div></div>
-<div style="display:flex;border-top:1px solid #eee"><input id="ai-input" placeholder="Ask anything..."><button id="ai-send" onclick="askAI2()" style="background:#ffcc29">Send</button></div></div>
+<footer>© 2026 EE Ventures Ltd • Quality • Trust • Excellence<br>🎄 Merry Christmas & Happy New Year 🎄</footer>
 
 <script>
-async function loadBanner(){let d=await db.collection('settings').doc('announcement').get(); if(d.exists&&d.data().text){let b=document.getElementById('banner');b.style.display='block';b.textContent='📢 '+d.data().text;}}
-function toggleAI(){let c=document.getElementById('ai-chat');c.style.display=c.style.display==='flex'?'none':'flex';c.style.flexDirection='column';}
-function askAI2(){
- let q=document.getElementById('ai-input').value; if(!q) return;
- let m=document.getElementById('ai-msgs'); m.innerHTML+=`<div style="background:#0d4a2e;color:#fff;padding:10px;border-radius:10px;margin:8px 0;text-align:right">${q}</div>`;
- let a=""; let l=q.toLowerCase();
- if(l.includes('bsf')) a="BSF: 1kg starter larvae UGX 15k, market waste, 14 days. Harvest 3-4kg. Want Starter Kit?";
- else if(l.includes('chicken')||l.includes('disease')||l.includes('cough')) a="Isolate sick bird, give ginger+garlic water, clean litter. If blood in poop = coccidiosis. Send photo on Agrofarm page.";
- else if(l.includes('egg')||l.includes('price')) a="Eggs tray UGX 35k, BSF 1kg UGX 15k, Frass 25kg UGX 25k, Starter Kit UGX 80k. Order on Agrofarm page.";
- else if(l.includes('book')) a="Go to EE Ole Books - you can buy digital instantly or book a hard copy.";
- else if(l.includes('movie')||l.includes('film')) a="Go to EE Vencasts - tap any movie to play with captions, sound and brightness controls.";
- else if(l.includes('fashion')||l.includes('dress')||l.includes('cloth')) a="Go to EE Xposits Collection - fashion, design and lifestyle.";
- else { a="I could not answer that well. I have sent a summary to EE Ventures. They will reply on WhatsApp / Email. Please leave your name + phone below.";
-   let msg=`Hello EE Ventures, AI could not answer: "${q}". Customer from website needs help.`; window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank'); }
- m.innerHTML+=`<div style="background:#f0f5f0;padding:10px;border-radius:10px;margin:8px 0">${a}</div>`; document.getElementById('ai-input').value=''; m.scrollTop=9999;
+async function loadHome(){
+  try{
+    let a=await db.collection('settings').doc('announcement').get();
+    if(a.exists && a.data().text){
+      document.getElementById('bannerBox').style.display='block';
+      document.getElementById('bannerBox').innerHTML='📢 '+a.data().text;
+    }
+    let s=await db.collection('products').limit(12).get();
+    let h="";
+    s.forEach(doc=>{
+      let p=doc.data();
+      h+=`<div class="card"><img src="${p.image||'https://via.placeholder.com/300x200?text=EE+Ventures'}" onerror="this.src='https://via.placeholder.com/300x200?text=EE+Ventures'"><h3>${p.name}</h3><p>${p.type||''} • ${p.section||''}</p><p><b>UGX ${p.price}</b></p><button onclick="window.location.href='${p.section||'xposits'}.html'">View & Order →</button></div>`;
+    });
+    document.getElementById('featured').innerHTML=h||"No products yet. Check back soon!";
+    let r=await db.collection('reviews').orderBy('createdAt','desc').limit(5).get();
+    let rh="";
+    r.forEach(doc=>{let d=doc.data(); rh+=`<div class="review"><b>${d.name||'Customer'}</b> - ${'⭐'.repeat(d.rating||5)}<br>${d.text||''}<br><small>${d.product||''}</small></div>`});
+    document.getElementById('homeReviews').innerHTML=rh||"No reviews yet. Be the first to review!";
+  }catch(e){ document.getElementById('featured').innerHTML="Products loading... please refresh"; }
 }
-async function subscribe(){
- let name=document.getElementById('subName').value, email=document.getElementById('subEmail').value, phone=document.getElementById('subPhone').value;
- if(!email||!phone) return alert('Put email + phone');
- await db.collection('subscribers').add({name,email,phone,createdAt:new Date()});
- let msg=`New Subscriber: ${name} | Email: ${email} | Phone: ${phone}`; window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
- window.location.href=`mailto:${EE_EMAIL}?subject=New Subscriber EE Ventures&body=${encodeURIComponent(msg)}`;
- document.getElementById('subMsg').textContent='Thank you! Subscribed. We have sent your details to EE Ventures.';
-}
-loadBanner();
+loadHome();
 </script></body></html>
