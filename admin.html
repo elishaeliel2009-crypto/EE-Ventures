@@ -2,26 +2,60 @@
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script></head><body>
+<script src="firebase-config.js"></script>
+<style>
+.adminTabBtn{background:#0d4a2e;color:#fff;border:0;padding:12px 10px;border-radius:10px;font-weight:700;cursor:pointer;flex:1;font-size:13px}
+.adminTabBtn.active{background:#c9a227;color:#000}
+.adminTab{display:none}
+.adminTab.show{display:block}
+</style></head><body>
 <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <header><h1>EE <span class="gold">ADMIN</span></h1><p>Private - EE Ventures Only</p><p style="font-family:Arial;font-size:13px">💛 MoMo Merchant: 27554906 | Number: 0789698042</p></header>
 <div class="section" id="loginBox"><h2>🔒 Admin Login</h2><input type="password" id="adminPass" placeholder="Enter password"><button onclick="checkPass()">Unlock Admin</button></div>
 <div id="adminContent" style="display:none">
+<!-- TOP MENU -->
+<div class="section" style="padding:10px"><div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="adminTabBtn active" id="btn-tab1" onclick="showAdminTab('tab1')">📢 ADVERTS + ANNOUNCE</button>
+<button class="adminTabBtn" id="btn-tab2" onclick="showAdminTab('tab2')">✈️ TRIPS</button>
+<button class="adminTabBtn" id="btn-tab3" onclick="showAdminTab('tab3')">🛒 SHOPPING BOOKINGS</button>
+<button class="adminTabBtn" id="btn-tab4" onclick="showAdminTab('tab4')">ℹ️ OTHER INFO</button>
+</div></div>
+
+<!-- TAB 1: ADVERTS + ANNOUNCEMENT ALONE -->
+<div id="tab1" class="adminTab show">
+<div class="section" style="border:3px solid #c9a227"><h2>📢 Change Advert (Image / Video)</h2><p style="font-family:Arial;font-size:13px">This shows on Homepage for all clients. Upload once, all clients see it.</p><input type="file" id="advertFile" accept="image/*,video/*"><br><button onclick="uploadAdvert()" style="background:#25D366">Upload & Publish To All Clients</button> <button onclick="removeAdvert()" style="background:#c21807">Remove Advert</button><p id="advertStatus" style="font-family:Arial;font-size:13px"></p></div>
 <div class="section"><h2>📢 Announcement</h2><input id="annText" placeholder="Announcement"><button onclick="saveAnn()">Save</button><button onclick="clearAnn()" style="background:#c21807">Clear</button></div>
-<div class="section" style="border:3px solid #0d4a2e"><h2>🤝 Add New Partner - Shows on Homepage</h2><input id="ptName" placeholder="Partner Business Name - e.g. Fresh Foods Ltd"><input id="ptContact" placeholder="Contact Phone / WhatsApp - e.g. 0700000000"><input id="ptAddress" placeholder="Address - e.g. Plot 12, Kampala Road, Kampala"><input id="ptWebsite" placeholder="Website Link - e.g. https://example.com (optional)"><textarea id="ptDesc" placeholder="About partner - what they do"></textarea><button onclick="tagPartnerLocation()" style="background:#c9a227;color:#000">📍 Tag Partner Location on Map (Use My Current Location)</button><p id="ptLocLabel" style="font-family:Arial;font-size:13px">No location tagged yet - you can also type lat,lng below</p><input id="ptLat" placeholder="Latitude - e.g. 0.3476"><input id="ptLng" placeholder="Longitude - e.g. 32.5825"><button onclick="addPartner()" style="width:100%;padding:14px;background:#0d4a2e">🤝 ADD PARTNER</button></div>
-<div class="section"><h2>🤝 All Partners</h2><div id="partnerList">Loading...</div></div>
-<div class="section"><h2>➕ Add New Product</h2><select id="pSection"><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select><input id="pName" placeholder="Product name"><input id="pPrice" type="number" placeholder="Price"><input id="pType" placeholder="Type e.g. Men - Shoes"><input id="pImage" placeholder="Main Image"><input id="pColors" placeholder="Colours"><input id="pSizes" placeholder="Sizes"><input id="pExtraImages" placeholder="Extra Images"><input id="pStock" type="number" placeholder="Stock Quantity"><label style="font-family:Arial;font-size:13px"><input type="checkbox" id="pDigital"> This is a DIGITAL item (No shipping / No tracking)</label><textarea id="pDesc" placeholder="Description"></textarea><button onclick="addProduct()" style="width:100%;padding:14px">✅ ADD PRODUCT</button></div>
+</div>
+
+<!-- TAB 2: TRIPS + ALL TRIP INFO ALONE -->
+<div id="tab2" class="adminTab">
 <div class="section" style="border:2px solid #c9a227"><h2>✈️ Add New Trip - EE Travels</h2><input id="tDest" placeholder="Destination - e.g. Jinja"><input id="tJourney" placeholder="Journey"><input id="tPrice" type="number" placeholder="Price per person"><input id="tImage" placeholder="Main Picture"><input id="tExtra" placeholder="Extra Pictures"><input id="tServices" placeholder="Services"><input id="tSeats" type="number" placeholder="Total Seats"><label style="font-family:Arial;font-size:13px;font-weight:700">📅 BOOKING DEADLINE</label><input id="tDeadline" type="date"><textarea id="tDesc" placeholder="About this trip"></textarea><button onclick="addTrip()" style="width:100%;padding:14px;background:#c9a227;color:#000">✈️ ADD TRIP</button></div>
 <div class="section" style="border:2px solid #0d4a2e"><h2>📢 Send Private Trip Update - Only Paid Clients See It</h2><input id="uTrip" placeholder="Trip Destination - MUST match exactly e.g. Jinja"><input id="uTitle" placeholder="Update Title"><textarea id="uMessage" placeholder="Message to paid clients only"></textarea><button onclick="sendTripUpdate()" style="width:100%;padding:14px;background:#0d4a2e">📢 SEND UPDATE</button><div id="updateList"></div></div>
 <div class="section"><h2>✈️ All Trips</h2><div id="tripList">Loading...</div></div>
-<div class="section"><h2>📦 All Products</h2><div id="productList">Loading...</div></div>
-<div class="section"><h2>🛒 Orders - Update Shipping Status + See Delivery Map</h2><p style="font-family:Arial;font-size:13px">Tap status to update - client sees it instantly like Jumia.</p><div id="orderList">Loading...</div></div>
 <div class="section"><h2>✈️ Trip Bookings - Check MoMo 27554906 + Confirm</h2><div id="bookingList">Loading...</div></div>
+</div>
+
+<!-- TAB 3: OTHER SHOPPING BOOKINGS ALONE -->
+<div id="tab3" class="adminTab">
+<div class="section"><h2>🛒 Orders - Update Shipping Status + See Delivery Map</h2><p style="font-family:Arial;font-size:13px">Tap status to update - client sees it instantly like Jumia.</p><div id="orderList">Loading...</div></div>
+</div>
+
+<!-- TAB 4: OTHER INFO ALONE -->
+<div id="tab4" class="adminTab">
+<div class="section"><h2>➕ Add New Product</h2><select id="pSection"><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select><input id="pName" placeholder="Product name"><input id="pPrice" type="number" placeholder="Price"><input id="pType" placeholder="Type e.g. Men - Shoes"><input id="pImage" placeholder="Main Image"><input id="pColors" placeholder="Colours"><input id="pSizes" placeholder="Sizes"><input id="pExtraImages" placeholder="Extra Images"><input id="pStock" type="number" placeholder="Stock Quantity"><label style="font-family:Arial;font-size:13px"><input type="checkbox" id="pDigital"> This is a DIGITAL item (No shipping / No tracking)</label><textarea id="pDesc" placeholder="Description"></textarea><button onclick="addProduct()" style="width:100%;padding:14px">✅ ADD PRODUCT</button></div>
+<div class="section"><h2>📦 All Products</h2><div id="productList">Loading...</div></div>
+<div class="section" style="border:3px solid #0d4a2e"><h2>🤝 Add New Partner - Shows on Homepage</h2><input id="ptName" placeholder="Partner Business Name - e.g. Fresh Foods Ltd"><input id="ptContact" placeholder="Contact Phone / WhatsApp - e.g. 0700000000"><input id="ptAddress" placeholder="Address - e.g. Plot 12, Kampala Road, Kampala"><input id="ptWebsite" placeholder="Website Link - e.g. https://example.com (optional)"><textarea id="ptDesc" placeholder="About partner - what they do"></textarea><button onclick="tagPartnerLocation()" style="background:#c9a227;color:#000">📍 Tag Partner Location on Map (Use My Current Location)</button><p id="ptLocLabel" style="font-family:Arial;font-size:13px">No location tagged yet - you can also type lat,lng below</p><input id="ptLat" placeholder="Latitude - e.g. 0.3476"><input id="ptLng" placeholder="Longitude - e.g. 32.5825"><button onclick="addPartner()" style="width:100%;padding:14px;background:#0d4a2e">🤝 ADD PARTNER</button></div>
+<div class="section"><h2>🤝 All Partners</h2><div id="partnerList">Loading...</div></div>
 <div class="section"><h2>⭐ Reviews</h2><div id="reviewList">Loading...</div></div>
+</div>
+
 <div class="section"><button onclick="window.location.href='index.html'" style="background:#666">← Back to Home</button></div></div>
 <script>
 const MY_PASSWORD="EEAdmin2026";
+function showAdminTab(id){document.querySelectorAll('.adminTab').forEach(d=>d.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('.adminTabBtn').forEach(b=>b.classList.remove('active'));document.getElementById('btn-'+id).classList.add('active');}
 function checkPass(){let p=document.getElementById('adminPass').value;if(p===MY_PASSWORD){document.getElementById('loginBox').style.display='none';document.getElementById('adminContent').style.display='block';loadAdmin();}else{alert("Wrong password!");window.location.href="index.html";}}
+async function uploadAdvert(){var file=document.getElementById("advertFile").files[0];if(!file){alert("Choose image or video first");return;}document.getElementById("advertStatus").innerText="Uploading... please wait";var fd=new FormData();fd.append("file",file);fd.append("upload_preset","ee_adverts");fd.append("public_id","ee_current_advert");fd.append("overwrite","true");fd.append("invalidate","true");var res=await fetch("https://api.cloudinary.com/v1_1/raof0tgy/auto/upload",{method:"POST",body:fd});var data=await res.json();if(data.secure_url){document.getElementById("advertStatus").innerText="✅ Published! All clients will see it now.";}else{document.getElementById("advertStatus").innerText="❌ Failed: "+(data.error&&data.error.message);}}
+async function removeAdvert(){if(!confirm("Remove advert for all clients?"))return;var blank="data:image/png;base64,[STRIPPED]";var fd=new FormData();fd.append("file",blank);fd.append("upload_preset","ee_adverts");fd.append("public_id","ee_current_advert");fd.append("overwrite","true");fd.append("invalidate","true");await fetch("https://api.cloudinary.com/v1_1/raof0tgy/image/upload",{method:"POST",body:fd});document.getElementById("advertStatus").innerText="✅ Advert removed for all clients.";}
 async function saveAnn(){try{await db.collection('settings').doc('announcement').set({text:document.getElementById('annText').value});alert("Saved!");}catch(e){alert("❌ Failed: "+e.message);}}
 async function clearAnn(){try{await db.collection('settings').doc('announcement').set({text:""});alert("Cleared!");}catch(e){alert("❌ Failed: "+e.message);}}
 function tagPartnerLocation(){if(!navigator.geolocation) return alert("GPS not supported");navigator.geolocation.getCurrentPosition(pos=>{document.getElementById('ptLat').value=pos.coords.latitude;document.getElementById('ptLng').value=pos.coords.longitude;document.getElementById('ptLocLabel').innerHTML="✅ Location tagged: "+pos.coords.latitude+", "+pos.coords.longitude;},()=>alert("Allow location permission"));}
