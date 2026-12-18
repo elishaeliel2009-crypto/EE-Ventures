@@ -1,209 +1,117 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EE Admin - Delivery + Adverts</title>
-<style>
-body{font-family:Arial;background:#f4f4f4;margin:0;padding:0}
-header{background:#000;color:#fff;padding:14px;text-align:center;border-bottom:3px solid #c9a227}
-header h1{margin:0;font-size:20px}
-.tabs{display:flex;background:#fff;border-bottom:1px solid #ddd}
-.tabs button{flex:1;padding:12px;border:none;background:#fff;font-weight:700;cursor:pointer}
-.tabs button.active{background:#000;color:#fff}
-.section{display:none;padding:14px}
-.section.active{display:block}
-.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:12px;box-shadow:0 1px 5px rgba(0,0,0,.1)}
-.card h3{margin:0 0 6px}
-.card p{margin:4px 0;font-size:14px}
-input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button.btn{background:#000;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
-button.green{background:#25D366;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:6px}
-button.blue{background:#007bff;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:6px}
-button.grey{background:#eee;border:none;padding:8px 10px;border-radius:8px;cursor:pointer}
-small{color:#666}
-.badge{display:inline-block;background:#ffeeba;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:700}
-</style>
-</head>
-<body>
-
-<header><h1>EE ADMIN</h1><small>Adverts • Orders • Delivery</small></header>
-
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>body{font-family:Arial;background:#f4f4f4;margin:0;padding:0}header{background:#000;color:#fff;padding:14px;text-align:center;border-bottom:3px solid #c9a227}.tabs{display:flex;background:#fff;position:sticky;top:0;z-index:10}.tabs button{flex:1;padding:12px;border:none;background:#fff;font-weight:700;cursor:pointer}.tabs button.active{background:#000;color:#fff}.section{display:none;padding:14px}.section.active{display:block}.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:12px}input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}button.btn{background:#000;color:#fff}button.green{background:#25D366;color:#fff}button.blue{background:#007bff;color:#fff}button.grey{background:#eee}small{color:#666}.badge{background:#ffeeba;padding:3px 8px;border-radius:20px;font-size:12px}</style>
+</head><body>
+<header><h1 style="margin:0">EE ADMIN</h1><small style="color:#c9a227">Orders • Delivery • Adverts • Products</small></header>
 <div class="tabs">
-<button onclick="showTab('adverts',this)" class="active">📢 ADVERTS</button>
-<button onclick="showTab('orders',this)">📦 ORDERS</button>
+<button onclick="showTab('orders',this)" class="active">📦 ORDERS</button>
+<button onclick="showTab('adverts',this)">📢 ADVERTS</button>
+<button onclick="showTab('products',this)">🛍️ PRODUCTS</button>
 <button onclick="showTab('settings',this)">⚙️ SETTINGS</button>
 </div>
 
-<!-- ADVERTS -->
-<div id="adverts" class="section active">
-<div class="card">
-<h3>Publish New Advert</h3>
+<div id="orders" class="section active">
+<div class="card"><button class="btn" onclick="loadOrders()">🔄 Refresh Orders</button> <small>Directions uses YOUR current location → delivery place, with live traffic.</small></div>
+<div id="ordersList"><p>Loading orders...</p></div>
+</div>
+
+<div id="adverts" class="section">
+<div class="card"><h3>Publish Advert (Image / Video)</h3>
 <input type="file" id="advFile" accept="image/*,video/*">
-<input type="text" id="advText" placeholder="Advert text (optional) e.g. 20% OFF Today">
-<input type="text" id="advLink" placeholder="Link when clicked (optional)">
-<button class="btn" onclick="publishAdvert()">Upload & Publish</button>
-<p id="advStatus"><small>Choose image/video, then Publish. It will show in Home marquee.</small></p>
-</div>
-<div class="card">
-<h3>Current Advert</h3>
-<div id="currentAdvert"><small>Loading...</small></div>
-<button class="grey" onclick="removeAdvert()">❌ Remove Advert (Marquee goes back to text only)</button>
-</div>
+<input type="text" id="advText" placeholder="Advert text (optional)">
+<button class="btn" onclick="publishAdvert()">Upload & Publish</button><p id="advStatus"></p>
+<p><small>Advert shows in Home marquee as 380px wide x 110px tall banner. If you remove it, marquee goes back to text only.</small></p></div>
+<div class="card"><h3>Current Advert</h3><div id="currentAdvert"></div><button class="grey" onclick="removeAdvert()">❌ Remove Advert</button></div>
 </div>
 
-<!-- ORDERS -->
-<div id="orders" class="section">
-<div class="card">
-<h3>📦 Orders</h3>
-<p><small>Tap Directions to get route from YOUR location to delivery place with live traffic.</small></p>
-<button class="btn" onclick="loadOrders()">🔄 Refresh Orders</button>
-</div>
-<div id="ordersList"><p><small>Loading orders...</small></p></div>
+<div id="products" class="section">
+<div class="card"><h3>Add Product</h3>
+<input id="pName" placeholder="Product name"><input id="pPrice" type="number" placeholder="Price UGX">
+<select id="pSection"><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select>
+<input id="pImage" placeholder="Image URL (or leave empty)">
+<button class="btn" onclick="addProduct()">Add Product</button></div>
+<div id="productList"></div>
 </div>
 
-<!-- SETTINGS -->
 <div id="settings" class="section">
-<div class="card">
-<h3>Marquee Text</h3>
-<textarea id="marqueeText" rows="3" placeholder="e.g. Welcome to EE... Free delivery..."></textarea>
-<button class="btn" onclick="saveSettings()">Save Marquee Text</button>
-</div>
+<div class="card"><h3>Marquee Text</h3><textarea id="marqueeText" rows="3"></textarea><button class="btn" onclick="saveSettings()">Save Marquee Text</button></div>
 </div>
 
 <script>
-// ============ PASTE YOUR FIREBASE CONFIG HERE IF YOU USE FIREBASE ============
-// If your old admin already had firebase config, copy it here.
-// This version works with localStorage demo + Firebase if you add it.
-// For now orders are read from localStorage key: ee_orders
-// Your checkout page should save orders there - see checkout code below.
+function showTab(id,btn){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); if(id==='orders') loadOrders(); if(id==='products') loadProducts(); if(id==='adverts') showCurrentAdvert(); }
 
-function showTab(id,btn){
-  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  if(id==='orders') loadOrders();
+// --- ORDERS + DELIVERY ---
+async function loadOrders(){
+  var list=document.getElementById('ordersList'); list.innerHTML="Loading...";
+  try{
+    var s=await db.collection('orders').orderBy('createdAt','desc').limit(50).get();
+    if(s.empty){ list.innerHTML="<div class='card'>No orders yet.</div>"; return; }
+    var html="";
+    s.forEach(function(doc){
+      var o=doc.data(); var id=doc.id;
+      var hasDiff = o.useDifferentDelivery && (o.deliveryAddress || o.deliveryLat);
+      var destAddr = hasDiff ? (o.deliveryAddress||"") : (o.address||"");
+      var destLat = hasDiff ? o.deliveryLat : o.locationLat;
+      var destLng = hasDiff ? o.deliveryLng : o.locationLng;
+      html+='<div class="card">';
+      html+='<h3 style="margin:0">'+(o.name||'Customer')+' <span class="badge">UGX '+(o.price||0)+'</span></h3>';
+      html+='<p>📞 '+(o.phone||'')+' | 🛒 '+(o.product||'')+' | Qty: '+(o.qty||'')+'</p>';
+      html+='<p><b>👤 Client Physical:</b><br>'+(o.address||'Not provided')+'</p>';
+      if(o.locationLat) html+='<p><small>📍 Client Pin: '+o.locationLat+', '+o.locationLng+'</small></p>';
+      if(hasDiff){ html+='<p style="background:#e8f5e9;padding:8px;border-radius:8px"><b>📦 DELIVER TO (Different):</b><br>'+(o.deliveryAddress||'Pin only')+'</p>'; if(o.deliveryLat) html+='<p><small>📍 Delivery Pin: '+o.deliveryLat+', '+o.deliveryLng+'</small></p>'; }
+      else { html+='<p style="background:#fff3cd;padding:8px;border-radius:8px"><b>📦 Deliver to:</b> Same as client location</p>'; }
+      if(o.note) html+='<p><small>📝 Note: '+o.note+'</small></p>';
+      html+='<p><b>Status:</b> '+(o.status||'Order Received')+'</p>';
+      html+='<select id="st_'+id+'"><option>Order Received</option><option>Preparing / Packing</option><option>Shipped</option><option>Out for Delivery</option><option>Ready for Pickup</option><option>Delivered</option></select>';
+      html+='<button class="btn" onclick="updateStatus(\''+id+'\')">Update Status</button> ';
+      html+='<button class="green" onclick="openDelivery(this)" data-addr="'+encodeURIComponent(destAddr||'')+'" data-lat="'+(destLat||'')+'" data-lng="'+(destLng||'')+'">🚗 Directions + Traffic</button> ';
+      html+='<button class="blue" onclick="copyAddr(this)" data-addr="'+(destAddr||'')+'">📋 Copy Address</button>';
+      html+='</div>';
+    });
+    list.innerHTML=html;
+  }catch(e){ list.innerHTML="<p style='color:red'>Error: "+e.message+"</p>"; }
 }
-
-// ---------- ADVERTS ----------
-function publishAdvert(){
-  var f=document.getElementById('advFile').files[0];
-  var txt=document.getElementById('advText').value;
-  var link=document.getElementById('advLink').value;
-  if(!f && !txt){ alert("Choose file or write text"); return; }
-  document.getElementById('advStatus').innerHTML="Uploading...";
-  if(f){
-    var reader=new FileReader();
-    reader.onload=function(e){
-      var adv={type:f.type.indexOf('video')>-1?'video':'image', url:e.target.result, text:txt, link:link, time:Date.now()};
-      localStorage.setItem('ee_advert', JSON.stringify(adv));
-      // If you use Firestore, also save there in your old code - keep that part
-      document.getElementById('advStatus').innerHTML="✅ Published!";
-      showCurrentAdvert();
-    };
-    reader.readAsDataURL(f);
-  } else {
-    var adv={type:'text', url:'', text:txt, link:link, time:Date.now()};
-    localStorage.setItem('ee_advert', JSON.stringify(adv));
-    document.getElementById('advStatus').innerHTML="✅ Published!";
-    showCurrentAdvert();
-  }
+async function updateStatus(id){
+  var v=document.getElementById('st_'+id).value;
+  await db.collection('orders').doc(id).update({status:v});
+  alert("Status → "+v); loadOrders();
 }
-function showCurrentAdvert(){
-  var adv=JSON.parse(localStorage.getItem('ee_advert')||'null');
-  var box=document.getElementById('currentAdvert');
-  if(!adv){ box.innerHTML="<small>No advert. Marquee shows text only.</small>"; return; }
-  if(adv.type==='video') box.innerHTML='<video src="'+adv.url+'" controls style="width:100%;max-height:200px;border-radius:8px"></video><p>'+ (adv.text||'') +'</p>';
-  else if(adv.type==='image') box.innerHTML='<img src="'+adv.url+'" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px"><p>'+ (adv.text||'') +'</p>';
-  else box.innerHTML='<p>'+ (adv.text||'') +'</p>';
-}
-function removeAdvert(){
-  localStorage.removeItem('ee_advert');
-  showCurrentAdvert();
-  alert("Removed. Marquee will go back to text size automatically.");
-}
-function saveSettings(){
-  localStorage.setItem('ee_marquee', document.getElementById('marqueeText').value);
-  alert("Saved!");
-}
-
-// ---------- ORDERS + DELIVERY ----------
-// Order format expected from checkout:
-// {
-//  name, phone, address, // client physical address text
-//  clientLat, clientLng, // optional if they shared physical location
-//  deliveryAddress, deliveryLat, deliveryLng, // if different delivery place
-//  useDifferentDelivery: true/false,
-//  items, total, time
-// }
-
-function loadOrders(){
-  var orders=JSON.parse(localStorage.getItem('ee_orders')||'[]');
-  var list=document.getElementById('ordersList');
-  if(!orders.length){ list.innerHTML="<div class='card'><p>No orders yet.</p></div>"; return; }
-  // newest first
-  orders=orders.reverse();
-  var html="";
-  orders.forEach(function(o,i){
-    var hasDifferent = o.useDifferentDelivery && (o.deliveryAddress || o.deliveryLat);
-    // Where to deliver to = delivery place if exists, else client place
-    var destAddress = hasDifferent ? (o.deliveryAddress||"") : (o.address||"");
-    var destLat = hasDifferent ? o.deliveryLat : o.clientLat;
-    var destLng = hasDifferent ? o.deliveryLng : o.clientLng;
-
-    html+='<div class="card">';
-    html+='<h3>'+(o.name||'Customer')+' <span class="badge">'+(o.total||'')+'</span></h3>';
-    html+='<p>📞 '+(o.phone||'')+'</p>';
-    html+='<p>🛒 '+(o.items||'')+'</p>';
-
-    // CLIENT PHYSICAL LOCATION
-    html+='<p><b>👤 Client Physical Location:</b><br>'+(o.address||'Not provided')+'</p>';
-    if(o.clientLat) html+='<p><small>📍 Pin: '+o.clientLat+', '+o.clientLng+'</small></p>';
-
-    // DELIVERY LOCATION - DIFFERENT OR SAME
-    if(hasDifferent){
-      html+='<p style="background:#e8f5e9;padding:8px;border-radius:8px"><b>📦 DELIVER TO (Different Place):</b><br>'+(o.deliveryAddress||'Pin only')+'</p>';
-      if(o.deliveryLat) html+='<p><small>📍 Delivery Pin: '+o.deliveryLat+', '+o.deliveryLng+'</small></p>';
-    } else {
-      html+='<p style="background:#fff3cd;padding:8px;border-radius:8px"><b>📦 Deliver to:</b> Same as client location</p>';
-    }
-
-    // BUTTONS - use data attributes to avoid quote problems
-    html+='<button class="green" onclick="openDelivery(this)" data-addr="'+encodeURIComponent(destAddress||'')+'" data-lat="'+(destLat||'')+'" data-lng="'+(destLng||'')+'">🚗 Get Directions + Traffic</button> ';
-    html+='<button class="blue" onclick="copyAddr(this)" data-addr="'+(destAddress||'')+'">📋 Copy Address</button>';
-    html+='</div>';
-  });
-  list.innerHTML=html;
-}
-
-// MAIN DIRECTIONS FUNCTION - Uses YOUR current location
 function openDelivery(btn){
-  var addr=decodeURIComponent(btn.getAttribute('data-addr')||'');
-  var lat=btn.getAttribute('data-lat');
-  var lng=btn.getAttribute('data-lng');
-  var dest="";
-  if(lat && lng && lat!=="undefined" && lat!=="") dest=lat+","+lng;
-  else if(addr) dest=addr;
-  else { alert("No delivery address / pin for this order"); return; }
-
-  function openWithOrigin(origin){
-    var url="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(dest)+"&travelmode=driving&departure_time=now";
-    window.open(url,"_blank");
-  }
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(function(pos){
-      openWithOrigin(pos.coords.latitude+","+pos.coords.longitude);
-    }, function(){ openWithOrigin("My Location"); });
-  } else { openWithOrigin("My Location"); }
+  var addr=decodeURIComponent(btn.getAttribute('data-addr')||''); var lat=btn.getAttribute('data-lat'); var lng=btn.getAttribute('data-lng');
+  var dest=""; if(lat && lng && lat!=="null" && lat!=="") dest=lat+","+lng; else if(addr) dest=addr; else { alert("No delivery address/pin"); return; }
+  function openWith(origin){ window.open("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(dest)+"&travelmode=driving&departure_time=now","_blank"); }
+  if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(p){ openWith(p.coords.latitude+","+p.coords.longitude); }, function(){ openWith("My Location"); }); } else openWith("My Location");
 }
-function copyAddr(btn){
-  var a=btn.getAttribute('data-addr');
-  navigator.clipboard.writeText(a).then(function(){ alert("Copied: "+a); });
-}
+function copyAddr(btn){ navigator.clipboard.writeText(btn.getAttribute('data-addr')).then(function(){ alert("Copied"); }); }
 
-showCurrentAdvert();
-loadOrders();
-</script>
-</body>
-</html>
+// --- ADVERTS ---
+async function publishAdvert(){
+  var f=document.getElementById('advFile').files[0]; var txt=document.getElementById('advText').value;
+  if(!f && !txt){ alert("Choose file or text"); return; }
+  document.getElementById('advStatus').innerHTML="Uploading...";
+  // NOTE: If your old admin uploaded to Firebase Storage, keep that code here.
+  // This version uses Base64 for quick publish (works for small images/videos).
+  if(f){ var r=new FileReader(); r.onload=async function(e){ var type=f.type.indexOf('video')>-1?'video':'image'; await db.collection('settings').doc('advert').set({url:e.target.result, type:type, text:txt, createdAt: firebase.firestore.FieldValue.serverTimestamp()}); document.getElementById('advStatus').innerHTML="✅ Published!"; showCurrentAdvert(); }; r.readAsDataURL(f); }
+  else { await db.collection('settings').doc('advert').set({url:'', type:'text', text:txt}); document.getElementById('advStatus').innerHTML="✅ Published!"; showCurrentAdvert(); }
+}
+async function showCurrentAdvert(){
+  try{ var d=await db.collection('settings').doc('advert').get(); if(!d.exists||!d.data().url){ document.getElementById('currentAdvert').innerHTML="<small>No advert - marquee shows text only</small>"; return; } var a=d.data(); document.getElementById('currentAdvert').innerHTML = a.type==='video' ? '<video src="'+a.url+'" controls style="width:100%;max-height:200px"></video>' : '<img src="'+a.url+'" style="width:100%;max-height:200px;object-fit:cover">'; }catch(e){}
+}
+async function removeAdvert(){ await db.collection('settings').doc('advert').delete(); showCurrentAdvert(); alert("Removed. Marquee back to text size."); }
+
+// --- PRODUCTS / SETTINGS ---
+async function addProduct(){
+  var n=document.getElementById('pName').value, pr=Number(document.getElementById('pPrice').value), sec=document.getElementById('pSection').value, img=document.getElementById('pImage').value;
+  if(!n||!pr) return alert("Fill name + price");
+  await db.collection('products').add({name:n, price:pr, section:sec, image:img||'https://via.placeholder.com/300x200?text=EE', createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+  alert("Added!"); loadProducts();
+}
+async function loadProducts(){
+  var s=await db.collection('products').limit(30).get(); var h=""; s.forEach(function(doc){ var p=doc.data(); h+='<div class="card"><b>'+p.name+'</b> - UGX '+p.price+' - '+p.section+' <button class="grey" onclick="deleteProduct(\''+doc.id+'\')">Delete</button></div>'; }); document.getElementById('productList').innerHTML=h||"No products";
+}
+async function deleteProduct(id){ if(confirm("Delete?")){ await db.collection('products').doc(id).delete(); loadProducts(); } }
+async function saveSettings(){ await db.collection('settings').doc('announcement').set({text: document.getElementById('marqueeText').value}); alert("Saved!"); }
+loadOrders(); showCurrentAdvert(); loadProducts();
+</script></body></html>
