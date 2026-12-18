@@ -14,10 +14,14 @@
 .step{display:flex;gap:10px;align-items:center;font-family:Arial;font-size:14px;padding:8px;border-left:4px solid #ddd;margin:6px 0}
 .step.done{border-color:#0d4a2e;background:#e6f7e6}.step.now{border-color:#c9a227;background:#fff8e1}
 </style></head><body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:#0d2f22;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-<img src="splash.jpg" style="width:92%;max-width:420px;border-radius:12px;">
-<div style="width:200px;height:6px;background:#ffffff22;border-radius:10px;margin-top:20px;overflow:hidden;"><div id="bar" style="height:100%;width:0%;background:#c9a227;"></div></div>
-<p style="color:#c9a227;letter-spacing:4px;font-size:12px;margin-top:10px;">LOADING...</p>
+<div style="text-align:center;">
+<div style="font-family:Georgia,serif;font-size:42px;font-weight:700;color:#fff;letter-spacing:2px;animation:bounce 0.8s infinite alternate;">EE <span style="color:#c9a227;">VENTURES</span></div>
+<div style="color:#d4c98a;letter-spacing:5px;font-size:11px;margin-top:8px;">INNOVATE • INVEST • GROW</div>
 </div>
+<div style="width:180px;height:5px;background:#ffffff22;border-radius:10px;margin-top:22px;overflow:hidden;"><div id="bar" style="height:100%;width:0%;background:#c9a227;"></div></div>
+<p style="color:#c9a227;letter-spacing:4px;font-size:11px;margin-top:10px;">LOADING...</p>
+</div>
+<style>@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-14px)}}</style>
 <script>
 let w=0;let t=setInterval(()=>{w+=10;document.getElementById('bar').style.width=w+'%';if(w>=100){clearInterval(t);document.getElementById('splash').style.display='none';}},180);
 setTimeout(()=>{document.getElementById('splash').style.display='none';},2500);
