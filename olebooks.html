@@ -5,20 +5,93 @@
 <script src="firebase-config.js"></script>
 <style>
 #toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-#toolbar::-webkit-scrollbar{display:none}
 #toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
 #toolbar a.active{background:#c9a227;color:#000}
 #cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
 body{padding-top:54px}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+#detailModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:4000;overflow-y:auto;padding:12px}
+#aiBox{background:#fff;border:2px solid #0d4a2e;border-radius:12px;padding:12px;margin:12px 0}
+#aiChat{max-height:220px;overflow-y:auto;background:#f9f9f9;padding:8px;border-radius:8px}
+.msg{padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px}.me{background:#0d4a2e;color:#fff;text-align:right}.ai{background:#fff3cd}
+.filterRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style></head><body>
 <div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html" class="active">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="index.html">🔔</a></div>
-<header><h1>EE <span class="gold">VENTURES</span></h1><p>📚 Ole Books - Books & eBooks</p></header>
-<div class="section"><h2>📚 Ole Books</h2><div class="grid" id="grid">Loading...</div></div>
+<header><h1>EE <span class="gold">VENTURES</span></h1><p>📚 Ole Books - Find by Author, Edition, Publisher</p></header>
+
+<div class="section">
+<h2>🔍 Find Your Book</h2>
+<input id="search" placeholder="🔍 Search title, subject..." oninput="load()">
+<div class="filterRow">
+<select id="fAuthor" onchange="load()"><option value="">All Authors</option></select>
+<select id="fEdition" onchange="load()"><option value="">All Editions</option></select>
+<select id="fPublisher" onchange="load()"><option value="">All Publishers</option></select>
+<select id="fSubject" onchange="load()"><option value="">All Subjects / Classes</option></select>
+</div>
+<div class="grid" id="grid">Loading...</div>
+</div>
+
+<div class="section">
+<div id="aiBox"><h3>🤖 AI Study Assistant</h3><p style="font-size:13px">Ask anything: e.g. "Explain photosynthesis", "Help me revise Maths S.2", "Summarize this book"</p>
+<div id="aiChat"><div class="msg ai">👋 Hi! I am your EE Study Assistant. Ask me a study question or tell me which book you are reading.</div></div>
+<input id="aiInput" placeholder="Type your question... e.g. What is photosynthesis?">
+<button onclick="askAI()">Ask AI →</button></div>
+</div>
+
+<div id="detailModal"><div style="background:#fff;max-width:520px;margin:20px auto;border-radius:14px;padding:16px">
+<button onclick="closeDetail()" style="background:#888">✕ Close</button>
+<img id="dImg" style="width:100%;border-radius:10px"><h2 id="dName"></h2>
+<p id="dMeta" style="font-size:13px;color:#555"></p><p id="dDesc"></p><p><b id="dPrice"></b></p>
+<label>How many copies?</label><input id="dQty" type="number" value="1" min="1">
+<button onclick="confirmAdd()">🛒 Add to Cart</button>
+<button onclick="askAboutBook()" style="background:#c9a227;color:#000">🤖 Ask AI About This Book</button>
+</div></div>
 <footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906</footer>
 <script>
+var allBooks=[], cur=null;
 function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
-function addToCart(name,price){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var f=c.find(function(i){return i.name===name});if(f)f.qty++;else c.push({name:name,price:price,qty:1});localStorage.setItem('ee_cart',JSON.stringify(c));updateCartCount();if(confirm("Added "+name+" to cart. View Cart now?"))window.location.href='cart.html';}
-async function load(){try{let s=await db.collection('products').where('section','==','olebooks').get();let h="";s.forEach(function(doc){let p=doc.data();let img=p.image||'https://via.placeholder.com/300x200?text=EE';h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p><b>UGX ${p.price}</b></p><button onclick="addToCart('${(p.name||'').replace(/'/g,"\\'")}', ${p.price||0})">🛒 Add to Cart</button></div>`});document.getElementById('grid').innerHTML=h||"No Ole Books yet";}catch(e){document.getElementById('grid').innerHTML="Error: "+e.message;}}
+function fillFilters(){
+  let authors=[...new Set(allBooks.map(function(b){return b.author||"Unknown Author"}))];
+  let editions=[...new Set(allBooks.map(function(b){return b.edition||"1st Edition"}))];
+  let pubs=[...new Set(allBooks.map(function(b){return b.publisher||"EE Press"}))];
+  let subs=[...new Set(allBooks.map(function(b){return b.subject||b.category||"General"}))];
+  function fill(id, arr){ let sel=document.getElementById(id); let curVal=sel.value; sel.innerHTML='<option value="">All</option>'+arr.map(function(v){return `<option value="${v}">${v}</option>`}).join(''); sel.value=curVal; }
+  fill('fAuthor',authors); fill('fEdition',editions); fill('fPublisher',pubs); fill('fSubject',subs);
+}
+async function load(){
+  try{
+    if(!allBooks.length){ let s=await db.collection('products').where('section','==','olebooks').get(); s.forEach(function(doc){ let p=doc.data(); p._id=doc.id; allBooks.push(p); }); fillFilters(); }
+    let q=(document.getElementById('search').value||'').toLowerCase();
+    let a=document.getElementById('fAuthor').value, e=document.getElementById('fEdition').value, pub=document.getElementById('fPublisher').value, sub=document.getElementById('fSubject').value;
+    let list=allBooks.filter(function(p){
+      if(q && !((p.name||'').toLowerCase().includes(q) || (p.desc||'').toLowerCase().includes(q) || (p.author||'').toLowerCase().includes(q))) return false;
+      if(a && (p.author||"Unknown Author")!==a) return false;
+      if(e && (p.edition||"1st Edition")!==e) return false;
+      if(pub && (p.publisher||"EE Press")!==pub) return false;
+      if(sub && (p.subject||p.category||"General")!==sub) return false;
+      return true;
+    });
+    let h=""; list.forEach(function(p){ let img=p.image||'https://via.placeholder.com/300x200?text=EE+Book'; h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p style="font-size:13px">✍️ ${p.author||'Unknown Author'} • 📖 ${p.edition||'1st Edition'}<br>🏢 ${p.publisher||'EE Press'} • 📚 ${p.subject||p.category||'General'}</p><p><b>UGX ${p.price}</b></p><button onclick="openDetail('${p._id}')">👀 View Details & Copies</button></div>`; });
+    document.getElementById('grid').innerHTML=h||"No books match your filter. Try clearing filters.";
+  }catch(e){ document.getElementById('grid').innerHTML="Error: "+e.message; }
+}
+function openDetail(id){ cur=allBooks.find(function(p){return p._id===id}); if(!cur) return; document.getElementById('dImg').src=cur.image||'https://via.placeholder.com/300x200?text=EE+Book'; document.getElementById('dName').innerText=cur.name; document.getElementById('dMeta').innerHTML=`✍️ Author: <b>${cur.author||'Unknown'}</b><br>📖 Edition: <b>${cur.edition||'1st'}</b><br>🏢 Publisher: <b>${cur.publisher||'EE Press'}</b><br>📚 Subject: <b>${cur.subject||cur.category||'General'}</b><br>📄 Pages: <b>${cur.pages||'—'}</b>`; document.getElementById('dDesc').innerText=cur.desc||"A great book for learning and revision. Add copies to cart below."; document.getElementById('dPrice').innerText="UGX "+cur.price; document.getElementById('dQty').value=1; document.getElementById('detailModal').style.display='block'; }
+function closeDetail(){ document.getElementById('detailModal').style.display='none'; }
+function confirmAdd(){ if(!cur) return; var qty=Number(document.getElementById('dQty').value||1); if(qty<1) qty=1; var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'); var f=c.find(function(i){return i.name===cur.name}); if(f) f.qty+=qty; else c.push({name:cur.name+" ("+(cur.edition||'')+")", price:cur.price, qty:qty}); localStorage.setItem('ee_cart',JSON.stringify(c)); updateCartCount(); closeDetail(); if(confirm("Added "+cur.name+" x "+qty+" copies. View Cart now?")) window.location.href='cart.html'; }
+function askAboutBook(){ if(cur){ closeDetail(); document.getElementById('aiInput').value="Tell me about the book: "+cur.name+" by "+(cur.author||''); askAI(); window.scrollTo(0, document.getElementById('aiBox').offsetTop-70); } }
+function askAI(){
+  let q=document.getElementById('aiInput').value.trim(); if(!q) return;
+  let chat=document.getElementById('aiChat'); chat.innerHTML+=`<div class="msg me">${q}</div>`;
+  document.getElementById('aiInput').value="";
+  let low=q.toLowerCase(); let ans="";
+  if(low.includes("photosynthesis")) ans="🌱 Photosynthesis: Plants use sunlight + water + carbon dioxide to make food (glucose) + oxygen. Equation: 6CO2 + 6H2O + light → C6H12O6 + 6O2. It happens in the chloroplast.";
+  else if(low.includes("math")||low.includes("maths")||low.includes("algebra")) ans="🧮 Study tip: Practice 5 questions daily. For algebra, remember: do the same thing to both sides. Example: x + 4 = 10 → x = 10 - 4 = 6. Want me to give you 3 practice questions?";
+  else if(low.includes("english")||low.includes("essay")) ans="✍️ Essay tip: Introduction (what you will say) → Body (3 points, each with example) → Conclusion (summarize). Keep sentences short and clear.";
+  else if(low.includes("summar")) ans="📖 To summarize a book: 1) Who is it about? 2) What is the main problem? 3) How is it solved? 4) What lesson did you learn? Tell me the book name and I will help you build the summary.";
+  else if(low.includes("science")||low.includes("biology")) ans="🔬 Science tip: Don't just read - draw diagrams, label them, and explain in your own words. That is how you remember for exams.";
+  else ans="📚 Great question! Here is how to study it: 1) Read it once slowly, 2) Write 3 key points in your own words, 3) Teach it to someone (or to me), 4) Do 2 practice questions. Tell me the topic or book name and I will break it down for you step by step.";
+  setTimeout(function(){ chat.innerHTML+=`<div class="msg ai">🤖 ${ans}</div>`; chat.scrollTop=chat.scrollHeight; }, 400);
+}
 updateCartCount();load();
 </script></body></html>
