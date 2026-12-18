@@ -13,7 +13,6 @@
 .trackBox{background:#fff8e1;border:2px solid #c9a227;border-radius:12px;padding:14px;margin:12px 0}
 .step{display:flex;gap:10px;align-items:center;font-family:Arial;font-size:14px;padding:8px;border-left:4px solid #ddd;margin:6px 0}
 .step.done{border-color:#0d4a2e;background:#e6f7e6}.step.now{border-color:#c9a227;background:#fff8e1}
-/* YOUTUBE-STYLE BELL */
 #bellBtn{position:fixed;top:12px;right:12px;z-index:2000;width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid #c9a227;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 #bellDot{position:absolute;top:6px;right:8px;width:14px;height:14px;background:#ff0000;border-radius:50%;border:2px solid #fff;display:none}
 #notifPage{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2100;overflow-y:auto;padding:12px}
@@ -30,19 +29,18 @@
 let w=0;let t=setInterval(()=>{w+=10;document.getElementById('bar').style.width=w+'%';if(w>=100){clearInterval(t);document.getElementById('splash').style.display='none';}},1500);
 setTimeout(()=>{document.getElementById('splash').style.display='none';},15000);
 </script>
-<!-- BELL -->
 <button id="bellBtn" onclick="openNotif()">🔔<span id="bellDot"></span></button>
 <div id="notifPage"><div style="background:#fff;max-width:500px;margin:20px auto;border-radius:14px;padding:16px"><button onclick="closeNotif()" style="background:#888">✕ Close</button><h2 style="font-family:Arial">🔔 Notifications</h2><p style="font-family:Arial;font-size:13px">Enter phone you used to book a trip. Only your confirmed trip updates will show.</p><input id="notifPhone" placeholder="Enter phone e.g. 0789698042"><button onclick="loadNotif()">View My Notifications →</button><div id="notifList"></div></div></div>
 <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="snow">❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️</div>
 <header><div class="xmas-top"><span>🎄</span><span>🧦</span><span>🍬</span><span>🎁</span><span>⭐</span></div><h1>EE <span class="gold">VENTURES</span></h1><p>Xposits • Vencasts • Ole Books • Agrofarm • Travels</p><p class="xmas-sub">🎄 <b>Merry Christmas!</b> 🎁 Shop & Travel With Us 🎄</p></header>
-<!-- ADVERT INSIDE MARQUEE - SCROLLING -->
+<!-- ADVERT INSIDE MARQUEE - WIDE + SHORT -->
 <style>
 #advertMarquee{overflow:hidden;white-space:nowrap;background:#000;padding:6px 0;border-top:3px solid #c9a227;border-bottom:3px solid #c9a227}
 #advertMarqueeInner{display:inline-block;white-space:nowrap;animation:advertScroll 35s linear infinite;vertical-align:middle}
 @keyframes advertScroll{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
-#advertMarquee img{height:170px;width:auto;display:inline-block;vertical-align:middle;border-radius:8px}
-#advertMarquee video{height:170px;width:auto;display:inline-block;vertical-align:middle;border-radius:8px}
+#advertMarquee img{height:110px;width:380px;object-fit:cover;display:inline-block;vertical-align:middle;border-radius:8px}
+#advertMarquee video{height:110px;width:380px;object-fit:cover;display:inline-block;vertical-align:middle;border-radius:8px}
 #advertMarquee .advText{display:inline-block;color:#fff;font-family:Arial;font-weight:700;font-size:16px;padding:0 14px;vertical-align:middle}
 </style>
 <div id="advertMarquee"><div id="advertMarqueeInner">
@@ -63,7 +61,7 @@ async function loadAdvert(){
 loadAdvert();
 </script>
 <!-- END ADVERT MARQUEE -->
-<nav><a href="index.html" class="active">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a><a href="travels.html">Travels</a></nav>
+<nav><a href="index.html" class="active">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a><a href="travels.html">Travels</a><a href="cart.html">🛒 Cart</a></nav>
 <div class="section"><h2>📦 Track Your Order today</h2>
 <div class="trackBox"><p style="font-family:Arial;font-size:13px">For PHYSICAL items only. Enter phone you used to order.</p>
 <input id="trackPhone" placeholder="Enter phone e.g. 0789698042"><button onclick="trackOrder()">Track My Order →</button><div id="trackResult"></div></div></div>
@@ -101,14 +99,13 @@ async function loadNotif(){
     let html="";
     ups.forEach(u=>{ let d=u.data(); if(myTrips.includes(d.trip)){ html+=`<div style="background:#fff8e1;border-left:4px solid #c9a227;padding:12px;margin:10px 0;border-radius:8px"><b>✈️ ${d.trip}</b><br><b>${d.title}</b><br><span style="font-family:Arial;font-size:13px">${d.message}</span></div>`; }});
     box.innerHTML = html || "<p style='font-family:Arial'>No updates yet for your trips. Check back later.</p>";
-    // Mark as seen - dot goes off
     let s2=await db.collection('trip_updates').orderBy('createdAt','desc').limit(1).get();
     s2.forEach(doc=>{ localStorage.setItem('ee_last_seen_update', doc.id + (doc.data().createdAt ? doc.data().createdAt.toMillis() : '')); });
     document.getElementById('bellDot').style.display='none';
   }catch(e){ box.innerHTML="<p style='font-family:Arial;color:red'>❌ Error: "+e.message+"</p>"; }
 }
 async function loadAnn(){try{let d=await db.collection('settings').doc('announcement').get();if(d.exists&&d.data().text)document.getElementById('annText').innerText=d.data().text;}catch(e){}}
-async function loadFeatured(){try{let s=await db.collection('products').limit(6).get();let h="";s.forEach(doc=>{let p=doc.data();let img=p.image||'https://via.placeholder.com/300x200?text=EE';h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p>${p.section}</p><p><b>UGX ${p.price}</b></p><button onclick="window.location.href='${p.section}.html'">View →</button></div>`});document.getElementById('featuredGrid').innerHTML=h||"No products yet";}catch(e){document.getElementById('featuredGrid').innerHTML="Could not load products.";}}
+async function loadFeatured(){try{let s=await db.collection('products').limit(6).get();let h="";s.forEach(doc=>{let p=doc.data();let img=p.image||'https://via.placeholder.com/300x200?text=EE';h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p>${p.section}</p><p><b>UGX ${p.price}</b></p><button onclick="addToCart('${(p.name||'').replace(/'/g,"\\'")}', ${p.price||0})">🛒 Add to Cart</button> <button onclick="window.location.href='${p.section}.html'">View →</button></div>`});document.getElementById('featuredGrid').innerHTML=h||"No products yet";}catch(e){document.getElementById('featuredGrid').innerHTML="Could not load products.";}}
 async function loadTripsHome(){try{let s=await db.collection('trips').limit(3).get();let h="";s.forEach(doc=>{let t=doc.data();h+=`<div class="card"><img src="${t.image||'https://via.placeholder.com/300x200?text=EE+Travels'}"><h3>${t.destination}</h3><p>${t.journey||''}</p><p><b>UGX ${t.price}</b></p><button onclick="window.location.href='travels.html'">Book Trip →</button></div>`});document.getElementById('tripGrid').innerHTML=h||"No trips yet";}catch(e){document.getElementById('tripGrid').innerHTML="Could not load trips.";}}
 async function loadHomeReviews(){try{let s=await db.collection('reviews').limit(5).get();let h="";s.forEach(doc=>{let r=doc.data();h+=`<div class="review"><b>${r.product}</b> - ${r.name} - ${r.rating} stars<br>${r.text}</div>`});document.getElementById('homeReviews').innerHTML=h||"No reviews yet";}catch(e){document.getElementById('homeReviews').innerHTML="No reviews yet";}}
 const STEPS=["Order Received","Preparing / Packing","Shipped","Out for Delivery","Ready for Pickup","Delivered"];
@@ -119,7 +116,7 @@ let box=document.getElementById('trackResult');
 box.innerHTML="Checking...";
 try{
 let o=await db.collection('orders').where('phone','==',phone).limit(10).get();
-if(o.empty){box.innerHTML="<p style='font-family:Arial;color:red'><b>❌ No order found for this phone.</b><br>1. Did you use this exact number to order?<br>2. Did you order AFTER we updated the pages? Old orders before update have no tracking.<br>Try a new test order now.</p>";return;}
+if(o.empty){box.innerHTML="<p style='font-family:Arial;color:red'><b>❌ No order found for this phone.</b></p>";return;}
 let html="";
 o.forEach(doc=>{
 let d=doc.data();
@@ -129,13 +126,18 @@ let idx=STEPS.indexOf(cur); if(idx<0) idx=0;
 html+=`<div style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0"><b>${d.product}</b> - Qty: ${d.qty} - UGX ${d.price}<br>Delivery: ${d.deliveryType||'Delivery'} - ${d.address||''}<br><b>Status: ${cur}</b><br>${STEPS.map((s,i)=>`<div class="step ${i<idx?'done':i===idx?'now':''}">${i<idx?'✅':i===idx?'📦':'⏳'} ${s}</div>`).join('')}${d.locationLat?`<br><a href="https://www.google.com/maps/search/?api=1&query=${d.locationLat},${d.locationLng}" target="_blank" style="font-family:Arial;font-size:13px">🗺️ View My Delivery Location</a>`:''}</div>`;
 });
 box.innerHTML=html;
-}catch(e){
-box.innerHTML="<p style='font-family:Arial;color:red'><b>❌ Error loading tracking:</b><br>"+e.message+"<br><br>Go to Firebase > Firestore > Rules and make sure orders can be READ. Tell me the error text and I will fix rules for you.</p>";
-}
+}catch(e){ box.innerHTML="<p style='font-family:Arial;color:red'><b>❌ Error:</b> "+e.message+"</p>"; }
 }
 function openPartners(){document.getElementById('partnerPanel').classList.add('open');document.getElementById('partnerOverlay').classList.add('show');loadPartners();}
 function closePartners(){document.getElementById('partnerPanel').classList.remove('open');document.getElementById('partnerOverlay').classList.remove('show');}
-async function loadPartners(){try{let s=await db.collection('partners').get();let h="";if(s.empty) h="<p style='font-family:Arial'>No partners yet. Check back soon!</p>";s.forEach(doc=>{let p=doc.data();h+=`<div class="partnerCard"><b style="font-family:Arial">${p.name}</b><p style="font-family:Arial;font-size:13px">${p.address||''}</p><button onclick="openPartner('${doc.id}')">View Partner →</button></div>`});document.getElementById('partnerList').innerHTML=h;}catch(e){document.getElementById('partnerList').innerHTML="Could not load partners.";}}
-async function openPartner(id){try{let d=await db.collection('partners').doc(id).get();let p=d.data();document.getElementById('pdName').innerText="🤝 "+p.name;document.getElementById('pdDesc').innerText=p.desc||"";document.getElementById('pdContact').innerHTML=`📞 <b>Contact:</b> ${p.contact||''} <br><a href="tel:${p.contact}">Call Now</a> | <a href="https://wa.me/${(p.contact||'').replace(/^0/,'256').replace(/[^0-9]/g,'')}" target="_blank">WhatsApp</a>`;document.getElementById('pdAddress').innerHTML=`📍 <b>Address:</b> ${p.address||''}`;document.getElementById('pdMap').innerHTML=p.locationLat?`<iframe src="https://www.google.com/maps?q=${p.locationLat},${p.locationLng}&output=embed" width="100%" height="220" style="border:0;border-radius:10px"></iframe><br><a href="https://www.google.com/maps/search/?api=1&query=${p.locationLat},${p.locationLng}" target="_blank">Open in Google Maps →</a>`:"<p style='font-family:Arial;font-size:13px'>Map not added for this partner.</p>";document.getElementById('pdLinks').innerHTML=p.website?`<br><a href="${p.website}" target="_blank" style="display:inline-block;background:#0d4a2e;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-family:Arial">🌐 Visit Website →</a>`:"";document.getElementById('partnerDetail').style.display='block';}catch(e){alert("Could not open partner");}}
+async function loadPartners(){try{let s=await db.collection('partners').get();let h="";if(s.empty) h="<p style='font-family:Arial'>No partners yet.</p>";s.forEach(doc=>{let p=doc.data();h+=`<div class="partnerCard"><b style="font-family:Arial">${p.name}</b><p style="font-family:Arial;font-size:13px">${p.address||''}</p><button onclick="openPartner('${doc.id}')">View Partner →</button></div>`});document.getElementById('partnerList').innerHTML=h;}catch(e){document.getElementById('partnerList').innerHTML="Could not load partners.";}}
+async function openPartner(id){try{let d=await db.collection('partners').doc(id).get();let p=d.data();document.getElementById('pdName').innerText="🤝 "+p.name;document.getElementById('pdDesc').innerText=p.desc||"";document.getElementById('pdContact').innerHTML=`📞 <b>Contact:</b> ${p.contact||''} <br><a href="tel:${p.contact}">Call Now</a> | <a href="https://wa.me/${(p.contact||'').replace(/^0/,'256').replace(/[^0-9]/g,'')}" target="_blank">WhatsApp</a>`;document.getElementById('pdAddress').innerHTML=`📍 <b>Address:</b> ${p.address||''}`;document.getElementById('pdMap').innerHTML=p.locationLat?`<iframe src="https://www.google.com/maps?q=${p.locationLat},${p.locationLng}&output=embed" width="100%" height="220" style="border:0;border-radius:10px"></iframe><br><a href="https://www.google.com/maps/search/?api=1&query=${p.locationLat},${p.locationLng}" target="_blank">Open in Google Maps →</a>`:"<p style='font-family:Arial;font-size:13px'>Map not added.</p>";document.getElementById('pdLinks').innerHTML=p.website?`<br><a href="${p.website}" target="_blank" style="display:inline-block;background:#0d4a2e;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-family:Arial">🌐 Visit Website →</a>`:"";document.getElementById('partnerDetail').style.display='block';}catch(e){alert("Could not open partner");}}
+function addToCart(name, price){
+  var c = JSON.parse(localStorage.getItem('ee_cart')||'[]');
+  var found = c.find(function(i){return i.name===name});
+  if(found) found.qty++; else c.push({name:name, price:price, qty:1});
+  localStorage.setItem('ee_cart', JSON.stringify(c));
+  if(confirm("Added "+name+" to cart. View Cart now?")) window.location.href='cart.html';
+}
 loadAnn();loadFeatured();loadTripsHome();loadHomeReviews();checkBell();
 </script></body></html>
