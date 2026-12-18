@@ -1,9 +1,8 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Admin</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="firebase-config.js"></script>
-<style>body{font-family:Arial;background:#f4f4f4;margin:0;padding:0}header{background:#000;color:#fff;padding:14px;text-align:center;border-bottom:3px solid #c9a227}.tabs{display:flex;background:#fff;position:sticky;top:0;z-index:10}.tabs button{flex:1;padding:12px;border:none;background:#fff;font-weight:700;cursor:pointer}.tabs button.active{background:#000;color:#fff}.section{display:none;padding:14px}.section.active{display:block}.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:12px}input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}button.btn{background:#000;color:#fff}button.green{background:#25D366;color:#fff}button.blue{background:#007bff;color:#fff}button.grey{background:#eee}small{color:#666}.badge{background:#ffeeba;padding:3px 8px;border-radius:20px;font-size:12px}#progressBar{height:10px;background:#eee;border-radius:10px;overflow:hidden;display:none}#progressFill{height:100%;width:0%;background:#0d4a2e}</style>
+<style>body{font-family:Arial;background:#f4f4f4;margin:0;padding:0}header{background:#000;color:#fff;padding:14px;text-align:center;border-bottom:3px solid #c9a227}.tabs{display:flex;background:#fff;position:sticky;top:0;z-index:10}.tabs button{flex:1;padding:12px;border:none;background:#fff;font-weight:700;cursor:pointer}.tabs button.active{background:#000;color:#fff}.section{display:none;padding:14px}.section.active{display:block}.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:12px}input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}button.btn{background:#000;color:#fff}button.green{background:#25D366;color:#fff}button.blue{background:#007bff;color:#fff}button.grey{background:#eee}small{color:#666}.badge{background:#ffeeba;padding:3px 8px;border-radius:20px;font-size:12px}</style>
 </head><body>
 <header><h1 style="margin:0">EE ADMIN</h1><small style="color:#c9a227">Orders • Delivery • Adverts • Products</small></header>
 <div class="tabs">
@@ -19,18 +18,17 @@
 </div>
 
 <div id="adverts" class="section">
-<div class="card"><h3>Publish Advert (Image / Video) - FIXED ✅</h3>
-<p style="font-size:13px"><b>Option 1 - Upload file (best):</b> Pick video/image, it will upload to Storage with % progress.</p>
+<div class="card"><h3>📢 Publish Advert (Image / Video) - Cloudinary ✅</h3>
+<p style="font-size:13px">Pick file → Upload to Cloudinary → Auto-publish to Home marquee.</p>
 <input type="file" id="advFile" accept="image/*,video/*">
 <input type="text" id="advText" placeholder="Advert text (optional)">
-<button class="btn" onclick="publishAdvert()">Upload & Publish</button>
-<div id="progressBar"><div id="progressFill"></div></div>
+<button class="btn" onclick="publishCloudinary()">☁️ Upload & Publish</button>
 <p id="advStatus"></p>
 <hr>
-<p style="font-size:13px"><b>Option 2 - Paste video/image link (if upload fails):</b> Upload video to YouTube / WhatsApp / Google Drive, paste link here.</p>
-<input type="text" id="advUrl" placeholder="Paste video/image URL e.g. https://...mp4">
+<p style="font-size:13px"><b>Or paste link:</b></p>
+<input type="text" id="advUrl" placeholder="Paste image/video URL">
 <button class="blue" onclick="publishAdvertUrl()">Publish From Link</button>
-<p><small>Video should be SHORT - under 30 seconds, under 20MB - for fast loading on Home marquee (380x110).</small></p></div>
+<p><small>Video: keep under 30 sec, under 20MB for fast Home loading.</small></p></div>
 <div class="card"><h3>Current Advert</h3><div id="currentAdvert"></div><button class="grey" onclick="removeAdvert()">❌ Remove Advert</button></div>
 </div>
 
@@ -38,15 +36,17 @@
 <div class="card"><h3>Add Product</h3>
 <input id="pName" placeholder="Product name"><input id="pPrice" type="number" placeholder="Price UGX">
 <select id="pSection"><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select>
-<input id="pImage" placeholder="Image URL">
+<label>Product Image - Upload from phone (Cloudinary) OR paste URL below</label>
+<input type="file" id="pImageFile" accept="image/*"><button class="blue" onclick="uploadProductImage()">☁️ Upload Image</button><p id="pImgStatus"></p>
+<input id="pImage" placeholder="Image URL (auto-filled after upload)">
 <textarea id="pDesc" placeholder="Description / Details"></textarea>
-<input id="pColors" placeholder="Xposits: Colors e.g. Red,Blue,Black (optional)">
-<input id="pSizes" placeholder="Xposits: Sizes e.g. S,M,L,XL (optional)">
-<input id="pTypes" placeholder="Xposits: Types e.g. Standard,Premium (optional)">
-<input id="pAuthor" placeholder="Ole Books: Author (optional)">
-<input id="pEdition" placeholder="Ole Books: Edition e.g. 2nd Edition (optional)">
-<input id="pPublisher" placeholder="Ole Books: Publisher (optional)">
-<input id="pSubject" placeholder="Ole Books: Subject / Class (optional)">
+<input id="pColors" placeholder="Xposits: Colors e.g. Red,Blue,Black">
+<input id="pSizes" placeholder="Xposits: Sizes e.g. S,M,L,XL">
+<input id="pTypes" placeholder="Xposits: Types e.g. Standard,Premium">
+<input id="pAuthor" placeholder="Ole Books: Author">
+<input id="pEdition" placeholder="Ole Books: Edition e.g. 2nd Edition">
+<input id="pPublisher" placeholder="Ole Books: Publisher">
+<input id="pSubject" placeholder="Ole Books: Subject / Class">
 <button class="btn" onclick="addProduct()">Add Product</button></div>
 <div id="productList"></div>
 </div>
@@ -56,6 +56,8 @@
 </div>
 
 <script>
+const CLOUD_NAME="raof0tgy";
+const PRESET="ee_adverts";
 function showTab(id,btn){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); if(id==='orders') loadOrders(); if(id==='products') loadProducts(); if(id==='adverts') showCurrentAdvert(); }
 
 // --- ORDERS ---
@@ -95,30 +97,25 @@ function openDelivery(btn){
   if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(p){ openWith(p.coords.latitude+","+p.coords.longitude); }, function(){ openWith("My Location"); }); } else openWith("My Location");
 }
 
-// --- ADVERTS - FIXED WITH STORAGE ---
-async function publishAdvert(){
-  var f=document.getElementById('advFile').files[0]; var txt=document.getElementById('advText').value;
-  if(!f){ alert("Choose a file first, or use Option 2 - Paste Link"); return; }
-  if(f.size > 50*1024*1024){ alert("File too big! Max 50MB. Please trim video to under 30 seconds."); return; }
-  var status=document.getElementById('advStatus');
+// --- ADVERTS - CLOUDINARY ---
+async function uploadToCloudinary(file){
+  var fd=new FormData(); fd.append("file", file); fd.append("upload_preset", PRESET);
+  var res=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD_NAME+"/auto/upload", {method:"POST", body:fd});
+  var data=await res.json();
+  if(!data.secure_url) throw new Error(data.error?.message || "Upload failed - check preset is Unsigned");
+  return data;
+}
+async function publishCloudinary(){
+  var f=document.getElementById('advFile').files[0];
+  if(!f) return alert("Choose file first");
+  var status=document.getElementById('advStatus'); status.innerHTML="☁️ Uploading to Cloudinary... Please wait...";
   try{
-    // Check if Storage exists
-    if(typeof firebase.storage === 'undefined'){ alert("Storage not loaded. Use Option 2 - Paste Link instead. Or check firebase-config.js has storageBucket."); return; }
-    status.innerHTML="Uploading... 0%"; document.getElementById('progressBar').style.display='block';
-    var type = f.type.indexOf('video')>-1 ? 'video' : 'image';
-    var ref = firebase.storage().ref('adverts/' + Date.now() + '_' + f.name);
-    var task = ref.put(f);
-    task.on('state_changed', function(snap){
-      var pct = Math.round((snap.bytesTransferred / snap.totalBytes)*100);
-      status.innerHTML="Uploading... "+pct+"%";
-      document.getElementById('progressFill').style.width=pct+"%";
-    }, function(err){ status.innerHTML="❌ Upload error: "+err.message+"<br>Try Option 2 - Paste Link."; },
-    async function(){
-      var url = await task.snapshot.ref.getDownloadURL();
-      await db.collection('settings').doc('advert').set({url:url, type:type, text:txt, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
-      status.innerHTML="✅ Published! Video will now show on Home."; showCurrentAdvert();
-    });
-  }catch(e){ status.innerHTML="❌ Error: "+e.message+"<br>Use Option 2 - Paste Link."; }
+    var data=await uploadToCloudinary(f);
+    var type = data.resource_type === "video" ? "video" : "image";
+    await db.collection('settings').doc('advert').set({url:data.secure_url, type:type, text:document.getElementById('advText').value, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+    status.innerHTML="✅ Published! "+type+" is now live on Home.";
+    showCurrentAdvert();
+  }catch(e){ status.innerHTML="❌ "+e.message; }
 }
 async function publishAdvertUrl(){
   var url=document.getElementById('advUrl').value.trim(); if(!url) return alert("Paste a link first");
@@ -132,6 +129,11 @@ async function showCurrentAdvert(){
 async function removeAdvert(){ await db.collection('settings').doc('advert').delete(); showCurrentAdvert(); alert("Removed."); }
 
 // --- PRODUCTS ---
+async function uploadProductImage(){
+  var f=document.getElementById('pImageFile').files[0]; if(!f) return alert("Choose image first");
+  document.getElementById('pImgStatus').innerHTML="☁️ Uploading image...";
+  try{ var d=await uploadToCloudinary(f); document.getElementById('pImage').value=d.secure_url; document.getElementById('pImgStatus').innerHTML="✅ Image uploaded!"; }catch(e){ document.getElementById('pImgStatus').innerHTML="❌ "+e.message; }
+}
 async function addProduct(){
   var n=document.getElementById('pName').value, pr=Number(document.getElementById('pPrice').value), sec=document.getElementById('pSection').value;
   if(!n||!pr) return alert("Fill name + price");
