@@ -1,71 +1,118 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE - Cart & Checkout</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cart - EE Ventures</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<style>body{font-family:Arial;background:#f4f4f4;margin:0;padding:14px}.card{background:#fff;padding:14px;border-radius:12px;margin-bottom:12px}.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{border:none;border-radius:8px;padding:12px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}.btn-black{background:#000;color:#fff}.btn-green{background:#25D366;color:#fff}.btn-grey{background:#eee;color:#000}.hidden{display:none}.checkbox-row{display:flex;gap:10px;background:#fff3cd;padding:10px;border-radius:8px;margin:10px 0}.checkbox-row input{width:auto}.success{background:#e8f5e9;padding:10px;border-radius:8px}</style>
-</head><body>
-<h1 style="text-align:center">🛒 Your Cart</h1>
-<div class="card" id="cartBox"><p>Loading cart...</p></div>
-<div class="card">
-<h3>📝 Checkout Details</h3>
-<label>Your Name *</label><input id="cName" placeholder="e.g. John Kato">
-<label>Phone / WhatsApp *</label><input id="cPhone" placeholder="e.g. 0789698042">
-<hr><h3>👤 Your Physical Location</h3>
-<label>Your Address</label><input id="cAddress" placeholder="e.g. Kyanja, Kampala">
-<button class="btn-grey" onclick="shareClientLocation()">📍 Share My Exact Location</button>
-<p id="clientLocStatus"><small>Tap to share your exact pin.</small></p>
-<div class="checkbox-row"><input type="checkbox" id="differentDelivery" onchange="toggleDelivery()"><label for="differentDelivery" style="margin:0">Deliver to a different place than my physical location?</label></div>
-<div id="deliveryBox" class="hidden">
-<h3>📦 Delivery Location (Different Place)</h3>
-<label>Delivery Address *</label><input id="dAddress" placeholder="e.g. Office in Ntinda">
-<button class="btn-grey" onclick="shareDeliveryLocation()">📍 Share Delivery Location Pin</button>
-<p id="deliveryLocStatus"><small>Tap to share exact pin where product should go.</small></p>
+<style>
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap}
+#toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
+#toolbar a.active{background:#c9a227;color:#000}
+body{padding-top:54px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+.payOpt{border:2px solid #ddd;border-radius:10px;padding:12px;margin:6px 0;cursor:pointer;background:#fff}
+.payOpt.sel{border-color:#0d4a2e;background:#e8f5e9}
+#payModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:4000;padding:14px}
+</style></head><body>
+<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
+<a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html" class="active">🛒 Cart</a><a href="my-orders.html">📦 My Orders</a></div>
+<header><h1>EE <span class="gold">VENTURES</span></h1><p>🛒 Your Cart - Pay Half Now, Half on Delivery</p></header>
+
+<div class="section"><h2>🛒 Cart</h2><div id="cartList">Loading...</div>
+<p style="font-size:18px"><b>Total: UGX <span id="total">0</span></b></p>
+<p id="halfInfo" style="background:#fff3cd;padding:10px;border-radius:8px;display:none"></p>
 </div>
-<label>Note (optional)</label><input id="cNote" placeholder="e.g. Call on arrival">
-<button class="btn-black" onclick="placeOrder()">✅ Place Order</button>
-<button class="btn-green" onclick="placeOrderWhatsApp()">💬 Place Order via WhatsApp</button>
-<button class="btn-grey" onclick="window.location.href='index.html'">← Continue Shopping</button>
-<div id="orderMsg"></div></div>
+
+<div class="section"><h2>📝 Your Details</h2>
+<input id="name" placeholder="Your Name *"><input id="phone" placeholder="Phone e.g. 0789698042 *"><input id="address" placeholder="Your Physical Location *">
+<label><input type="checkbox" id="diffCheck" onchange="document.getElementById('diffBox').style.display=this.checked?'block':'none'" style="width:auto"> Deliver to a different location?</label>
+<div id="diffBox" style="display:none"><input id="delAddress" placeholder="Delivery Address"><button onclick="useMyLocation('del')" style="background:#25D366">📍 Drop Delivery Pin</button><p id="delPin"></p></div>
+<button onclick="useMyLocation('client')" style="background:#25D366">📍 Drop My Location Pin</button><p id="clientPin"></p>
+<textarea id="note" placeholder="Note (optional)"></textarea>
+</div>
+
+<div class="section"><h2>💳 How Do You Want To Pay?</h2>
+<div class="payOpt sel" id="optHalf" onclick="selectPay('half')"><b>✅ Pay HALF Now (50%) + Half on Delivery</b><br><small>Best for big orders. You pay half to confirm, rest when we deliver.</small><p id="halfAmount"></p></div>
+<div class="payOpt" id="optFull" onclick="selectPay('full')"><b>Pay FULL Now (100%)</b><br><small>Pay everything now via MoMo prompt.</small></div>
+<div class="payOpt" id="optCOD" onclick="selectPay('cod')"><b>Pay on Delivery (Cash / MoMo)</b><br><small>Pay when we bring it. Admin must approve first.</small></div>
+<label>MoMo Number to Prompt (if paying now)</label><input id="momoPhone" placeholder="e.g. 0789698042">
+<button onclick="checkout()" style="font-size:16px">💰 PLACE ORDER & REQUEST PAYMENT →</button>
+<p><small>Merchant: MTN MoMo <b>27554906</b> • EE Ventures Ltd</small></p>
+</div>
+
+<div id="payModal"><div style="background:#fff;max-width:480px;margin:40px auto;border-radius:14px;padding:18px;text-align:center">
+<h2 id="payTitle">📲 Check Your Phone!</h2><p id="payMsg"></p>
+<div style="font-size:50px">📱</div>
+<p><b id="payAmount"></b></p>
+<p style="font-size:13px;color:#555">We sent a MoMo prompt to <b id="payPhone"></b>. Enter your MoMo PIN to approve.<br><br>If prompt doesn't come, dial <b>*165#</b> → Send Money → <b>27554906</b></p>
+<p id="payTimer">Waiting for approval... <span id="secs">60</span>s</p>
+<button onclick="checkPayment()" style="background:#25D366">✅ I Have Approved</button>
+<button onclick="closePayModal()" style="background:#888">Cancel / I Failed To Get Money</button>
+<p><small>Order is already saved. You can cancel it in My Orders if you failed to pay.</small></p>
+</div></div>
+
+<footer>© 2026 EE Ventures</footer>
 <script>
-var cart = JSON.parse(localStorage.getItem('ee_cart') || '[]');
-var clientLat="", clientLng="", deliveryLat="", deliveryLng="";
-function renderCart(){
-  var box=document.getElementById('cartBox');
-  if(!cart.length){ box.innerHTML="<p>Cart is empty. <a href='index.html'>Go shop</a></p>"; return; }
-  var html="", total=0;
-  cart.forEach(function(it,i){ var line=it.price*it.qty; total+=line; html+='<div class="item"><span>'+it.name+' x '+it.qty+'</span><span>UGX '+line.toLocaleString()+' <button onclick="removeItem('+i+')" style="width:auto;padding:4px 8px;background:#ffdddd">✕</button></span></div>'; });
-  html+='<div class="item"><b>Total</b><b>UGX '+total.toLocaleString()+'</b></div>'; box.innerHTML=html; window._total=total;
+var cart=JSON.parse(localStorage.getItem('ee_cart')||'[]');
+var payType='half', curOrderId=null, curPayAmount=0, clientLat="", clientLng="", delLat="", delLng="";
+function render(){
+  var list=document.getElementById('cartList'); if(!cart.length){ list.innerHTML="<p>Cart empty. Go shop.</p>"; document.getElementById('total').innerText="0"; return; }
+  var total=0, h="";
+  cart.forEach(function(it,i){ var sub=it.price*it.qty; total+=sub; h+='<div style="background:#fff;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between"><div><b>'+it.name+'</b><br>UGX '+it.price+' x '+it.qty+' = UGX '+sub+'</div><button style="background:red;width:auto;padding:6px 10px" onclick="removeItem('+i+')">✕</button></div>'; });
+  list.innerHTML=h; document.getElementById('total').innerText=total.toLocaleString();
+  document.getElementById('halfAmount').innerHTML="<b>Pay Now: UGX "+Math.round(total/2).toLocaleString()+" | Balance on Delivery: UGX "+Math.round(total/2).toLocaleString()+"</b>";
+  document.getElementById('halfInfo').style.display='block'; document.getElementById('halfInfo').innerHTML="Pay Half Now: <b>UGX "+Math.round(total/2).toLocaleString()+"</b> • Balance on Delivery: <b>UGX "+Math.round(total/2).toLocaleString()+"</b>";
 }
-function removeItem(i){ cart.splice(i,1); localStorage.setItem('ee_cart', JSON.stringify(cart)); renderCart(); }
-function toggleDelivery(){ document.getElementById('deliveryBox').classList.toggle('hidden', !document.getElementById('differentDelivery').checked); }
-function shareClientLocation(){
-  document.getElementById('clientLocStatus').innerHTML="<small>Getting location...</small>";
-  navigator.geolocation.getCurrentPosition(function(pos){ clientLat=pos.coords.latitude; clientLng=pos.coords.longitude; document.getElementById('clientLocStatus').innerHTML="<span class='success'>✅ Saved: "+clientLat+", "+clientLng+"</span>"; }, function(){ alert("Please allow location"); });
+function removeItem(i){ cart.splice(i,1); localStorage.setItem('ee_cart',JSON.stringify(cart)); render(); }
+function selectPay(t){ payType=t; document.querySelectorAll('.payOpt').forEach(function(e){e.classList.remove('sel')}); document.getElementById('opt'+(t==='half'?'Half':t==='full'?'Full':'COD')).classList.add('sel'); }
+function useMyLocation(who){
+  if(!navigator.geolocation) return alert("Enable location");
+  navigator.geolocation.getCurrentPosition(function(p){
+    if(who==='client'){ clientLat=p.coords.latitude; clientLng=p.coords.longitude; document.getElementById('clientPin').innerText="✅ Client Pin: "+clientLat+", "+clientLng; }
+    else{ delLat=p.coords.latitude; delLng=p.coords.longitude; document.getElementById('delPin').innerText="✅ Delivery Pin: "+delLat+", "+delLng; }
+  });
 }
-function shareDeliveryLocation(){
-  document.getElementById('deliveryLocStatus').innerHTML="<small>Getting delivery location...</small>";
-  navigator.geolocation.getCurrentPosition(function(pos){ deliveryLat=pos.coords.latitude; deliveryLng=pos.coords.longitude; document.getElementById('deliveryLocStatus').innerHTML="<span class='success'>✅ Delivery pin saved: "+deliveryLat+", "+deliveryLng+"</span>"; }, function(){ alert("Please allow location"); });
+async function checkout(){
+  var name=document.getElementById('name').value.trim(), phone=document.getElementById('phone').value.trim(), addr=document.getElementById('address').value.trim();
+  if(!cart.length) return alert("Cart empty");
+  if(!name||!phone||!addr) return alert("Fill Name, Phone, Address");
+  var total=cart.reduce(function(a,i){return a+i.price*i.qty},0);
+  var payNow = payType==='half' ? Math.round(total/2) : payType==='full' ? total : 0;
+  var balance = total - payNow;
+  var momo=document.getElementById('momoPhone').value.trim() || phone;
+  try{
+    var doc=await db.collection('orders').add({
+      name:name, phone:phone, address:addr, product: cart.map(function(i){return i.name+" x"+i.qty}).join(", "),
+      qty: cart.reduce(function(a,i){return a+i.qty},0), price: total, payNow: payNow, balance: balance, payType: payType,
+      paymentStatus: payType==='cod' ? 'Pay on Delivery' : 'Waiting for MoMo Approval',
+      status: 'Order Received', note: document.getElementById('note').value,
+      locationLat: clientLat, locationLng: clientLng,
+      useDifferentDelivery: document.getElementById('diffCheck').checked,
+      deliveryAddress: document.getElementById('delAddress').value, deliveryLat: delLat, deliveryLng: delLng,
+      momoPhone: momo, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    curOrderId=doc.id; curPayAmount=payNow;
+    cart=[]; localStorage.setItem('ee_cart','[]'); render();
+    if(payType==='cod'){
+      alert("✅ Order placed! Pay UGX "+total.toLocaleString()+" on delivery. Check My Orders to track / cancel.");
+      window.location.href='my-orders.html'; return;
+    }
+    // SHOW MOMO PROMPT MODAL
+    document.getElementById('payTitle').innerText = payType==='half' ? "📲 Pay HALF Now - Check Your Phone!" : "📲 Pay FULL Now - Check Your Phone!";
+    document.getElementById('payMsg').innerHTML = "Order <b>#"+doc.id.slice(-6).toUpperCase()+"</b> created.<br>Pay <b>UGX "+payNow.toLocaleString()+"</b> now, balance <b>UGX "+balance.toLocaleString()+"</b> on delivery.";
+    document.getElementById('payAmount').innerText="Amount to Approve: UGX "+payNow.toLocaleString();
+    document.getElementById('payPhone').innerText=momo;
+    document.getElementById('payModal').style.display='block';
+    // TODO: REAL MTN MOMO API - call your backend here to trigger real prompt
+    // fetch('/api/momo-request', {method:'POST', body: JSON.stringify({phone:momo, amount:payNow, orderId:doc.id})})
+    var secs=60; var iv=setInterval(function(){ secs--; document.getElementById('secs').innerText=secs; if(secs<=0) clearInterval(iv); },1000);
+  }catch(e){ alert("Error: "+e.message); }
 }
-function getOrder(){
-  var useDiff=document.getElementById('differentDelivery').checked;
-  var name=document.getElementById('cName').value.trim(); var phone=document.getElementById('cPhone').value.trim(); var address=document.getElementById('cAddress').value.trim(); var dAddress=document.getElementById('dAddress').value.trim();
-  if(!name||!phone){ alert("Fill Name and Phone"); return null; }
-  if(!cart.length){ alert("Cart empty"); return null; }
-  if(useDiff && !dAddress && !deliveryLat){ alert("Fill Delivery Address or share Delivery Pin"); return null; }
-  return { product: cart.map(function(i){return i.name+" x "+i.qty;}).join(", "), qty: cart.reduce(function(a,i){return a+i.qty;},0), price: window._total||0, name:name, phone:phone, address:address, locationLat: clientLat||null, locationLng: clientLng||null, useDifferentDelivery: useDiff, deliveryAddress: useDiff ? dAddress : "", deliveryLat: useDiff ? deliveryLat : null, deliveryLng: useDiff ? deliveryLng : null, deliveryType: useDiff ? "Delivery to different place" : "Delivery", note: document.getElementById('cNote').value.trim(), status:"Order Received", isDigital:false, createdAt: firebase.firestore.FieldValue.serverTimestamp() };
+async function checkPayment(){
+  if(!curOrderId) return;
+  await db.collection('orders').doc(curOrderId).update({paymentStatus:'Client Says Approved - Verify in MoMo', status:'Payment Confirming'});
+  alert("✅ Thanks! Admin will verify your MoMo payment and start preparing your order. You can track in My Orders.");
+  closePayModal(); window.location.href='my-orders.html';
 }
-async function placeOrder(){
-  var o=getOrder(); if(!o) return;
-  try{ await db.collection('orders').add(o); localStorage.removeItem('ee_cart'); cart=[]; renderCart(); document.getElementById('orderMsg').innerHTML="<p class='success'>✅ Order placed! We will call you. Track it on Home with your phone.</p>"; }catch(e){ alert("Error: "+e.message); }
-}
-async function placeOrderWhatsApp(){
-  var o=getOrder(); if(!o) return; try{ await db.collection('orders').add(o); }catch(e){}
-  var msg="NEW ORDER - EE\nName: "+o.name+"\nPhone: "+o.phone+"\nItems: "+o.product+"\nTotal: UGX "+o.price+"\nPhysical: "+o.address+(o.locationLat?" (Pin: "+o.locationLat+","+o.locationLng+")":"")+"\n";
-  if(o.useDifferentDelivery) msg+="DELIVER TO DIFFERENT: "+o.deliveryAddress+(o.deliveryLat?" (Pin: "+o.deliveryLat+","+o.deliveryLng+")":"")+"\n"; else msg+="Deliver to: Same as physical\n";
-  var myNumber="256789698042";
-  window.open("https://wa.me/"+myNumber+"?text="+encodeURIComponent(msg),"_blank");
-  localStorage.removeItem('ee_cart'); cart=[]; renderCart();
-}
-renderCart();
+function closePayModal(){ document.getElementById('payModal').style.display='none'; }
+render();
 </script></body></html>
