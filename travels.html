@@ -1,64 +1,41 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Travels</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travels - EE Ventures</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<style>.card img{cursor:pointer}#detailBox{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:999;overflow-y:auto;padding:12px}#detailInner{background:#fff;max-width:500px;margin:20px auto;border-radius:14px;padding:16px}#detailInner img.big{width:100%;max-height:380px;object-fit:contain;border-radius:10px}.thumbs{display:flex;gap:8px;margin:10px 0;overflow-x:auto}.thumbs img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid #ddd}.updateBox{background:#fff8e1;border:2px solid #c9a227;border-radius:12px;padding:14px;margin:12px 0}.suggest{position:relative}.suggestList{position:absolute;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:10px;z-index:50;max-height:220px;overflow-y:auto;display:none}.suggestList div{padding:10px;border-bottom:1px solid #eee;font-family:Arial;font-size:14px;cursor:pointer}.suggestList div:hover{background:#fff8e1}.bookBtn{display:block;width:100%;text-align:left;background:#fff;border:2px solid #0d4a2e;border-radius:10px;padding:12px;margin:8px 0;font-family:Arial;cursor:pointer}.bookBtn b{font-size:15px}.chip{display:inline-block;background:#0d4a2e;color:#fff;padding:6px 10px;border-radius:20px;font-family:Arial;font-size:12px;margin:4px 4px 0 0;cursor:pointer}</style></head><body>
-<div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<header><h1>EE <span class="gold">TRAVELS</span> - TOURS & TRAVEL</h1><p>Book • Pay • Travel With Us</p></header>
-<div class="marquee"><span>🎄 Christmas Trips - Book Early - Seats Limited! 🎄</span></div>
-<nav><a href="index.html">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a><a href="travels.html" class="active">Travels</a></nav>
-
-<div class="section"><h2>🔒 My Trip Updates - For Paid & Confirmed Clients Only</h2>
-<div class="updateBox"><p style="font-family:Arial;font-size:13px">Just enter your phone. We will show your trips — <b>tap one</b> to see its updates. No need to type trip name.</p>
-<input id="checkPhone" placeholder="Enter phone e.g. 0789698042"><button onclick="checkMyUpdates()">View My Trips →</button>
-<div id="myBookingsList" style="margin-top:10px"></div>
-<div id="myUpdates"></div></div></div>
-
-<div class="section"><h2>✈️ Find a Trip</h2><p style="font-family:Arial;font-size:13px">Type a few letters — tap suggestion 👇</p>
-<div class="suggest"><input id="searchBox" placeholder="🔍 Type e.g. Jinja, Marriott, Murchison..." oninput="showSuggestions()" autocomplete="off"><div id="suggestList" class="suggestList"></div></div>
-<p style="font-family:Arial;font-size:13px">Popular:</p><div id="popularChips"></div>
-<div class="grid" id="grid" style="margin-top:12px">Loading...</div></div>
-
-<div id="detailBox"><div id="detailInner"><button onclick="closeDetail()" style="background:#888">✕ Close</button><img id="dImg" class="big" src=""><div class="thumbs" id="dThumbs"></div><h2 id="dName" style="font-family:Arial"></h2><div id="dPrice" style="font-size:22px;color:#0d4a2e;font-family:Arial;font-weight:800"></div><p id="dJourney" style="font-family:Arial"></p><p id="dDesc" style="font-family:Arial;font-size:14px;line-height:1.7"></p><p style="font-family:Arial"><b>Services:</b> <span id="dServices"></span><br><b>Seats:</b> <span id="dSeats"></span><br><b>Deadline:</b> <span id="dDeadline"></span></p>
-<input id="bName" placeholder="Your Name"><input id="bPhone" placeholder="Phone / WhatsApp"><input id="bPeople" type="number" value="1" min="1" placeholder="Number of People"><input id="bPickup" placeholder="Pickup Location e.g. Mukono"><input id="bTransId" placeholder="MoMo Transaction ID - e.g. 1234567890"><p style="font-family:Arial;font-size:12px">💛 Pay to MoMo Merchant: <b>27554906</b> then enter Trans ID above. Admin will confirm you.</p><button class="yellow" onclick="submitBooking()" style="width:100%;padding:14px">✈️ BOOK THIS TRIP</button></div></div>
-<footer>© 2026 EE Ventures • Pay: MoMo Merchant 27554906</footer>
+<style>
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#toolbar::-webkit-scrollbar{display:none}
+#toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
+#toolbar a.active{background:#c9a227;color:#000}
+#cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
+body{padding-top:54px}
+input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+#bookBox{display:none;background:#fff8e1;border:2px solid #c9a227;border-radius:12px;padding:14px;margin:12px 0}
+</style></head><body>
+<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
+<a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html" class="active">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="index.html">🔔</a></div>
+<header><h1>EE <span class="gold">VENTURES</span></h1><p>✈️ Travels - Book Your Trip</p></header>
+<div class="section"><h2>✈️ Upcoming Trips</h2><div class="grid" id="grid">Loading...</div></div>
+<div class="section" id="bookBox">
+<h2>📝 Book Trip: <span id="bookTripName"></span></h2>
+<input id="bName" placeholder="Your Name *">
+<input id="bPhone" placeholder="Phone e.g. 0789698042 *">
+<input id="bPeople" type="number" placeholder="Number of people" value="1">
+<button onclick="confirmBooking()">Confirm Booking →</button>
+<button style="background:#888" onclick="document.getElementById('bookBox').style.display='none'">Cancel</button>
+<p id="bookMsg"></p>
+</div>
+<footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906</footer>
 <script>
-let all=[],cur=null,myBookings=[];
-async function load(){try{let s=await db.collection('trips').get();all=[];s.forEach(doc=>{let t=doc.data();t.id=doc.id;all.push(t);});renderTrips("");renderChips();}catch(e){document.getElementById('grid').innerHTML="<p style='font-family:Arial;color:red'>❌ Could not load trips: "+e.message+"</p>";}}
-function renderChips(){let today=new Date();today.setHours(0,0,0,0);let live=all.filter(t=>new Date(t.deadline)>=today).slice(0,6);document.getElementById('popularChips').innerHTML=live.map(t=>`<span class="chip" onclick="pickTrip('${t.id}')">✈️ ${t.destination}</span>`).join('')||"No trips yet";}
-function renderTrips(q){let search=(q||"").toLowerCase();let today=new Date();today.setHours(0,0,0,0);let h="";all.filter(t=>new Date(t.deadline)>=today).filter(t=>(t.destination+' '+(t.journey||'')).toLowerCase().includes(search)).forEach(t=>{let img=t.image||'https://via.placeholder.com/300x200?text=EE+Travels';h+=`<div class="card"><img src="${img}" onclick="openDetail('${t.id}')"><h3>${t.destination}</h3><p>${t.journey||''}</p><p><b>UGX ${t.price}</b> per person</p><p style="font-size:12px">Deadline: ${t.deadline} | Seats: ${t.seats}</p><button onclick="openDetail('${t.id}')">View Trip →</button><button class="yellow" onclick="openDetail('${t.id}')">Book Now</button></div>`});document.getElementById('grid').innerHTML=h||"<p style='font-family:Arial'>No trip matches that. Try another word, or tap a suggestion above.</p>";}
-function showSuggestions(){let v=document.getElementById('searchBox').value.trim().toLowerCase();let box=document.getElementById('suggestList');if(v.length<2){box.style.display='none';renderTrips("");return;}let today=new Date();today.setHours(0,0,0,0);let matches=all.filter(t=>new Date(t.deadline)>=today).filter(t=>(t.destination+' '+(t.journey||'')).toLowerCase().includes(v)).slice(0,8);if(!matches.length){box.innerHTML=`<div>😔 No trip like "${v}" — try Jinja, Marriott, Murchison...</div>`;box.style.display='block';return;}box.innerHTML=matches.map(t=>`<div onclick="pickTrip('${t.id}')">✈️ <b>${t.destination}</b> - ${t.journey||''} - UGX ${t.price}</div>`).join('');box.style.display='block';renderTrips(v);}
-function pickTrip(id){document.getElementById('suggestList').style.display='none';let t=all.find(x=>x.id===id);if(t) document.getElementById('searchBox').value=t.destination;renderTrips(t?t.destination:"");openDetail(id);}
-function openDetail(id){cur=all.find(x=>x.id===id);if(!cur) return;let t=cur;let images=[];if(t.image)images.push(t.image);if(t.extraImages)images=images.concat(t.extraImages.split(',').map(s=>s.trim()).filter(s=>s));if(images.length===0)images=['https://via.placeholder.com/400x400?text=EE+Travels'];document.getElementById('dImg').src=images[0];document.getElementById('dThumbs').innerHTML=images.map(im=>`<img src="${im}" onclick="document.getElementById('dImg').src='${im}'">`).join('');document.getElementById('dName').innerText=t.destination;document.getElementById('dPrice').innerText="UGX "+t.price+" per person";document.getElementById('dJourney').innerText=t.journey||"";document.getElementById('dDesc').innerText=t.desc||"";document.getElementById('dServices').innerText=t.services||"-";document.getElementById('dSeats').innerText=t.seats;document.getElementById('dDeadline').innerText=t.deadline;document.getElementById('detailBox').style.display='block';}
-function closeDetail(){document.getElementById('detailBox').style.display='none';}
-async function submitBooking(){try{let name=document.getElementById('bName').value.trim(),phone=document.getElementById('bPhone').value.trim(),people=Number(document.getElementById('bPeople').value||1),pickup=document.getElementById('bPickup').value.trim(),transId=document.getElementById('bTransId').value.trim();if(!name||!phone||!pickup) return alert("Enter Name + Phone + Pickup");if(!transId){if(!confirm("You have not entered Trans ID. Continue? Admin will not confirm without payment.")) return;}let total=Number(cur.price)*people;await db.collection('bookings').add({trip:cur.destination,price:cur.price,total,name,phone,people,pickup,transId,merchantCode:"27554906",confirmed:false,paymentStatus:"PENDING",createdAt:new Date()});alert("✅ Booking Received!\n\nTrip: "+cur.destination+"\nTotal: UGX "+total+"\nPay to MoMo Merchant 27554906 if not yet paid.\nAdmin will confirm after checking Trans ID.");closeDetail();}catch(e){alert("❌ Booking FAILED: "+e.message);}}
-
-async function checkMyUpdates(){
-let phone=document.getElementById('checkPhone').value.trim();
-if(!phone) return alert("Enter phone");
-let listBox=document.getElementById('myBookingsList');
-let box=document.getElementById('myUpdates');
-box.innerHTML=""; listBox.innerHTML="Checking...";
-try{
-let b=await db.collection('bookings').where('phone','==',phone).limit(10).get();
-if(b.empty){listBox.innerHTML="<p style='font-family:Arial;color:red'>❌ No booking found for this phone.<br>Use exact phone you used to book.</p>";return;}
-myBookings=[]; b.forEach(doc=>{let d=doc.data();d.id=doc.id;myBookings.push(d);});
-listBox.innerHTML=`<p style="font-family:Arial;font-weight:700">👇 Tap your trip to see updates:</p>`+myBookings.map((bk,i)=>`<button class="bookBtn" onclick="showUpdatesFor(${i})">✈️ <b>${bk.trip}</b><br><span style="font-size:13px">People: ${bk.people} - Pickup: ${bk.pickup} - Trans: ${bk.transId||'-'}</span><br>${bk.confirmed?"<span style='color:green;font-weight:700'>✅ CONFIRMED - Tap to see updates →</span>":"<span style='color:#c21807;font-weight:700'>⏳ PENDING - Wait for Admin to confirm</span>"}</button>`).join('');
-}catch(e){listBox.innerHTML="<p style='font-family:Arial;color:red'>❌ Error: "+e.message+"</p>";}
+var selectedTrip="";
+function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
+async function load(){try{let s=await db.collection('trips').get();let h="";s.forEach(function(doc){let t=doc.data();let img=t.image||'https://via.placeholder.com/300x200?text=EE+Travels';h+=`<div class="card"><img src="${img}"><h3>${t.destination}</h3><p>${t.journey||''}</p><p><b>UGX ${t.price}</b></p><button onclick="openBook('${(t.destination||'').replace(/'/g,"\\'")}')">Book Trip →</button></div>`});document.getElementById('grid').innerHTML=h||"No trips yet";}catch(e){document.getElementById('grid').innerHTML="Error: "+e.message;}}
+function openBook(dest){ selectedTrip=dest; document.getElementById('bookTripName').innerText=dest; document.getElementById('bookBox').style.display='block'; window.scrollTo(0, document.getElementById('bookBox').offsetTop-70); }
+async function confirmBooking(){
+  var name=document.getElementById('bName').value.trim(); var phone=document.getElementById('bPhone').value.trim(); var people=Number(document.getElementById('bPeople').value||1);
+  if(!name||!phone) return alert("Fill Name and Phone");
+  try{ await db.collection('bookings').add({trip:selectedTrip, name:name, phone:phone, people:people, confirmed:false, createdAt: firebase.firestore.FieldValue.serverTimestamp()}); document.getElementById('bookMsg').innerHTML="<b style='color:green'>✅ Booking received! Pay to MoMo 27554906 and Admin will confirm you. Check Notifications on Home.</b>"; }catch(e){ alert("Error: "+e.message); }
 }
-async function showUpdatesFor(i){
-let bk=myBookings[i];
-let box=document.getElementById('myUpdates');
-box.innerHTML="Loading updates...";
-if(!bk.confirmed){box.innerHTML=`<div style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px"><b>${bk.trip}</b><br><b style="color:#c21807">⏳ Your payment is still PENDING.</b><br><span style="font-family:Arial;font-size:13px">Admin has not confirmed your Trans ID yet. Updates will appear here after confirmation. If you already paid, WhatsApp Admin on 0789698042.</span></div>`;return;}
-try{
-let ups=await db.collection('trip_updates').where('trip','==',bk.trip).limit(10).get();
-let html=`<div style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;margin-top:10px"><b>✈️ ${bk.trip}</b> - ✅ CONFIRMED<br><br><b>📢 Updates for you:</b><br>`;
-if(ups.empty){html+=`<span style="font-family:Arial;font-size:13px">No updates yet for this trip. Check back later.</span>`;}
-else{ups.forEach(u=>{let d=u.data();html+=`<div style="background:#fff8e1;border-left:4px solid #c9a227;padding:10px;margin:8px 0;border-radius:8px"><b>${d.title}</b><br><span style="font-family:Arial;font-size:13px">${d.message}</span></div>`;});}
-html+=`</div>`;box.innerHTML=html;
-}catch(e){box.innerHTML="<p style='font-family:Arial;color:red'>❌ Could not load updates: "+e.message+"</p>";}
-}
-load();
+updateCartCount();load();
 </script></body></html>
