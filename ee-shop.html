@@ -1,0 +1,197 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Shop - Retail Store | EE Ventures</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
+#toolbar a.active{background:#c9a227;color:#000}
+#cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
+body{padding-top:54px;background:#f5f5f5}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+/* SIDEBAR */
+#shopWrap{display:flex;gap:10px;padding:10px;align-items:flex-start}
+#sidebar{width:62px;flex-shrink:0;background:#fff;border-radius:12px;padding:6px;position:sticky;top:62px;transition:width .25s;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
+#sidebar.open{width:210px}
+.catBtn{display:flex;align-items:center;gap:8px;width:100%;background:#fff;border:none;text-align:left;padding:10px 8px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:#222;margin:2px 0}
+.catBtn:hover{background:#fff8e1}
+.catBtn.active{background:#0d4a2e;color:#fff}
+.catIcon{font-size:20px;min-width:30px;text-align:center}
+.catName{white-space:nowrap;display:none}
+#sidebar.open .catName{display:inline}
+#main{flex:1;min-width:0}
+.topBar{display:flex;gap:8px;align-items:center}
+.topBar input{flex:1}
+.topBar select{width:150px}
+#detailModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:4000;overflow-y:auto;padding:12px}
+.chip{display:inline-block;background:#fff3cd;padding:6px 11px;border-radius:20px;font-size:12px;margin:3px;cursor:pointer;border:1px solid #c9a227}
+.chip.sel{background:#0d4a2e;color:#fff}
+.badge{position:absolute;top:8px;left:8px;background:#ff5722;color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:20px}
+.badgeBest{background:#c9a227;color:#000}
+.badgeChoice{background:#7b1fa2;color:#fff}
+.card{position:relative}
+.oldPrice{text-decoration:line-through;color:#999;font-size:12px}
+.dealBar{background:#ffe0b2;border-radius:8px;padding:6px;font-size:12px;font-weight:700;color:#e65100;text-align:center;margin:6px 0}
+@media(max-width:700px){ #sidebar{width:56px} #sidebar.open{width:180px} .topBar select{width:110px} }
+</style></head><body>
+<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
+<a href="index.html">🏠 Home</a><a href="ee-shop.html" class="active">🏪 EE Shop</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="my-orders.html">📦 My Orders</a></div>
+<header><h1>EE <span class="gold">SHOP</span></h1><p>🏪 EE Retail Store - Like Jumia, But For You • Same Day Delivery in Kampala</p></header>
+
+<div style="background:#ff5722;color:#fff;margin:10px;border-radius:12px;padding:12px;text-align:center"><b>⚡ FLASH DEALS - Today Only!</b><br><small>Up to 50% OFF • Pay Half Now, Half on Delivery • MoMo 27554906</small><br><b id="flashTimer">Ends in 07:59:59</b></div>
+
+<div id="shopWrap">
+<!-- SIDEBAR - TAP TO ENLARGE -->
+<div id="sidebar">
+<button onclick="toggleSidebar()" style="width:100%;background:#000;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:700">☰ <span class="catName">Categories</span> <span id="arrow">›</span></button>
+<div id="catList"></div>
+<button class="catBtn" onclick="showAllDeals()"><span class="catIcon">⚡</span><span class="catName">Flash Deals</span></button>
+<button class="catBtn" onclick="showBest()"><span class="catIcon">🏆</span><span class="catName">Best Sellers</span></button>
+<button class="catBtn" onclick="showNew()"><span class="catIcon">🆕</span><span class="catName">New Arrivals</span></button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+<div class="topBar"><input id="search" placeholder="🔍 Search in EE Shop... e.g. earphones, dress, rice" oninput="render()"><select id="sort" onchange="render()"><option value="featured">Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="rating">Top Rated</option><option value="discount">Biggest Discount</option></select></div>
+<p id="catTitle" style="font-weight:700;font-size:16px;margin:8px 2px">🛍️ All Products</p>
+<div class="grid" id="grid">Loading...</div>
+<div style="background:#fff;border-radius:12px;padding:12px;margin-top:12px"><h3>⭐ Why Shop With EE Shop?</h3><p style="font-size:13px">✅ Pay Half Now, Half on Delivery &nbsp; ✅ Same Day Delivery Kampala &nbsp; ✅ 7-Day Easy Return &nbsp; ✅ Genuine Products &nbsp; ✅ MoMo / Cash on Delivery</p></div>
+</div>
+</div>
+
+<div id="detailModal"><div style="background:#fff;max-width:540px;margin:20px auto;border-radius:14px;padding:16px">
+<button onclick="closeDetail()" style="background:#888">✕ Close</button>
+<img id="dImg" style="width:100%;border-radius:10px"><h2 id="dName"></h2>
+<p id="dRating"></p><p id="dDesc"></p>
+<p><b id="dPrice" style="font-size:20px;color:#e65100"></b> <span id="dOld"></span> <span id="dSave" style="background:#ff5722;color:#fff;padding:3px 8px;border-radius:20px;font-size:12px"></span></p>
+<p id="dWholesale" style="background:#e8f5e9;padding:10px;border-radius:8px;font-size:13px"></p>
+<p><b>🎨 Color:</b></p><div id="dColors"></div>
+<p><b>📏 Size:</b></p><div id="dSizes"></div>
+<p><b>🧩 Type / Variant:</b></p><div id="dTypes"></div>
+<label>Quantity / Amount</label><input id="dQty" type="number" value="1" min="1" oninput="updateDetailTotal()"><p><b>Total: <span id="dTotal"></span></b></p>
+<button onclick="confirmAdd()">🛒 Add to Cart</button>
+<button onclick="buyNow()" style="background:#ff5722">⚡ Buy Now</button>
+<p style="font-size:12px;color:#666">🚚 Delivery: Kampala Same Day • Upcountry 1-2 Days • 🔄 7-Day Return if faulty</p>
+</div></div>
+<footer>© 2026 EE Ventures - EE Shop • Pay: MTN MoMo Merchant 27554906</footer>
+<script>
+// CATEGORIES - Like Jumia / Amazon / AliExpress / Kikuu / Alibaba combined
+var CATS=[
+ {id:"all", name:"All Products", icon:"🛍️"},
+ {id:"phones", name:"Phones & Tablets", icon:"📱"},
+ {id:"electronics", name:"Electronics & TV", icon:"📺"},
+ {id:"computing", name:"Computing & Laptops", icon:"💻"},
+ {id:"fashion", name:"Fashion - Men & Women", icon:"👗"},
+ {id:"shoes", name:"Shoes & Bags", icon:"👟"},
+ {id:"beauty", name:"Beauty & Health", icon:"💄"},
+ {id:"home", name:"Home & Kitchen", icon:"🏠"},
+ {id:"grocery", name:"Supermarket & Grocery", icon:"🛒"},
+ {id:"baby", name:"Baby & Kids", icon:"👶"},
+ {id:"sports", name:"Sports & Fitness", icon:"⚽"},
+ {id:"beauty2", name:"Hair & Wigs", icon:"💇‍♀️"},
+ {id:"auto", name:"Auto & Tools", icon:"🔧"},
+ {id:"wholesale", name:"Wholesale / Bulk", icon:"📦"},
+];
+var allProducts=[], cur=null, selColor="", selSize="", selType="", curCat="all", curMode="all";
+function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
+function toggleSidebar(){ var s=document.getElementById('sidebar'); s.classList.toggle('open'); document.getElementById('arrow').innerText=s.classList.contains('open')?'‹':'›'; }
+function buildSidebar(){
+  var h=""; CATS.forEach(function(c){ h+='<button class="catBtn '+(c.id===curCat?'active':'')+'" onclick="pickCat(\''+c.id+'\',\''+c.name+'\',\''+c.icon+'\')"><span class="catIcon">'+c.icon+'</span><span class="catName">'+c.name+'</span></button>'; });
+  document.getElementById('catList').innerHTML=h;
+}
+function pickCat(id,name,icon){
+  curCat=id; curMode="all";
+  document.getElementById('sidebar').classList.add('open'); // ENLARGE on tap
+  document.getElementById('catTitle').innerText=icon+" "+name;
+  buildSidebar(); render();
+  // Auto-close on phone after 800ms so products show
+  if(window.innerWidth<700){ setTimeout(function(){ document.getElementById('sidebar').classList.remove('open'); }, 800); }
+}
+function showAllDeals(){ curMode="deals"; document.getElementById('catTitle').innerText="⚡ Flash Deals - Up to 50% OFF"; render(); }
+function showBest(){ curMode="best"; document.getElementById('catTitle').innerText="🏆 Best Sellers"; render(); }
+function showNew(){ curMode="new"; document.getElementById('catTitle').innerText="🆕 New Arrivals"; render(); }
+
+// DEMO PRODUCTS - if Firestore empty, these show so shop is not empty
+var DEMO=[
+ {name:"Wireless Bluetooth Earphones", price:35000, oldPrice:65000, category:"electronics", rating:4.8, sold:1200, badge:"choice", image:"https://via.placeholder.com/300x200?text=Earphones", desc:"Bluetooth 5.3, deep bass, 24hr battery, with charging case. Best seller in Uganda.", colors:"Black,White,Pink", sizes:"One Size", types:"Standard,Pro"},
+ {name:"Smart Watch X8 Ultra", price:85000, oldPrice:150000, category:"electronics", rating:4.7, sold:890, badge:"deal", image:"https://via.placeholder.com/300x200?text=Smart+Watch", desc:"Calls, WhatsApp alerts, heart rate, steps, 7-day battery.", colors:"Black,Orange,White", sizes:"One Size", types:"Standard,Ultra"},
+ {name:"Ladies Summer Dress", price:45000, oldPrice:70000, category:"fashion", rating:4.6, sold:650, badge:"best", image:"https://via.placeholder.com/300x200?text=Dress", desc:"Soft, beautiful dress for church, party, office. All sizes.", colors:"Red,Blue,Black,Floral", sizes:"S,M,L,XL,XXL", types:"Casual,Party"},
+ {name:"Men's Sneakers - Air Style", price:75000, oldPrice:120000, category:"shoes", rating:4.8, sold:2100, badge:"best", image:"https://via.placeholder.com/300x200?text=Sneakers", desc:"Comfortable, durable sneakers for daily wear and gym.", colors:"White,Black,Red", sizes:"40,41,42,43,44,45", types:"Running,Casual"},
+ {name:"Rice 25kg - Premium", price:95000, oldPrice:110000, category:"grocery", rating:4.9, sold:3400, badge:"best", image:"https://via.placeholder.com/300x200?text=Rice+25kg", desc:"Clean, tasty premium rice. Wholesale price available for 5+ bags.", colors:"White", sizes:"5kg,10kg,25kg", types:"Premium,Super", wholesale:88000},
+ {name:"Cooking Oil 5 Litres", price:42000, oldPrice:52000, category:"grocery", rating:4.7, sold:1800, badge:"deal", image:"https://via.placeholder.com/300x200?text=Cooking+Oil", desc:"Pure vegetable cooking oil 5L.", colors:"Yellow", sizes:"1L,3L,5L", types:"Vegetable,Sunflower"},
+ {name:"Hair Wig - Brazilian 22 inch", price:150000, oldPrice:250000, category:"beauty2", rating:4.9, sold:980, badge:"choice", image:"https://via.placeholder.com/300x200?text=Wig", desc:"100% human hair, soft, can be straightened and curled.", colors:"Black,Brown,Blonde", sizes:"18 inch,22 inch,26 inch", types:"Straight,Curly,Body Wave"},
+ {name:"Samsung Galaxy A15 Phone", price:620000, oldPrice:750000, category:"phones", rating:4.8, sold:420, badge:"deal", image:"https://via.placeholder.com/300x200?text=Phone", desc:"6.5 inch, 128GB, 50MP camera, 5000mAh battery. Brand new sealed.", colors:"Black,Blue,White", sizes:"128GB,256GB", types:"New,UK Used"},
+ {name:"Non-Stick Sufuria Set 7pcs", price:95000, oldPrice:140000, category:"home", rating:4.6, sold:760, badge:"best", image:"https://via.placeholder.com/300x200?text=Sufuria", desc:"7-piece non-stick set, easy to clean, lasts long.", colors:"Black,Silver", sizes:"7pcs,10pcs", types:"Non-Stick,Granite"},
+ {name:"Baby Diapers Pack - Size 3", price:55000, oldPrice:68000, category:"baby", rating:4.8, sold:1500, badge:"choice", image:"https://via.placeholder.com/300x200?text=Diapers", desc:"Soft, dry, no leakage. 60pcs pack.", colors:"White", sizes:"Size 2,Size 3,Size 4", types:"60pcs,90pcs"},
+ {name:"Vitamin C Face Serum", price:28000, oldPrice:45000, category:"beauty", rating:4.5, sold:540, badge:"deal", image:"https://via.placeholder.com/300x200?text=Serum", desc:"Brightens skin, removes dark spots. Original.", colors:"White", sizes:"30ml,50ml", types:"Vitamin C,Retinol"},
+ {name:"Electric Kettle 2L", price:45000, oldPrice:65000, category:"home", rating:4.7, sold:890, badge:"best", image:"https://via.placeholder.com/300x200?text=Kettle", desc:"Fast boiling, auto off, stainless steel.", colors:"Silver,Black", sizes:"1.7L,2L", types:"Steel,Plastic"},
+];
+async function load(){
+  try{
+    var s=await db.collection('products').where('section','==','ee-shop').get();
+    s.forEach(function(doc){ var p=doc.data(); p._id=doc.id; p.category=p.category||p.shopCategory||"all"; allProducts.push(p); });
+  }catch(e){}
+  if(!allProducts.length){ allProducts=DEMO.map(function(p,i){ p._id="demo"+i; return p; }); }
+  buildSidebar(); render();
+}
+function render(){
+  var q=(document.getElementById('search').value||'').toLowerCase();
+  var sort=document.getElementById('sort').value;
+  var list=allProducts.filter(function(p){
+    if(curCat!=="all" && (p.category||"all")!==curCat) return false;
+    if(curMode==="deals" && !p.oldPrice) return false;
+    if(curMode==="best" && !(p.badge==="best" || (p.sold||0)>800)) return false;
+    if(curMode==="new" && p._id && !String(p._id).includes("demo")){ /* keep all new from DB */ }
+    if(q && !((p.name||'').toLowerCase().includes(q) || (p.desc||'').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if(sort==="low") list.sort(function(a,b){return a.price-b.price});
+  if(sort==="high") list.sort(function(a,b){return b.price-a.price});
+  if(sort==="rating") list.sort(function(a,b){return (b.rating||4.5)-(a.rating||4.5)});
+  if(sort==="discount") list.sort(function(a,b){return ((b.oldPrice||b.price)-b.price) - ((a.oldPrice||a.price)-a.price)});
+  var h=""; list.forEach(function(p){
+    var disc = p.oldPrice ? Math.round((1-p.price/p.oldPrice)*100) : 0;
+    var badge = p.badge==="best" ? '<span class="badge badgeBest">🏆 BEST SELLER</span>' : p.badge==="choice" ? '<span class="badge badgeChoice">✅ CHOICE</span>' : p.badge==="deal" ? '<span class="badge">⚡ FLASH DEAL</span>' : '';
+    h+='<div class="card"><div style="position:relative"><img src="'+(p.image||'https://via.placeholder.com/300x200?text=EE')+'">'+badge+'</div><h3>'+p.name+'</h3><p style="font-size:12px;color:#f57c00">⭐ '+(p.rating||4.5)+' | '+(p.sold||0)+' sold</p><p><b style="color:#e65100;font-size:17px">UGX '+p.price.toLocaleString()+'</b> '+(p.oldPrice?'<span class="oldPrice">UGX '+p.oldPrice.toLocaleString()+'</span> <span style="background:#ff5722;color:#fff;padding:2px 6px;border-radius:10px;font-size:11px">-'+disc+'%</span>':'')+'</p>'+(p.wholesale?'<p style="font-size:12px;color:#2e7d32">📦 Wholesale (5+): UGX '+p.wholesale.toLocaleString()+'</p>':'')+'<button onclick="openDetail(\''+p._id+'\')">👀 View Details & Choose</button></div>';
+  });
+  document.getElementById('grid').innerHTML=h||"<p>No products in this category yet. Try All Products.</p>";
+}
+function chipList(arr,type){
+  if(!arr||!arr.length) return "<small>Standard</small>";
+  return arr.map(function(v){ return '<span class="chip" onclick="selectOpt(\''+type+'\',\''+v+'\',this)">'+v+'</span>'; }).join('');
+}
+function selectOpt(type,val,el){ if(type==='color') selColor=val; if(type==='size') selSize=val; if(type==='type') selType=val; el.parentElement.querySelectorAll('.chip').forEach(function(c){c.classList.remove('sel')}); el.classList.add('sel'); updateDetailTotal(); }
+function openDetail(id){ cur=allProducts.find(function(p){return String(p._id)===String(id)}); if(!cur) return; selColor=""; selSize=""; selType="";
+  var colors=(cur.colors||"Black").split(',').map(function(s){return s.trim()});
+  var sizes=(cur.sizes||"One Size").split(',').map(function(s){return s.trim()});
+  var types=(cur.types||"Standard").split(',').map(function(s){return s.trim()});
+  document.getElementById('dImg').src=cur.image||'https://via.placeholder.com/300x200?text=EE';
+  document.getElementById('dName').innerText=cur.name;
+  document.getElementById('dRating').innerHTML="⭐ "+(cur.rating||4.5)+" | "+(cur.sold||0)+" sold | ✅ In Stock | 🚚 Same Day Kampala";
+  document.getElementById('dDesc').innerText=cur.desc||"Quality product from EE Shop.";
+  document.getElementById('dPrice').innerText="UGX "+cur.price.toLocaleString();
+  document.getElementById('dOld').innerHTML=cur.oldPrice?'<span class="oldPrice">UGX '+cur.oldPrice.toLocaleString()+'</span>':'';
+  document.getElementById('dSave').innerText=cur.oldPrice?"SAVE UGX "+(cur.oldPrice-cur.price).toLocaleString():"";
+  document.getElementById('dWholesale').innerHTML=cur.wholesale?"📦 <b>Wholesale (Alibaba style):</b> Buy 5+ at UGX "+cur.wholesale.toLocaleString()+" each. Buy 10+ contact us for best price.":"📦 <b>Wholesale:</b> Buying 5+? WhatsApp us 0789698042 for discount.";
+  document.getElementById('dColors').innerHTML=chipList(colors,'color');
+  document.getElementById('dSizes').innerHTML=chipList(sizes,'size');
+  document.getElementById('dTypes').innerHTML=chipList(types,'type');
+  document.getElementById('dQty').value=1; updateDetailTotal();
+  document.getElementById('detailModal').style.display='block';
+}
+function updateDetailTotal(){ if(!cur) return; var q=Number(document.getElementById('dQty').value||1); var unit = (q>=5 && cur.wholesale) ? cur.wholesale : cur.price; document.getElementById('dTotal').innerText="UGX "+(unit*q).toLocaleString()+(q>=5 && cur.wholesale?" (Wholesale price applied!)":""); }
+function closeDetail(){ document.getElementById('detailModal').style.display='none'; }
+function confirmAdd(){
+  if(!cur) return; var qty=Number(document.getElementById('dQty').value||1); if(qty<1) qty=1;
+  var unit=(qty>=5 && cur.wholesale)?cur.wholesale:cur.price;
+  var label=cur.name+(selColor?" - "+selColor:"")+(selSize?" / "+selSize:"")+(selType?" / "+selType:"");
+  var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'); var f=c.find(function(i){return i.name===label && i.price===unit}); if(f) f.qty+=qty; else c.push({name:label, price:unit, qty:qty});
+  localStorage.setItem('ee_cart',JSON.stringify(c)); updateCartCount(); closeDetail();
+  if(confirm("Added "+label+" x "+qty+" to cart. View Cart now?")) window.location.href='cart.html';
+}
+function buyNow(){ confirmAdd(); }
+// Flash timer
+var t=7*3600+59*60+59; setInterval(function(){ t--; if(t<0) t=7*3600; var h=Math.floor(t/3600), m=Math.floor((t%3600)/60), s=t%60; document.getElementById('flashTimer').innerText="Ends in "+String(h).padStart(2,'0')+":"+String(m).padStart(2,'0')+":"+String(s).padStart(2,'0'); },1000);
+updateCartCount(); load();
+</script></body></html>
