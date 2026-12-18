@@ -13,6 +13,10 @@
 .trackBox{background:#fff8e1;border:2px solid #c9a227;border-radius:12px;padding:14px;margin:12px 0}
 .step{display:flex;gap:10px;align-items:center;font-family:Arial;font-size:14px;padding:8px;border-left:4px solid #ddd;margin:6px 0}
 .step.done{border-color:#0d4a2e;background:#e6f7e6}.step.now{border-color:#c9a227;background:#fff8e1}
+/* YOUTUBE-STYLE BELL */
+#bellBtn{position:fixed;top:12px;right:12px;z-index:2000;width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid #c9a227;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+#bellDot{position:absolute;top:6px;right:8px;width:14px;height:14px;background:#ff0000;border-radius:50%;border:2px solid #fff;display:none}
+#notifPage{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2100;overflow-y:auto;padding:12px}
 </style></head><body><div id="splash" style="position:fixed;inset:0;z-index:9999;background:#0d2f22;display:flex;flex-direction:column;align-items:center;justify-content:center;">
 <div style="text-align:center;">
 <div style="font-family:Georgia,serif;font-size:42px;font-weight:700;color:#fff;letter-spacing:2px;animation:bounce 0.8s infinite alternate;">EE <span style="color:#c9a227;">VENTURES</span></div>
@@ -26,6 +30,9 @@
 let w=0;let t=setInterval(()=>{w+=10;document.getElementById('bar').style.width=w+'%';if(w>=100){clearInterval(t);document.getElementById('splash').style.display='none';}},1500);
 setTimeout(()=>{document.getElementById('splash').style.display='none';},15000);
 </script>
+<!-- BELL -->
+<button id="bellBtn" onclick="openNotif()">🔔<span id="bellDot"></span></button>
+<div id="notifPage"><div style="background:#fff;max-width:500px;margin:20px auto;border-radius:14px;padding:16px"><button onclick="closeNotif()" style="background:#888">✕ Close</button><h2 style="font-family:Arial">🔔 Notifications</h2><p style="font-family:Arial;font-size:13px">Enter phone you used to book a trip. Only your confirmed trip updates will show.</p><input id="notifPhone" placeholder="Enter phone e.g. 0789698042"><button onclick="loadNotif()">View My Notifications →</button><div id="notifList"></div></div></div>
 <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="snow">❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️</div>
 <header><div class="xmas-top"><span>🎄</span><span>🧦</span><span>🍬</span><span>🎁</span><span>⭐</span></div><h1>EE <span class="gold">VENTURES</span></h1><p>Xposits • Vencasts • Ole Books • Agrofarm • Travels</p><p class="xmas-sub">🎄 <b>Merry Christmas!</b> 🎁 Shop & Travel With Us 🎄</p></header>
@@ -65,6 +72,37 @@ setTimeout(()=>{document.getElementById('splash').style.display='none';},15000);
 <div id="partnerPanel"><button onclick="closePartners()" style="background:#888">✕ Close</button><h2 style="font-family:Arial">🤝 Our Partners</h2><p style="font-family:Arial;font-size:13px">Trusted businesses working with EE Ventures</p><div id="partnerList">Loading partners...</div></div>
 <div id="partnerDetail" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1100;overflow-y:auto;padding:12px"><div style="background:#fff;max-width:500px;margin:20px auto;border-radius:14px;padding:16px"><button onclick="document.getElementById('partnerDetail').style.display='none'" style="background:#888">✕ Close</button><h2 id="pdName" style="font-family:Arial"></h2><p id="pdDesc" style="font-family:Arial;font-size:14px"></p><p id="pdContact" style="font-family:Arial"></p><p id="pdAddress" style="font-family:Arial"></p><div id="pdMap"></div><div id="pdLinks"></div></div></div>
 <script>
+async function checkBell(){
+  try{
+    let lastSeen = localStorage.getItem('ee_last_seen_update') || '';
+    let s = await db.collection('trip_updates').orderBy('createdAt','desc').limit(1).get();
+    if(s.empty) return;
+    let newest = '';
+    s.forEach(doc=>{ newest = doc.id + (doc.data().createdAt ? doc.data().createdAt.toMillis() : ''); });
+    if(newest && newest !== lastSeen){ document.getElementById('bellDot').style.display='block'; }
+  }catch(e){}
+}
+function openNotif(){ document.getElementById('notifPage').style.display='block'; document.getElementById('bellDot').style.display='none'; }
+function closeNotif(){ document.getElementById('notifPage').style.display='none'; }
+async function loadNotif(){
+  let phone=document.getElementById('notifPhone').value.trim();
+  if(!phone) return alert("Enter phone");
+  let box=document.getElementById('notifList'); box.innerHTML="Checking...";
+  try{
+    let b=await db.collection('bookings').where('phone','==',phone).limit(10).get();
+    if(b.empty){ box.innerHTML="<p style='font-family:Arial;color:red'>❌ No booking found for this phone.</p>"; return; }
+    let myTrips=[]; b.forEach(doc=>{ let d=doc.data(); if(d.confirmed) myTrips.push(d.trip); });
+    if(!myTrips.length){ box.innerHTML="<p style='font-family:Arial;color:#c21807'>⏳ Your payment is still PENDING. Updates will appear after Admin confirms you.</p>"; return; }
+    let ups=await db.collection('trip_updates').limit(20).get();
+    let html="";
+    ups.forEach(u=>{ let d=u.data(); if(myTrips.includes(d.trip)){ html+=`<div style="background:#fff8e1;border-left:4px solid #c9a227;padding:12px;margin:10px 0;border-radius:8px"><b>✈️ ${d.trip}</b><br><b>${d.title}</b><br><span style="font-family:Arial;font-size:13px">${d.message}</span></div>`; }});
+    box.innerHTML = html || "<p style='font-family:Arial'>No updates yet for your trips. Check back later.</p>";
+    // Mark as seen - dot goes off
+    let s2=await db.collection('trip_updates').orderBy('createdAt','desc').limit(1).get();
+    s2.forEach(doc=>{ localStorage.setItem('ee_last_seen_update', doc.id + (doc.data().createdAt ? doc.data().createdAt.toMillis() : '')); });
+    document.getElementById('bellDot').style.display='none';
+  }catch(e){ box.innerHTML="<p style='font-family:Arial;color:red'>❌ Error: "+e.message+"</p>"; }
+}
 async function loadAnn(){try{let d=await db.collection('settings').doc('announcement').get();if(d.exists&&d.data().text)document.getElementById('annText').innerText=d.data().text;}catch(e){}}
 async function loadFeatured(){try{let s=await db.collection('products').limit(6).get();let h="";s.forEach(doc=>{let p=doc.data();let img=p.image||'https://via.placeholder.com/300x200?text=EE';h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p>${p.section}</p><p><b>UGX ${p.price}</b></p><button onclick="window.location.href='${p.section}.html'">View →</button></div>`});document.getElementById('featuredGrid').innerHTML=h||"No products yet";}catch(e){document.getElementById('featuredGrid').innerHTML="Could not load products.";}}
 async function loadTripsHome(){try{let s=await db.collection('trips').limit(3).get();let h="";s.forEach(doc=>{let t=doc.data();h+=`<div class="card"><img src="${t.image||'https://via.placeholder.com/300x200?text=EE+Travels'}"><h3>${t.destination}</h3><p>${t.journey||''}</p><p><b>UGX ${t.price}</b></p><button onclick="window.location.href='travels.html'">Book Trip →</button></div>`});document.getElementById('tripGrid').innerHTML=h||"No trips yet";}catch(e){document.getElementById('tripGrid').innerHTML="Could not load trips.";}}
@@ -95,5 +133,5 @@ function openPartners(){document.getElementById('partnerPanel').classList.add('o
 function closePartners(){document.getElementById('partnerPanel').classList.remove('open');document.getElementById('partnerOverlay').classList.remove('show');}
 async function loadPartners(){try{let s=await db.collection('partners').get();let h="";if(s.empty) h="<p style='font-family:Arial'>No partners yet. Check back soon!</p>";s.forEach(doc=>{let p=doc.data();h+=`<div class="partnerCard"><b style="font-family:Arial">${p.name}</b><p style="font-family:Arial;font-size:13px">${p.address||''}</p><button onclick="openPartner('${doc.id}')">View Partner →</button></div>`});document.getElementById('partnerList').innerHTML=h;}catch(e){document.getElementById('partnerList').innerHTML="Could not load partners.";}}
 async function openPartner(id){try{let d=await db.collection('partners').doc(id).get();let p=d.data();document.getElementById('pdName').innerText="🤝 "+p.name;document.getElementById('pdDesc').innerText=p.desc||"";document.getElementById('pdContact').innerHTML=`📞 <b>Contact:</b> ${p.contact||''} <br><a href="tel:${p.contact}">Call Now</a> | <a href="https://wa.me/${(p.contact||'').replace(/^0/,'256').replace(/[^0-9]/g,'')}" target="_blank">WhatsApp</a>`;document.getElementById('pdAddress').innerHTML=`📍 <b>Address:</b> ${p.address||''}`;document.getElementById('pdMap').innerHTML=p.locationLat?`<iframe src="https://www.google.com/maps?q=${p.locationLat},${p.locationLng}&output=embed" width="100%" height="220" style="border:0;border-radius:10px"></iframe><br><a href="https://www.google.com/maps/search/?api=1&query=${p.locationLat},${p.locationLng}" target="_blank">Open in Google Maps →</a>`:"<p style='font-family:Arial;font-size:13px'>Map not added for this partner.</p>";document.getElementById('pdLinks').innerHTML=p.website?`<br><a href="${p.website}" target="_blank" style="display:inline-block;background:#0d4a2e;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-family:Arial">🌐 Visit Website →</a>`:"";document.getElementById('partnerDetail').style.display='block';}catch(e){alert("Could not open partner");}}
-loadAnn();loadFeatured();loadTripsHome();loadHomeReviews();
+loadAnn();loadFeatured();loadTripsHome();loadHomeReviews();checkBell();
 </script></body></html>
