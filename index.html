@@ -29,6 +29,28 @@ setTimeout(()=>{document.getElementById('splash').style.display='none';},15000);
 <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div class="snow">❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️</div>
 <header><div class="xmas-top"><span>🎄</span><span>🧦</span><span>🍬</span><span>🎁</span><span>⭐</span></div><h1>EE <span class="gold">VENTURES</span></h1><p>Xposits • Vencasts • Ole Books • Agrofarm • Travels</p><p class="xmas-sub">🎄 <b>Merry Christmas!</b> 🎁 Shop & Travel With Us 🎄</p></header>
+<!-- EE ADVERT - SHOWS TO ALL CLIENTS -->
+<div id="eeAdvertBox" style="display:none; margin:10px; border-radius:12px; overflow:hidden; background:#000;">
+  <img id="eeAdvertImg" style="width:100%; display:none;" />
+  <video id="eeAdvertVideo" style="width:100%; display:none;" autoplay muted loop playsinline controls></video>
+</div>
+<script>
+(function(){
+  var base = "https://res.cloudinary.com/raof0tgy/image/upload/ee_current_advert";
+  var t = "?t=" + Date.now();
+  var img = document.getElementById("eeAdvertImg");
+  var vid = document.getElementById("eeAdvertVideo");
+  var box = document.getElementById("eeAdvertBox");
+  img.onload = function(){ if(img.naturalWidth <= 1){ return; } box.style.display = "block"; img.style.display = "block"; };
+  img.onerror = function(){
+    vid.src = base + ".mp4" + t;
+    vid.oncanplay = function(){ box.style.display="block"; vid.style.display="block"; };
+    vid.onerror = function(){ box.style.display="none"; };
+  };
+  img.src = base + ".jpg" + t;
+})();
+</script>
+<!-- END EE ADVERT -->
 <div class="marquee"><span id="annText">🎄 Christmas Deals - Order Today - Track Your Order Live! 🎄</span></div>
 <nav><a href="index.html" class="active">Home</a><a href="xposits.html">Xposits</a><a href="vencasts.html">Vencasts</a><a href="olebooks.html">Ole Books</a><a href="agrofarm.html">Agrofarm</a><a href="travels.html">Travels</a></nav>
 <div class="section"><h2>📦 Track Your Order today</h2>
@@ -38,6 +60,45 @@ setTimeout(()=>{document.getElementById('splash').style.display='none';},15000);
 <div class="section"><h2>✈️ Upcoming Trips</h2><div class="grid" id="tripGrid">Loading...</div></div>
 <div class="section"><h2>⭐ Reviews</h2><div id="homeReviews">Loading...</div></div>
 <footer>© 2026 EE Ventures • 🎄 Merry Christmas 🎄 • Pay: MTN MoMo Merchant 27554906</footer>
+<!-- EE ADVERT ADMIN - ONLY SHOWS WHEN YOU ADD #admin TO THE LINK -->
+<div id="eeAdvertAdmin" style="display:none; background:#111; color:#fff; padding:15px; border-radius:12px; margin:10px;">
+  <h3>📢 Change Advert (Image / Video)</h3>
+  <input type="file" id="advertFile" accept="image/*,video/*" style="color:#fff; margin:10px 0;" />
+  <br/>
+  <button onclick="uploadAdvert()" style="background:#25D366; color:#fff; border:0; padding:10px 18px; border-radius:8px; font-weight:bold;">Upload & Publish To All Clients</button>
+  <button onclick="removeAdvert()" style="background:#ff3b30; color:#fff; border:0; padding:10px 18px; border-radius:8px; margin-left:5px;">Remove Advert</button>
+  <p id="advertStatus" style="font-size:13px; margin-top:8px;"></p>
+</div>
+<script>
+if(window.location.hash === "#admin"){ document.getElementById("eeAdvertAdmin").style.display = "block"; }
+async function uploadAdvert(){
+  var file = document.getElementById("advertFile").files[0];
+  if(!file){ alert("Choose image or video first"); return; }
+  document.getElementById("advertStatus").innerText = "Uploading... please wait";
+  var fd = new FormData();
+  fd.append("file", file);
+  fd.append("upload_preset", "ee_adverts");
+  fd.append("public_id", "ee_current_advert");
+  fd.append("overwrite", "true");
+  fd.append("invalidate", "true");
+  var res = await fetch("https://api.cloudinary.com/v1_1/raof0tgy/auto/upload", { method:"POST", body:fd });
+  var data = await res.json();
+  if(data.secure_url){ document.getElementById("advertStatus").innerText = "✅ Published! All clients will see it now."; }
+  else{ document.getElementById("advertStatus").innerText = "❌ Failed: " + (data.error && data.error.message); }
+}
+async function removeAdvert(){
+  if(!confirm("Remove advert for all clients?")) return;
+  var blank = "data:image/png;base64,[STRIPPED]";
+  var fd = new FormData();
+  fd.append("file", blank);
+  fd.append("upload_preset", "ee_adverts");
+  fd.append("public_id", "ee_current_advert");
+  fd.append("overwrite", "true");
+  fd.append("invalidate", "true");
+  await fetch("https://api.cloudinary.com/v1_1/raof0tgy/image/upload", { method:"POST", body:fd });
+  document.getElementById("advertStatus").innerText = "✅ Advert removed for all clients.";
+}
+</script>
 <button id="partnerBtn" onclick="openPartners()">🤝</button>
 <div id="partnerOverlay" onclick="closePartners()"></div>
 <div id="partnerPanel"><button onclick="closePartners()" style="background:#888">✕ Close</button><h2 style="font-family:Arial">🤝 Our Partners</h2><p style="font-family:Arial;font-size:13px">Trusted businesses working with EE Ventures</p><div id="partnerList">Loading partners...</div></div>
