@@ -63,7 +63,7 @@ async function placeOrderWhatsApp(){
   var o=getOrder(); if(!o) return; try{ await db.collection('orders').add(o); }catch(e){}
   var msg="NEW ORDER - EE\nName: "+o.name+"\nPhone: "+o.phone+"\nItems: "+o.product+"\nTotal: UGX "+o.price+"\nPhysical: "+o.address+(o.locationLat?" (Pin: "+o.locationLat+","+o.locationLng+")":"")+"\n";
   if(o.useDifferentDelivery) msg+="DELIVER TO DIFFERENT: "+o.deliveryAddress+(o.deliveryLat?" (Pin: "+o.deliveryLat+","+o.deliveryLng+")":"")+"\n"; else msg+="Deliver to: Same as physical\n";
-  var myNumber="256700000000";
+  var myNumber="256789698042";
   window.open("https://wa.me/"+myNumber+"?text="+encodeURIComponent(msg),"_blank");
   localStorage.removeItem('ee_cart'); cart=[]; renderCart();
 }
