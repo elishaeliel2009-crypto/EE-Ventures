@@ -1,77 +1,209 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Admin</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EE Admin - Delivery + Adverts</title>
 <style>
-.adminTabBtn{background:#0d4a2e;color:#fff;border:0;padding:12px 10px;border-radius:10px;font-weight:700;cursor:pointer;flex:1;font-size:13px}
-.adminTabBtn.active{background:#c9a227;color:#000}
-.adminTab{display:none}
-.adminTab.show{display:block}
-</style></head><body>
-<div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<header><h1>EE <span class="gold">ADMIN</span></h1><p>Private - EE Ventures Only</p><p style="font-family:Arial;font-size:13px">💛 MoMo Merchant: 27554906 | Number: 0789698042</p></header>
-<div class="section" id="loginBox"><h2>🔒 Admin Login</h2><input type="password" id="adminPass" placeholder="Enter password"><button onclick="checkPass()">Unlock Admin</button></div>
-<div id="adminContent" style="display:none">
-<div class="section" style="padding:10px"><div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="adminTabBtn active" id="btn-tab1" onclick="showAdminTab('tab1')">📢 ADVERTS + ANNOUNCE</button>
-<button class="adminTabBtn" id="btn-tab2" onclick="showAdminTab('tab2')">✈️ TRIPS</button>
-<button class="adminTabBtn" id="btn-tab3" onclick="showAdminTab('tab3')">🛒 SHOPPING BOOKINGS</button>
-<button class="adminTabBtn" id="btn-tab4" onclick="showAdminTab('tab4')">ℹ️ OTHER INFO</button>
-</div></div>
-<div id="tab1" class="adminTab show">
-<div class="section" style="border:3px solid #c9a227"><h2>📢 Change Advert (Image / Video)</h2><p style="font-family:Arial;font-size:13px">This shows on Homepage for all clients. Upload once, all clients see it.</p><input type="file" id="advertFile" accept="image/*,video/*"><br><button onclick="uploadAdvert()" style="background:#25D366">Upload & Publish To All Clients</button> <button onclick="removeAdvert()" style="background:#c21807">Remove Advert</button><p id="advertStatus" style="font-family:Arial;font-size:13px"></p></div>
-<div class="section"><h2>📢 Announcement</h2><input id="annText" placeholder="Announcement"><button onclick="saveAnn()">Save</button><button onclick="clearAnn()" style="background:#c21807">Clear</button></div>
+body{font-family:Arial;background:#f4f4f4;margin:0;padding:0}
+header{background:#000;color:#fff;padding:14px;text-align:center;border-bottom:3px solid #c9a227}
+header h1{margin:0;font-size:20px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #ddd}
+.tabs button{flex:1;padding:12px;border:none;background:#fff;font-weight:700;cursor:pointer}
+.tabs button.active{background:#000;color:#fff}
+.section{display:none;padding:14px}
+.section.active{display:block}
+.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:12px;box-shadow:0 1px 5px rgba(0,0,0,.1)}
+.card h3{margin:0 0 6px}
+.card p{margin:4px 0;font-size:14px}
+input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button.btn{background:#000;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+button.green{background:#25D366;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:6px}
+button.blue{background:#007bff;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:6px}
+button.grey{background:#eee;border:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+small{color:#666}
+.badge{display:inline-block;background:#ffeeba;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+
+<header><h1>EE ADMIN</h1><small>Adverts • Orders • Delivery</small></header>
+
+<div class="tabs">
+<button onclick="showTab('adverts',this)" class="active">📢 ADVERTS</button>
+<button onclick="showTab('orders',this)">📦 ORDERS</button>
+<button onclick="showTab('settings',this)">⚙️ SETTINGS</button>
 </div>
-<div id="tab2" class="adminTab">
-<div class="section" style="border:2px solid #c9a227"><h2>✈️ Add New Trip - EE Travels</h2><input id="tDest" placeholder="Destination - e.g. Jinja"><input id="tJourney" placeholder="Journey"><input id="tPrice" type="number" placeholder="Price per person"><input id="tImage" placeholder="Main Picture"><input id="tExtra" placeholder="Extra Pictures"><input id="tServices" placeholder="Services"><input id="tSeats" type="number" placeholder="Total Seats"><label style="font-family:Arial;font-size:13px;font-weight:700">📅 BOOKING DEADLINE</label><input id="tDeadline" type="date"><textarea id="tDesc" placeholder="About this trip"></textarea><button onclick="addTrip()" style="width:100%;padding:14px;background:#c9a227;color:#000">✈️ ADD TRIP</button></div>
-<div class="section" style="border:2px solid #0d4a2e"><h2>📢 Send Private Trip Update - Only Paid Clients See It</h2><input id="uTrip" placeholder="Trip Destination - MUST match exactly e.g. Jinja"><input id="uTitle" placeholder="Update Title"><textarea id="uMessage" placeholder="Message to paid clients only"></textarea><button onclick="sendTripUpdate()" style="width:100%;padding:14px;background:#0d4a2e">📢 SEND UPDATE</button><div id="updateList"></div></div>
-<div class="section"><h2>✈️ All Trips</h2><div id="tripList">Loading...</div></div>
-<div class="section"><h2>✈️ Trip Bookings - Check MoMo 27554906 + Confirm</h2><div id="bookingList">Loading...</div></div>
+
+<!-- ADVERTS -->
+<div id="adverts" class="section active">
+<div class="card">
+<h3>Publish New Advert</h3>
+<input type="file" id="advFile" accept="image/*,video/*">
+<input type="text" id="advText" placeholder="Advert text (optional) e.g. 20% OFF Today">
+<input type="text" id="advLink" placeholder="Link when clicked (optional)">
+<button class="btn" onclick="publishAdvert()">Upload & Publish</button>
+<p id="advStatus"><small>Choose image/video, then Publish. It will show in Home marquee.</small></p>
 </div>
-<div id="tab3" class="adminTab">
-<div class="section"><h2>🛒 Orders - Update Shipping Status + See Delivery Map</h2><p style="font-family:Arial;font-size:13px">Tap status to update - client sees it instantly like Jumia.</p><div id="orderList">Loading...</div></div>
+<div class="card">
+<h3>Current Advert</h3>
+<div id="currentAdvert"><small>Loading...</small></div>
+<button class="grey" onclick="removeAdvert()">❌ Remove Advert (Marquee goes back to text only)</button>
 </div>
-<div id="tab4" class="adminTab">
-<div class="section"><h2>➕ Add New Product</h2><select id="pSection"><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select><input id="pName" placeholder="Product name"><input id="pPrice" type="number" placeholder="Price"><input id="pType" placeholder="Type e.g. Men - Shoes"><input id="pImage" placeholder="Main Image"><input id="pColors" placeholder="Colours"><input id="pSizes" placeholder="Sizes"><input id="pExtraImages" placeholder="Extra Images"><input id="pStock" type="number" placeholder="Stock Quantity"><label style="font-family:Arial;font-size:13px"><input type="checkbox" id="pDigital"> This is a DIGITAL item (No shipping / No tracking)</label><textarea id="pDesc" placeholder="Description"></textarea><button onclick="addProduct()" style="width:100%;padding:14px">✅ ADD PRODUCT</button></div>
-<div class="section"><h2>📦 All Products</h2><div id="productList">Loading...</div></div>
-<div class="section" style="border:3px solid #0d4a2e"><h2>🤝 Add New Partner - Shows on Homepage</h2><input id="ptName" placeholder="Partner Business Name - e.g. Fresh Foods Ltd"><input id="ptContact" placeholder="Contact Phone / WhatsApp - e.g. 0700000000"><input id="ptAddress" placeholder="Address - e.g. Plot 12, Kampala Road, Kampala"><input id="ptWebsite" placeholder="Website Link - e.g. https://example.com (optional)"><textarea id="ptDesc" placeholder="About partner - what they do"></textarea><button onclick="tagPartnerLocation()" style="background:#c9a227;color:#000">📍 Tag Partner Location on Map (Use My Current Location)</button><p id="ptLocLabel" style="font-family:Arial;font-size:13px">No location tagged yet - you can also type lat,lng below</p><input id="ptLat" placeholder="Latitude - e.g. 0.3476"><input id="ptLng" placeholder="Longitude - e.g. 32.5825"><button onclick="addPartner()" style="width:100%;padding:14px;background:#0d4a2e">🤝 ADD PARTNER</button></div>
-<div class="section"><h2>🤝 All Partners</h2><div id="partnerList">Loading...</div></div>
-<div class="section"><h2>⭐ Reviews</h2><div id="reviewList">Loading...</div></div>
 </div>
-<div class="section"><button onclick="window.location.href='index.html'" style="background:#666">← Back to Home</button></div></div>
+
+<!-- ORDERS -->
+<div id="orders" class="section">
+<div class="card">
+<h3>📦 Orders</h3>
+<p><small>Tap Directions to get route from YOUR location to delivery place with live traffic.</small></p>
+<button class="btn" onclick="loadOrders()">🔄 Refresh Orders</button>
+</div>
+<div id="ordersList"><p><small>Loading orders...</small></p></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="section">
+<div class="card">
+<h3>Marquee Text</h3>
+<textarea id="marqueeText" rows="3" placeholder="e.g. Welcome to EE... Free delivery..."></textarea>
+<button class="btn" onclick="saveSettings()">Save Marquee Text</button>
+</div>
+</div>
+
 <script>
-const MY_PASSWORD="EEAdmin2026";
-function showAdminTab(id){document.querySelectorAll('.adminTab').forEach(d=>d.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('.adminTabBtn').forEach(b=>b.classList.remove('active'));document.getElementById('btn-'+id).classList.add('active');}
-function checkPass(){let p=document.getElementById('adminPass').value;if(p===MY_PASSWORD){document.getElementById('loginBox').style.display='none';document.getElementById('adminContent').style.display='block';loadAdmin();}else{alert("Wrong password!");window.location.href="index.html";}}
-async function uploadAdvert(){var file=document.getElementById("advertFile").files[0];if(!file){alert("Choose image or video first");return;}document.getElementById("advertStatus").innerText="Uploading... please wait";var fd=new FormData();fd.append("file",file);fd.append("upload_preset","ee_adverts");var res=await fetch("https://api.cloudinary.com/v1_1/raof0tgy/auto/upload",{method:"POST",body:fd});var data=await res.json();if(data.secure_url){await db.collection('settings').doc('advert').set({url:data.secure_url,type:file.type.startsWith('video')?'video':'image',createdAt:new Date()});document.getElementById("advertStatus").innerText="✅ Published! All clients will see it now.";}else{document.getElementById("advertStatus").innerText="❌ Failed: "+(data.error&&data.error.message);}}
-async function removeAdvert(){if(!confirm("Remove advert for all clients?"))return;await db.collection('settings').doc('advert').set({url:""});document.getElementById("advertStatus").innerText="✅ Advert removed for all clients.";}
-async function saveAnn(){try{await db.collection('settings').doc('announcement').set({text:document.getElementById('annText').value});alert("Saved!");}catch(e){alert("❌ Failed: "+e.message);}}
-async function clearAnn(){try{await db.collection('settings').doc('announcement').set({text:""});alert("Cleared!");}catch(e){alert("❌ Failed: "+e.message);}}
-function tagPartnerLocation(){if(!navigator.geolocation) return alert("GPS not supported");navigator.geolocation.getCurrentPosition(pos=>{document.getElementById('ptLat').value=pos.coords.latitude;document.getElementById('ptLng').value=pos.coords.longitude;document.getElementById('ptLocLabel').innerHTML="✅ Location tagged: "+pos.coords.latitude+", "+pos.coords.longitude;},()=>alert("Allow location permission"));}
-async function addPartner(){try{let name=document.getElementById('ptName').value.trim(),contact=document.getElementById('ptContact').value.trim(),address=document.getElementById('ptAddress').value.trim(),website=document.getElementById('ptWebsite').value.trim(),desc=document.getElementById('ptDesc').value.trim(),lat=document.getElementById('ptLat').value.trim(),lng=document.getElementById('ptLng').value.trim();if(!name||!contact) return alert("Partner Name + Contact needed");await db.collection('partners').add({name,contact,address,website,desc,locationLat:lat,locationLng:lng,createdAt:new Date()});alert("🤝 Partner added! Shows on homepage green button.");document.getElementById('ptName').value="";document.getElementById('ptContact').value="";document.getElementById('ptAddress').value="";document.getElementById('ptWebsite').value="";document.getElementById('ptDesc').value="";document.getElementById('ptLat').value="";document.getElementById('ptLng').value="";loadAdmin();}catch(e){alert("❌ Failed: "+e.message);}}
-async function deletePartner(id){if(!confirm("Delete partner?"))return;try{await db.collection('partners').doc(id).delete();loadAdmin();}catch(e){alert("❌ Failed: "+e.message);}}
-async function addProduct(){try{let s=document.getElementById('pSection').value,name=document.getElementById('pName').value.trim(),price=document.getElementById('pPrice').value,type=document.getElementById('pType').value,image=document.getElementById('pImage').value,desc=document.getElementById('pDesc').value,colors=document.getElementById('pColors').value,sizes=document.getElementById('pSizes').value,extraImages=document.getElementById('pExtraImages').value,stock=document.getElementById('pStock').value,isDigital=document.getElementById('pDigital').checked;if(!name||!price)return alert("Name + Price needed");if(stock===""||stock===null)stock=10;await db.collection('products').add({section:s,name,price:price,type,image,desc,colors,sizes,extraImages,stock:Number(stock),isDigital,createdAt:new Date()});alert("✅ Product added!");loadAdmin();}catch(e){alert("❌ Failed: "+e.message);}}
-async function addTrip(){try{let dest=document.getElementById('tDest').value.trim(),journey=document.getElementById('tJourney').value,price=document.getElementById('tPrice').value,image=document.getElementById('tImage').value,extraImages=document.getElementById('tExtra').value,services=document.getElementById('tServices').value,seats=document.getElementById('tSeats').value,deadline=document.getElementById('tDeadline').value,desc=document.getElementById('tDesc').value;if(!dest||!price||!deadline)return alert("Destination + Price + Deadline needed!");await db.collection('trips').add({destination:dest,journey,price:price,image,extraImages,services,seats:Number(seats||30),deadline,desc,createdAt:new Date()});alert("✈️ Trip added!");loadAdmin();}catch(e){alert("❌ Failed: "+e.message);}}
-async function sendTripUpdate(){try{let trip=document.getElementById('uTrip').value.trim();let title=document.getElementById('uTitle').value;let message=document.getElementById('uMessage').value;if(!trip||!title||!message) return alert("Fill Trip + Title + Message");await db.collection('trip_updates').add({trip,title,message,createdAt:new Date()});alert("✅ Update sent!");loadAdmin();}catch(e){alert("❌ Failed: "+e.message);}}
-async function deleteTripUpdate(id){if(!confirm("Delete this update?"))return;await db.collection('trip_updates').doc(id).delete();loadAdmin();}
-async function updateStock(id){let v=prompt("New stock:");if(v===null)return;try{await db.collection('products').doc(id).update({stock:Number(v)});loadAdmin();}catch(e){alert("❌ Failed: "+e.message);}}
-async function deleteProduct(id){if(!confirm("Delete product?"))return;await db.collection('products').doc(id).delete();loadAdmin();}
-async function deleteTrip(id){if(!confirm("Delete this trip manually?"))return;await db.collection('trips').doc(id).delete();loadAdmin();}
-async function confirmPayment(id){if(!confirm("Have you seen Transaction ID in MoMo for 27554906?"))return;await db.collection('bookings').doc(id).update({confirmed:true,paymentStatus:"CONFIRMED - Paid"});alert("✅ Payment confirmed!");loadAdmin();}
-async function rejectPayment(id){await db.collection('bookings').doc(id).update({confirmed:false,paymentStatus:"NOT PAID"});loadAdmin();}
-async function deleteBooking(id){if(!confirm("Delete booking?"))return;await db.collection('bookings').doc(id).delete();loadAdmin();}
-async function updateOrderStatus(id){try{let s=document.getElementById('status-'+id).value;await db.collection('orders').doc(id).update({status:s});alert("✅ Order status updated to: "+s+" - Client sees it now!");loadAdmin();}catch(e){alert("❌ Failed: "+e.message);}}
-async function deleteOrder(id){if(!confirm("Delete order?"))return;await db.collection('orders').doc(id).delete();loadAdmin();}
-async function loadAdmin(){
-try{
-let pt=await db.collection('partners').get();let pth="";pt.forEach(doc=>{let p=doc.data();pth+=`<div class="review"><b>🤝 ${p.name}</b> - ${p.contact} - ${p.address||''}<br>${p.website?`<a href="${p.website}" target="_blank">${p.website}</a><br>`:''}${p.locationLat?`<a href="https://www.google.com/maps/search/?api=1&query=${p.locationLat},${p.locationLng}" target="_blank">🗺️ View Partner on Map</a><br>`:''}<button onclick="deletePartner('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete Partner</button></div>`});document.getElementById('partnerList').innerHTML=pth||"No partners yet";
-let tr=await db.collection('trips').get();let th="";tr.forEach(doc=>{let t=doc.data();let today=new Date();today.setHours(0,0,0,0);let d=new Date(t.deadline);let expired=d<today;th+=`<div class="review"><b>${t.destination}</b> - ${t.journey} - UGX ${t.price} - Seats: ${t.seats} - Deadline: ${t.deadline} ${expired?"<b style='color:red'>❌ EXPIRED</b>":"<b style='color:green'>✅ LIVE</b>"}<br><button onclick="deleteTrip('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">🗑️ Delete Trip</button></div>`});document.getElementById('tripList').innerHTML=th||"No trips";
-let up=await db.collection('trip_updates').limit(10).get();let uph="<h3 style='font-family:Arial;font-size:14px'>Recent Updates:</h3>";up.forEach(doc=>{let d=doc.data();uph+=`<div class="review"><b>${d.trip}</b> - ${d.title}<br>${d.message}<br><button onclick="deleteTripUpdate('${doc.id}')" style="background:#c21807;padding:4px 8px;font-size:11px">Delete Update</button></div>`});document.getElementById('updateList').innerHTML=uph;
-let s=await db.collection('products').get();let h="";s.forEach(doc=>{let p=doc.data();h+=`<div class="review"><b>${p.name}</b> - ${p.section} - UGX ${p.price} - Stock: ${p.stock} - ${p.isDigital?"📱 DIGITAL":"📦 PHYSICAL"}<br><button onclick="updateStock('${doc.id}')" style="background:#c9a227;color:#000;padding:6px 10px;font-size:12px">Update Stock</button> <button onclick="deleteProduct('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete</button></div>`});document.getElementById('productList').innerHTML=h||"No products";
-let o=await db.collection('orders').limit(30).get();let oh="";let opts=["Order Received","Preparing / Packing","Shipped","Out for Delivery","Ready for Pickup","Delivered"];o.forEach(doc=>{let d=doc.data();oh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.phone} - Qty: ${d.qty} - UGX ${d.price}<br>${d.isDigital?"📱 DIGITAL - No shipping":`📦 PHYSICAL - Delivery: ${d.deliveryType||''} - ${d.address||''}<br>${d.locationLat?`<a href="https://www.google.com/maps/search/?api=1&query=${d.locationLat},${d.locationLng}" target="_blank" style="color:#0d4a2e;font-weight:700">🗺️ VIEW CLIENT EXACT LOCATION ON MAP →</a><br>Lat: ${d.locationLat}, Lng: ${d.locationLng}`:"⚠️ No location tagged"}`}<br><b>Current Status: ${d.status||'Order Received'}</b><br><select id="status-${doc.id}">${opts.map(x=>`<option ${x===(d.status||'Order Received')?'selected':''}>${x}</option>`).join('')}</select> <button onclick="updateOrderStatus('${doc.id}')" style="background:#0d4a2e;padding:6px 10px;font-size:12px">Update Status →</button> <button onclick="deleteOrder('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete</button></div>`});document.getElementById('orderList').innerHTML=oh||"No orders";
-let b=await db.collection('bookings').limit(30).get();let bh="";b.forEach(doc=>{let d=doc.data();let isPaid=d.confirmed;bh+=`<div class="review"><b>${d.trip}</b> - ${d.name} - ${d.phone}<br>People: ${d.people} - Total: UGX ${d.total||d.price} - Pickup: ${d.pickup}<br>💛 Trans ID: <b>${d.transId||'-'}</b> - Merchant: ${d.merchantCode||'27554906'}<br>Status: ${isPaid?"<b style='color:green'>✅ CONFIRMED PAID</b>":"<b style='color:#c21807'>⏳ PENDING</b>"}<br>${!isPaid?`<button onclick="confirmPayment('${doc.id}')" style="background:#0d4a2e;padding:6px 10px;font-size:12px">✅ Confirm Payment</button>`:``} <button onclick="deleteBooking('${doc.id}')" style="background:#c21807;padding:6px 10px;font-size:12px">Delete</button></div>`});document.getElementById('bookingList').innerHTML=bh||"No bookings";
-let r=await db.collection('reviews').limit(20).get();let rh="";r.forEach(doc=>{let d=doc.data();rh+=`<div class="review"><b>${d.product}</b> - ${d.name} - ${d.rating} stars<br>${d.text}</div>`});document.getElementById('reviewList').innerHTML=rh||"No reviews";
-}catch(e){alert("❌ Admin load failed: "+e.message+"\nCheck Firebase Rules.");}
+// ============ PASTE YOUR FIREBASE CONFIG HERE IF YOU USE FIREBASE ============
+// If your old admin already had firebase config, copy it here.
+// This version works with localStorage demo + Firebase if you add it.
+// For now orders are read from localStorage key: ee_orders
+// Your checkout page should save orders there - see checkout code below.
+
+function showTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(id==='orders') loadOrders();
 }
-</script></body></html>
+
+// ---------- ADVERTS ----------
+function publishAdvert(){
+  var f=document.getElementById('advFile').files[0];
+  var txt=document.getElementById('advText').value;
+  var link=document.getElementById('advLink').value;
+  if(!f && !txt){ alert("Choose file or write text"); return; }
+  document.getElementById('advStatus').innerHTML="Uploading...";
+  if(f){
+    var reader=new FileReader();
+    reader.onload=function(e){
+      var adv={type:f.type.indexOf('video')>-1?'video':'image', url:e.target.result, text:txt, link:link, time:Date.now()};
+      localStorage.setItem('ee_advert', JSON.stringify(adv));
+      // If you use Firestore, also save there in your old code - keep that part
+      document.getElementById('advStatus').innerHTML="✅ Published!";
+      showCurrentAdvert();
+    };
+    reader.readAsDataURL(f);
+  } else {
+    var adv={type:'text', url:'', text:txt, link:link, time:Date.now()};
+    localStorage.setItem('ee_advert', JSON.stringify(adv));
+    document.getElementById('advStatus').innerHTML="✅ Published!";
+    showCurrentAdvert();
+  }
+}
+function showCurrentAdvert(){
+  var adv=JSON.parse(localStorage.getItem('ee_advert')||'null');
+  var box=document.getElementById('currentAdvert');
+  if(!adv){ box.innerHTML="<small>No advert. Marquee shows text only.</small>"; return; }
+  if(adv.type==='video') box.innerHTML='<video src="'+adv.url+'" controls style="width:100%;max-height:200px;border-radius:8px"></video><p>'+ (adv.text||'') +'</p>';
+  else if(adv.type==='image') box.innerHTML='<img src="'+adv.url+'" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px"><p>'+ (adv.text||'') +'</p>';
+  else box.innerHTML='<p>'+ (adv.text||'') +'</p>';
+}
+function removeAdvert(){
+  localStorage.removeItem('ee_advert');
+  showCurrentAdvert();
+  alert("Removed. Marquee will go back to text size automatically.");
+}
+function saveSettings(){
+  localStorage.setItem('ee_marquee', document.getElementById('marqueeText').value);
+  alert("Saved!");
+}
+
+// ---------- ORDERS + DELIVERY ----------
+// Order format expected from checkout:
+// {
+//  name, phone, address, // client physical address text
+//  clientLat, clientLng, // optional if they shared physical location
+//  deliveryAddress, deliveryLat, deliveryLng, // if different delivery place
+//  useDifferentDelivery: true/false,
+//  items, total, time
+// }
+
+function loadOrders(){
+  var orders=JSON.parse(localStorage.getItem('ee_orders')||'[]');
+  var list=document.getElementById('ordersList');
+  if(!orders.length){ list.innerHTML="<div class='card'><p>No orders yet.</p></div>"; return; }
+  // newest first
+  orders=orders.reverse();
+  var html="";
+  orders.forEach(function(o,i){
+    var hasDifferent = o.useDifferentDelivery && (o.deliveryAddress || o.deliveryLat);
+    // Where to deliver to = delivery place if exists, else client place
+    var destAddress = hasDifferent ? (o.deliveryAddress||"") : (o.address||"");
+    var destLat = hasDifferent ? o.deliveryLat : o.clientLat;
+    var destLng = hasDifferent ? o.deliveryLng : o.clientLng;
+
+    html+='<div class="card">';
+    html+='<h3>'+(o.name||'Customer')+' <span class="badge">'+(o.total||'')+'</span></h3>';
+    html+='<p>📞 '+(o.phone||'')+'</p>';
+    html+='<p>🛒 '+(o.items||'')+'</p>';
+
+    // CLIENT PHYSICAL LOCATION
+    html+='<p><b>👤 Client Physical Location:</b><br>'+(o.address||'Not provided')+'</p>';
+    if(o.clientLat) html+='<p><small>📍 Pin: '+o.clientLat+', '+o.clientLng+'</small></p>';
+
+    // DELIVERY LOCATION - DIFFERENT OR SAME
+    if(hasDifferent){
+      html+='<p style="background:#e8f5e9;padding:8px;border-radius:8px"><b>📦 DELIVER TO (Different Place):</b><br>'+(o.deliveryAddress||'Pin only')+'</p>';
+      if(o.deliveryLat) html+='<p><small>📍 Delivery Pin: '+o.deliveryLat+', '+o.deliveryLng+'</small></p>';
+    } else {
+      html+='<p style="background:#fff3cd;padding:8px;border-radius:8px"><b>📦 Deliver to:</b> Same as client location</p>';
+    }
+
+    // BUTTONS - use data attributes to avoid quote problems
+    html+='<button class="green" onclick="openDelivery(this)" data-addr="'+encodeURIComponent(destAddress||'')+'" data-lat="'+(destLat||'')+'" data-lng="'+(destLng||'')+'">🚗 Get Directions + Traffic</button> ';
+    html+='<button class="blue" onclick="copyAddr(this)" data-addr="'+(destAddress||'')+'">📋 Copy Address</button>';
+    html+='</div>';
+  });
+  list.innerHTML=html;
+}
+
+// MAIN DIRECTIONS FUNCTION - Uses YOUR current location
+function openDelivery(btn){
+  var addr=decodeURIComponent(btn.getAttribute('data-addr')||'');
+  var lat=btn.getAttribute('data-lat');
+  var lng=btn.getAttribute('data-lng');
+  var dest="";
+  if(lat && lng && lat!=="undefined" && lat!=="") dest=lat+","+lng;
+  else if(addr) dest=addr;
+  else { alert("No delivery address / pin for this order"); return; }
+
+  function openWithOrigin(origin){
+    var url="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(dest)+"&travelmode=driving&departure_time=now";
+    window.open(url,"_blank");
+  }
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(function(pos){
+      openWithOrigin(pos.coords.latitude+","+pos.coords.longitude);
+    }, function(){ openWithOrigin("My Location"); });
+  } else { openWithOrigin("My Location"); }
+}
+function copyAddr(btn){
+  var a=btn.getAttribute('data-addr');
+  navigator.clipboard.writeText(a).then(function(){ alert("Copied: "+a); });
+}
+
+showCurrentAdvert();
+loadOrders();
+</script>
+</body>
+</html>
