@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Orders - EE Ventures</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}</style></head><body>
+<header><h1>EE <span class="gold">VENTURES</span></h1><p>📦 My Orders - Track & Cancel</p></header>
+<div class="section"><h2>📦 Find My Orders</h2><input id="phone" placeholder="Enter your phone e.g. 0789698042"><button onclick="loadMyOrders()">View My Orders →</button><div id="list"></div><p><a href="index.html">← Back Home</a></p></div>
+<footer>© 2026 EE Ventures</footer>
+<script>
+async function loadMyOrders(){
+  var phone=document.getElementById('phone').value.trim(); if(!phone) return alert("Enter phone");
+  var list=document.getElementById('list'); list.innerHTML="Loading...";
+  try{
+    var s=await db.collection('orders').where('phone','==',phone).orderBy('createdAt','desc').get();
+    if(s.empty){ list.innerHTML="<p>No orders for this number.</p>"; return; }
+    var h="";
+    s.forEach(function(doc){
+      var o=doc.data(); var canCancel = !['Shipped','Out for Delivery','Delivered','Cancelled'].includes(o.status||'');
+      var color = o.status==='Cancelled' ? '#ffdddd' : o.status==='Delivered' ? '#d4edda' : '#fff3cd';
+      h+='<div style="background:'+color+';padding:12px;border-radius:10px;margin:8px 0"><b>'+o.product+'</b><br>Total: UGX '+(o.price||0)+' | Paid/To Pay Now: UGX '+(o.payNow||0)+' | Balance: UGX '+(o.balance||0)+'<br>Pay Type: '+(o.payType||'')+' • Payment: <b>'+(o.paymentStatus||'')+'</b><br>Status: <b>'+(o.status||'')+'</b><br><small>Order #'+doc.id.slice(-6).toUpperCase()+'</small><br>';
+      if(o.status==='Cancelled') h+='<p>❌ This order was cancelled.</p>';
+      else if(canCancel) h+='<button style="background:red" onclick="cancelOrder(\''+doc.id+'\')">❌ Cancel Order - I Failed To Get Money</button>';
+      else h+='<p><small>Cannot cancel - already '+o.status+'. Call us: 0789698042</small></p>';
+      h+='</div>';
+    });
+    list.innerHTML=h;
+  }catch(e){ list.innerHTML="Error: "+e.message+"<br><small>Tip: If error is about index, go to Firebase Console → Firestore → Indexes and create it.</small>"; }
+}
+async function cancelOrder(id){
+  var reason=prompt("Why are you cancelling? (e.g. Failed to get money)");
+  if(reason===null) return;
+  if(!confirm("Are you sure you want to CANCEL this order?")) return;
+  await db.collection('orders').doc(id).update({status:'Cancelled', paymentStatus:'Cancelled by Client - '+(reason||'No money'), cancelledAt: firebase.firestore.FieldValue.serverTimestamp()});
+  alert("✅ Order cancelled. No problem, order again when you get money.");
+  loadMyOrders();
+}
+</script></body></html>
