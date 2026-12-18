@@ -1,180 +1,71 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EE - Cart & Checkout</title>
-<style>
-body{font-family:Arial;background:#f4f4f4;margin:0;padding:14px}
-h1{text-align:center}
-.card{background:#fff;padding:14px;border-radius:12px;margin-bottom:12px;box-shadow:0 1px 5px rgba(0,0,0,.1)}
-.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
-.item:last-child{border:none}
-input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
-label{font-weight:700;font-size:14px}
-button{border:none;border-radius:8px;padding:12px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
-.btn-black{background:#000;color:#fff}
-.btn-green{background:#25D366;color:#fff}
-.btn-grey{background:#eee;color:#000}
-.hidden{display:none}
-small{color:#666}
-.success{background:#e8f5e9;padding:10px;border-radius:8px}
-.checkbox-row{display:flex;align-items:center;gap:10px;background:#fff3cd;padding:10px;border-radius:8px;margin:10px 0}
-.checkbox-row input{width:auto}
-</style>
-</head>
-<body>
-
-<h1>🛒 Your Cart</h1>
-
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE - Cart & Checkout</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>body{font-family:Arial;background:#f4f4f4;margin:0;padding:14px}.card{background:#fff;padding:14px;border-radius:12px;margin-bottom:12px}.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{border:none;border-radius:8px;padding:12px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}.btn-black{background:#000;color:#fff}.btn-green{background:#25D366;color:#fff}.btn-grey{background:#eee;color:#000}.hidden{display:none}.checkbox-row{display:flex;gap:10px;background:#fff3cd;padding:10px;border-radius:8px;margin:10px 0}.checkbox-row input{width:auto}.success{background:#e8f5e9;padding:10px;border-radius:8px}</style>
+</head><body>
+<h1 style="text-align:center">🛒 Your Cart</h1>
 <div class="card" id="cartBox"><p>Loading cart...</p></div>
-
 <div class="card">
 <h3>📝 Checkout Details</h3>
-
-<label>Your Name *</label>
-<input type="text" id="cName" placeholder="e.g. John Kato">
-
-<label>Phone / WhatsApp *</label>
-<input type="tel" id="cPhone" placeholder="e.g. 0700 123456">
-
-<hr>
-<h3>👤 Your Physical Location</h3>
-<label>Your Address (where you live / are now)</label>
-<input type="text" id="cAddress" placeholder="e.g. Kyanja, Kampala">
-
+<label>Your Name *</label><input id="cName" placeholder="e.g. John Kato">
+<label>Phone / WhatsApp *</label><input id="cPhone" placeholder="e.g. 0789698042">
+<hr><h3>👤 Your Physical Location</h3>
+<label>Your Address</label><input id="cAddress" placeholder="e.g. Kyanja, Kampala">
 <button class="btn-grey" onclick="shareClientLocation()">📍 Share My Exact Location</button>
-<p id="clientLocStatus"><small>Tap to share your exact pin. This helps delivery find you fast.</small></p>
-
-<!-- DIFFERENT DELIVERY -->
-<div class="checkbox-row">
-<input type="checkbox" id="differentDelivery" onchange="toggleDelivery()">
-<label for="differentDelivery" style="margin:0">Deliver to a different place than my physical location?</label>
-</div>
-
+<p id="clientLocStatus"><small>Tap to share your exact pin.</small></p>
+<div class="checkbox-row"><input type="checkbox" id="differentDelivery" onchange="toggleDelivery()"><label for="differentDelivery" style="margin:0">Deliver to a different place than my physical location?</label></div>
 <div id="deliveryBox" class="hidden">
 <h3>📦 Delivery Location (Different Place)</h3>
-<label>Delivery Address *</label>
-<input type="text" id="dAddress" placeholder="e.g. Office in Ntinda, Shop in Wandegeya...">
-
+<label>Delivery Address *</label><input id="dAddress" placeholder="e.g. Office in Ntinda">
 <button class="btn-grey" onclick="shareDeliveryLocation()">📍 Share Delivery Location Pin</button>
-<p id="deliveryLocStatus"><small>Tap to share exact pin of where product should be delivered.</small></p>
+<p id="deliveryLocStatus"><small>Tap to share exact pin where product should go.</small></p>
 </div>
-
-<hr>
-<label>Note (optional)</label>
-<input type="text" id="cNote" placeholder="e.g. Call on arrival, Gate is blue...">
-
+<label>Note (optional)</label><input id="cNote" placeholder="e.g. Call on arrival">
 <button class="btn-black" onclick="placeOrder()">✅ Place Order</button>
 <button class="btn-green" onclick="placeOrderWhatsApp()">💬 Place Order via WhatsApp</button>
 <button class="btn-grey" onclick="window.location.href='index.html'">← Continue Shopping</button>
-
-<div id="orderMsg"></div>
-</div>
-
+<div id="orderMsg"></div></div>
 <script>
-// Cart is saved by index.html as ee_cart = [{name, price, qty, img}]
 var cart = JSON.parse(localStorage.getItem('ee_cart') || '[]');
-var clientLat = "", clientLng = "";
-var deliveryLat = "", deliveryLng = "";
-
+var clientLat="", clientLng="", deliveryLat="", deliveryLng="";
 function renderCart(){
-  var box = document.getElementById('cartBox');
-  if(!cart.length){ box.innerHTML = "<p>Cart is empty. <a href='index.html'>Go shop</a></p>"; return; }
-  var html = "";
-  var total = 0;
-  cart.forEach(function(it, i){
-    var line = it.price * it.qty;
-    total += line;
-    html += '<div class="item"><span>'+it.name+' x '+it.qty+'</span><span>UGX '+line.toLocaleString()+' <button onclick="removeItem('+i+')" style="width:auto;padding:4px 8px;background:#ffdddd">✕</button></span></div>';
-  });
-  html += '<div class="item"><b>Total</b><b>UGX '+total.toLocaleString()+'</b></div>';
-  box.innerHTML = html;
-  window._total = total;
+  var box=document.getElementById('cartBox');
+  if(!cart.length){ box.innerHTML="<p>Cart is empty. <a href='index.html'>Go shop</a></p>"; return; }
+  var html="", total=0;
+  cart.forEach(function(it,i){ var line=it.price*it.qty; total+=line; html+='<div class="item"><span>'+it.name+' x '+it.qty+'</span><span>UGX '+line.toLocaleString()+' <button onclick="removeItem('+i+')" style="width:auto;padding:4px 8px;background:#ffdddd">✕</button></span></div>'; });
+  html+='<div class="item"><b>Total</b><b>UGX '+total.toLocaleString()+'</b></div>'; box.innerHTML=html; window._total=total;
 }
 function removeItem(i){ cart.splice(i,1); localStorage.setItem('ee_cart', JSON.stringify(cart)); renderCart(); }
-
-function toggleDelivery(){
-  var checked = document.getElementById('differentDelivery').checked;
-  document.getElementById('deliveryBox').classList.toggle('hidden', !checked);
-}
-
+function toggleDelivery(){ document.getElementById('deliveryBox').classList.toggle('hidden', !document.getElementById('differentDelivery').checked); }
 function shareClientLocation(){
-  document.getElementById('clientLocStatus').innerHTML = "<small>Getting your location...</small>";
-  if(!navigator.geolocation){ alert("Geolocation not supported"); return; }
-  navigator.geolocation.getCurrentPosition(function(pos){
-    clientLat = pos.coords.latitude; clientLng = pos.coords.longitude;
-    document.getElementById('clientLocStatus').innerHTML = "<span class='success'>✅ Exact location saved: "+clientLat+", "+clientLng+"</span>";
-  }, function(){ alert("Please allow location permission"); });
+  document.getElementById('clientLocStatus').innerHTML="<small>Getting location...</small>";
+  navigator.geolocation.getCurrentPosition(function(pos){ clientLat=pos.coords.latitude; clientLng=pos.coords.longitude; document.getElementById('clientLocStatus').innerHTML="<span class='success'>✅ Saved: "+clientLat+", "+clientLng+"</span>"; }, function(){ alert("Please allow location"); });
 }
-
 function shareDeliveryLocation(){
-  document.getElementById('deliveryLocStatus').innerHTML = "<small>Getting delivery location...</small>";
-  if(!navigator.geolocation){ alert("Geolocation not supported"); return; }
-  navigator.geolocation.getCurrentPosition(function(pos){
-    deliveryLat = pos.coords.latitude; deliveryLng = pos.coords.longitude;
-    document.getElementById('deliveryLocStatus').innerHTML = "<span class='success'>✅ Delivery pin saved: "+deliveryLat+", "+deliveryLng+"</span>";
-  }, function(){ alert("Please allow location permission"); });
+  document.getElementById('deliveryLocStatus').innerHTML="<small>Getting delivery location...</small>";
+  navigator.geolocation.getCurrentPosition(function(pos){ deliveryLat=pos.coords.latitude; deliveryLng=pos.coords.longitude; document.getElementById('deliveryLocStatus').innerHTML="<span class='success'>✅ Delivery pin saved: "+deliveryLat+", "+deliveryLng+"</span>"; }, function(){ alert("Please allow location"); });
 }
-
-function getOrderData(){
-  var useDifferent = document.getElementById('differentDelivery').checked;
-  var name = document.getElementById('cName').value.trim();
-  var phone = document.getElementById('cPhone').value.trim();
-  var address = document.getElementById('cAddress').value.trim();
-  var dAddress = document.getElementById('dAddress').value.trim();
-  var note = document.getElementById('cNote').value.trim();
-  if(!name || !phone){ alert("Please fill Name and Phone"); return null; }
-  if(!cart.length){ alert("Cart is empty"); return null; }
-  if(useDifferent && !dAddress && !deliveryLat){ alert("Please fill Delivery Address or share Delivery Pin"); return null; }
-  var itemsText = cart.map(function(i){ return i.name+" x "+i.qty; }).join(", ");
-  return {
-    name:name, phone:phone, address:address,
-    clientLat:clientLat, clientLng:clientLng,
-    useDifferentDelivery: useDifferent,
-    deliveryAddress: useDifferent ? dAddress : "",
-    deliveryLat: useDifferent ? deliveryLat : "",
-    deliveryLng: useDifferent ? deliveryLng : "",
-    items:itemsText, total:"UGX "+(window._total||0).toLocaleString(),
-    note:note, time:new Date().toLocaleString()
-  };
+function getOrder(){
+  var useDiff=document.getElementById('differentDelivery').checked;
+  var name=document.getElementById('cName').value.trim(); var phone=document.getElementById('cPhone').value.trim(); var address=document.getElementById('cAddress').value.trim(); var dAddress=document.getElementById('dAddress').value.trim();
+  if(!name||!phone){ alert("Fill Name and Phone"); return null; }
+  if(!cart.length){ alert("Cart empty"); return null; }
+  if(useDiff && !dAddress && !deliveryLat){ alert("Fill Delivery Address or share Delivery Pin"); return null; }
+  return { product: cart.map(function(i){return i.name+" x "+i.qty;}).join(", "), qty: cart.reduce(function(a,i){return a+i.qty;},0), price: window._total||0, name:name, phone:phone, address:address, locationLat: clientLat||null, locationLng: clientLng||null, useDifferentDelivery: useDiff, deliveryAddress: useDiff ? dAddress : "", deliveryLat: useDiff ? deliveryLat : null, deliveryLng: useDiff ? deliveryLng : null, deliveryType: useDiff ? "Delivery to different place" : "Delivery", note: document.getElementById('cNote').value.trim(), status:"Order Received", isDigital:false, createdAt: firebase.firestore.FieldValue.serverTimestamp() };
 }
-
-function saveOrder(order){
-  var orders = JSON.parse(localStorage.getItem('ee_orders') || '[]');
-  orders.push(order);
-  localStorage.setItem('ee_orders', JSON.stringify(orders));
+async function placeOrder(){
+  var o=getOrder(); if(!o) return;
+  try{ await db.collection('orders').add(o); localStorage.removeItem('ee_cart'); cart=[]; renderCart(); document.getElementById('orderMsg').innerHTML="<p class='success'>✅ Order placed! We will call you. Track it on Home with your phone.</p>"; }catch(e){ alert("Error: "+e.message); }
 }
-
-function placeOrder(){
-  var order = getOrderData();
-  if(!order) return;
-  saveOrder(order);
-  localStorage.removeItem('ee_cart');
-  document.getElementById('orderMsg').innerHTML = "<p class='success'>✅ Order placed! We will call you to confirm delivery. Thank you!</p>";
-  cart = [];
-  renderCart();
+async function placeOrderWhatsApp(){
+  var o=getOrder(); if(!o) return; try{ await db.collection('orders').add(o); }catch(e){}
+  var msg="NEW ORDER - EE\nName: "+o.name+"\nPhone: "+o.phone+"\nItems: "+o.product+"\nTotal: UGX "+o.price+"\nPhysical: "+o.address+(o.locationLat?" (Pin: "+o.locationLat+","+o.locationLng+")":"")+"\n";
+  if(o.useDifferentDelivery) msg+="DELIVER TO DIFFERENT: "+o.deliveryAddress+(o.deliveryLat?" (Pin: "+o.deliveryLat+","+o.deliveryLng+")":"")+"\n"; else msg+="Deliver to: Same as physical\n";
+  var myNumber="256700000000";
+  window.open("https://wa.me/"+myNumber+"?text="+encodeURIComponent(msg),"_blank");
+  localStorage.removeItem('ee_cart'); cart=[]; renderCart();
 }
-
-function placeOrderWhatsApp(){
-  var order = getOrderData();
-  if(!order) return;
-  saveOrder(order);
-  var msg = "NEW ORDER - EE\nName: "+order.name+"\nPhone: "+order.phone+"\nItems: "+order.items+"\nTotal: "+order.total+"\nPhysical Location: "+order.address+(order.clientLat ? " (Pin: "+order.clientLat+","+order.clientLng+")" : "")+"\n";
-  if(order.useDifferentDelivery){
-    msg += "DELIVER TO DIFFERENT PLACE: "+order.deliveryAddress+(order.deliveryLat ? " (Pin: "+order.deliveryLat+","+order.deliveryLng+")" : "")+"\n";
-  } else {
-    msg += "Deliver to: Same as physical location\n";
-  }
-  if(order.note) msg += "Note: "+order.note;
-  // REPLACE WITH YOUR WHATSAPP NUMBER - e.g. 256700123456
-  var myNumber = "256789698042";
-  window.open("https://wa.me/"+myNumber+"?text="+encodeURIComponent(msg), "_blank");
-  localStorage.removeItem('ee_cart');
-  cart = []; renderCart();
-}
-
 renderCart();
-</script>
-</body>
-</html>
+</script></body></html>
