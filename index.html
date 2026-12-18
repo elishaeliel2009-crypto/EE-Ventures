@@ -42,20 +42,19 @@ setTimeout(()=>{document.getElementById('splash').style.display='none';},15000);
   <video id="eeAdvertVideo" style="width:100%; display:none;" autoplay muted loop playsinline controls></video>
 </div>
 <script>
-(function(){
-  var base = "https://res.cloudinary.com/raof0tgy/image/upload/ee_current_advert";
-  var t = "?t=" + Date.now();
-  var img = document.getElementById("eeAdvertImg");
-  var vid = document.getElementById("eeAdvertVideo");
-  var box = document.getElementById("eeAdvertBox");
-  img.onload = function(){ if(img.naturalWidth <= 1){ return; } box.style.display = "block"; img.style.display = "block"; };
-  img.onerror = function(){
-    vid.src = base + ".mp4" + t;
-    vid.oncanplay = function(){ box.style.display="block"; vid.style.display="block"; };
-    vid.onerror = function(){ box.style.display="none"; };
-  };
-  img.src = base + ".jpg" + t;
-})();
+async function loadAdvert(){
+  try{
+    let d=await db.collection('settings').doc('advert').get();
+    if(!d.exists||!d.data().url) return;
+    let box=document.getElementById("eeAdvertBox");
+    let img=document.getElementById("eeAdvertImg");
+    let vid=document.getElementById("eeAdvertVideo");
+    box.style.display="block";
+    if(d.data().type==="video"){vid.src=d.data().url;vid.style.display="block";}
+    else{img.src=d.data().url;img.style.display="block";}
+  }catch(e){}
+}
+loadAdvert();
 </script>
 <!-- END EE ADVERT -->
 <div class="marquee"><span id="annText">🎄 Christmas Deals - Order Today - Track Your Order Live! 🎄</span></div>
