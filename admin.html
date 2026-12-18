@@ -1,8 +1,9 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Admin</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="firebase-config.js"></script>
-<style>body{font-family:Arial;background:#f4f4f4;margin:0;padding:0}header{background:#000;color:#fff;padding:14px;text-align:center;border-bottom:3px solid #c9a227}.tabs{display:flex;background:#fff;position:sticky;top:0;z-index:10}.tabs button{flex:1;padding:12px;border:none;background:#fff;font-weight:700;cursor:pointer}.tabs button.active{background:#000;color:#fff}.section{display:none;padding:14px}.section.active{display:block}.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:12px}input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}button.btn{background:#000;color:#fff}button.green{background:#25D366;color:#fff}button.blue{background:#007bff;color:#fff}button.grey{background:#eee}small{color:#666}.badge{background:#ffeeba;padding:3px 8px;border-radius:20px;font-size:12px}</style>
+<style>body{font-family:Arial;background:#f4f4f4;margin:0;padding:0}header{background:#000;color:#fff;padding:14px;text-align:center;border-bottom:3px solid #c9a227}.tabs{display:flex;background:#fff;position:sticky;top:0;z-index:10}.tabs button{flex:1;padding:12px;border:none;background:#fff;font-weight:700;cursor:pointer}.tabs button.active{background:#000;color:#fff}.section{display:none;padding:14px}.section.active{display:block}.card{background:#fff;padding:12px;border-radius:10px;margin-bottom:12px}input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}button.btn{background:#000;color:#fff}button.green{background:#25D366;color:#fff}button.blue{background:#007bff;color:#fff}button.grey{background:#eee}small{color:#666}.badge{background:#ffeeba;padding:3px 8px;border-radius:20px;font-size:12px}#progressBar{height:10px;background:#eee;border-radius:10px;overflow:hidden;display:none}#progressFill{height:100%;width:0%;background:#0d4a2e}</style>
 </head><body>
 <header><h1 style="margin:0">EE ADMIN</h1><small style="color:#c9a227">Orders • Delivery • Adverts • Products</small></header>
 <div class="tabs">
@@ -13,16 +14,23 @@
 </div>
 
 <div id="orders" class="section active">
-<div class="card"><button class="btn" onclick="loadOrders()">🔄 Refresh Orders</button> <small>Directions uses YOUR current location → delivery place, with live traffic.</small></div>
+<div class="card"><button class="btn" onclick="loadOrders()">🔄 Refresh Orders</button></div>
 <div id="ordersList"><p>Loading orders...</p></div>
 </div>
 
 <div id="adverts" class="section">
-<div class="card"><h3>Publish Advert (Image / Video)</h3>
+<div class="card"><h3>Publish Advert (Image / Video) - FIXED ✅</h3>
+<p style="font-size:13px"><b>Option 1 - Upload file (best):</b> Pick video/image, it will upload to Storage with % progress.</p>
 <input type="file" id="advFile" accept="image/*,video/*">
 <input type="text" id="advText" placeholder="Advert text (optional)">
-<button class="btn" onclick="publishAdvert()">Upload & Publish</button><p id="advStatus"></p>
-<p><small>Advert shows in Home marquee as 380px wide x 110px tall banner. If you remove it, marquee goes back to text only.</small></p></div>
+<button class="btn" onclick="publishAdvert()">Upload & Publish</button>
+<div id="progressBar"><div id="progressFill"></div></div>
+<p id="advStatus"></p>
+<hr>
+<p style="font-size:13px"><b>Option 2 - Paste video/image link (if upload fails):</b> Upload video to YouTube / WhatsApp / Google Drive, paste link here.</p>
+<input type="text" id="advUrl" placeholder="Paste video/image URL e.g. https://...mp4">
+<button class="blue" onclick="publishAdvertUrl()">Publish From Link</button>
+<p><small>Video should be SHORT - under 30 seconds, under 20MB - for fast loading on Home marquee (380x110).</small></p></div>
 <div class="card"><h3>Current Advert</h3><div id="currentAdvert"></div><button class="grey" onclick="removeAdvert()">❌ Remove Advert</button></div>
 </div>
 
@@ -30,7 +38,15 @@
 <div class="card"><h3>Add Product</h3>
 <input id="pName" placeholder="Product name"><input id="pPrice" type="number" placeholder="Price UGX">
 <select id="pSection"><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select>
-<input id="pImage" placeholder="Image URL (or leave empty)">
+<input id="pImage" placeholder="Image URL">
+<textarea id="pDesc" placeholder="Description / Details"></textarea>
+<input id="pColors" placeholder="Xposits: Colors e.g. Red,Blue,Black (optional)">
+<input id="pSizes" placeholder="Xposits: Sizes e.g. S,M,L,XL (optional)">
+<input id="pTypes" placeholder="Xposits: Types e.g. Standard,Premium (optional)">
+<input id="pAuthor" placeholder="Ole Books: Author (optional)">
+<input id="pEdition" placeholder="Ole Books: Edition e.g. 2nd Edition (optional)">
+<input id="pPublisher" placeholder="Ole Books: Publisher (optional)">
+<input id="pSubject" placeholder="Ole Books: Subject / Class (optional)">
 <button class="btn" onclick="addProduct()">Add Product</button></div>
 <div id="productList"></div>
 </div>
@@ -42,7 +58,7 @@
 <script>
 function showTab(id,btn){ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); if(id==='orders') loadOrders(); if(id==='products') loadProducts(); if(id==='adverts') showCurrentAdvert(); }
 
-// --- ORDERS + DELIVERY ---
+// --- ORDERS ---
 async function loadOrders(){
   var list=document.getElementById('ordersList'); list.innerHTML="Loading...";
   try{
@@ -55,57 +71,71 @@ async function loadOrders(){
       var destAddr = hasDiff ? (o.deliveryAddress||"") : (o.address||"");
       var destLat = hasDiff ? o.deliveryLat : o.locationLat;
       var destLng = hasDiff ? o.deliveryLng : o.locationLng;
-      html+='<div class="card">';
-      html+='<h3 style="margin:0">'+(o.name||'Customer')+' <span class="badge">UGX '+(o.price||0)+'</span></h3>';
+      html+='<div class="card"><h3 style="margin:0">'+(o.name||'Customer')+' <span class="badge">UGX '+(o.price||0)+'</span></h3>';
       html+='<p>📞 '+(o.phone||'')+' | 🛒 '+(o.product||'')+' | Qty: '+(o.qty||'')+'</p>';
       html+='<p><b>👤 Client Physical:</b><br>'+(o.address||'Not provided')+'</p>';
       if(o.locationLat) html+='<p><small>📍 Client Pin: '+o.locationLat+', '+o.locationLng+'</small></p>';
       if(hasDiff){ html+='<p style="background:#e8f5e9;padding:8px;border-radius:8px"><b>📦 DELIVER TO (Different):</b><br>'+(o.deliveryAddress||'Pin only')+'</p>'; if(o.deliveryLat) html+='<p><small>📍 Delivery Pin: '+o.deliveryLat+', '+o.deliveryLng+'</small></p>'; }
-      else { html+='<p style="background:#fff3cd;padding:8px;border-radius:8px"><b>📦 Deliver to:</b> Same as client location</p>'; }
+      else html+='<p style="background:#fff3cd;padding:8px;border-radius:8px"><b>📦 Deliver to:</b> Same as client location</p>';
       if(o.note) html+='<p><small>📝 Note: '+o.note+'</small></p>';
       html+='<p><b>Status:</b> '+(o.status||'Order Received')+'</p>';
       html+='<select id="st_'+id+'"><option>Order Received</option><option>Preparing / Packing</option><option>Shipped</option><option>Out for Delivery</option><option>Ready for Pickup</option><option>Delivered</option></select>';
       html+='<button class="btn" onclick="updateStatus(\''+id+'\')">Update Status</button> ';
-      html+='<button class="green" onclick="openDelivery(this)" data-addr="'+encodeURIComponent(destAddr||'')+'" data-lat="'+(destLat||'')+'" data-lng="'+(destLng||'')+'">🚗 Directions + Traffic</button> ';
-      html+='<button class="blue" onclick="copyAddr(this)" data-addr="'+(destAddr||'')+'">📋 Copy Address</button>';
+      html+='<button class="green" onclick="openDelivery(this)" data-addr="'+encodeURIComponent(destAddr||'')+'" data-lat="'+(destLat||'')+'" data-lng="'+(destLng||'')+'">🚗 Directions + Traffic</button>';
       html+='</div>';
     });
     list.innerHTML=html;
   }catch(e){ list.innerHTML="<p style='color:red'>Error: "+e.message+"</p>"; }
 }
-async function updateStatus(id){
-  var v=document.getElementById('st_'+id).value;
-  await db.collection('orders').doc(id).update({status:v});
-  alert("Status → "+v); loadOrders();
-}
+async function updateStatus(id){ var v=document.getElementById('st_'+id).value; await db.collection('orders').doc(id).update({status:v}); alert("Status → "+v); loadOrders(); }
 function openDelivery(btn){
   var addr=decodeURIComponent(btn.getAttribute('data-addr')||''); var lat=btn.getAttribute('data-lat'); var lng=btn.getAttribute('data-lng');
   var dest=""; if(lat && lng && lat!=="null" && lat!=="") dest=lat+","+lng; else if(addr) dest=addr; else { alert("No delivery address/pin"); return; }
   function openWith(origin){ window.open("https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(dest)+"&travelmode=driving&departure_time=now","_blank"); }
   if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(p){ openWith(p.coords.latitude+","+p.coords.longitude); }, function(){ openWith("My Location"); }); } else openWith("My Location");
 }
-function copyAddr(btn){ navigator.clipboard.writeText(btn.getAttribute('data-addr')).then(function(){ alert("Copied"); }); }
 
-// --- ADVERTS ---
+// --- ADVERTS - FIXED WITH STORAGE ---
 async function publishAdvert(){
   var f=document.getElementById('advFile').files[0]; var txt=document.getElementById('advText').value;
-  if(!f && !txt){ alert("Choose file or text"); return; }
-  document.getElementById('advStatus').innerHTML="Uploading...";
-  // NOTE: If your old admin uploaded to Firebase Storage, keep that code here.
-  // This version uses Base64 for quick publish (works for small images/videos).
-  if(f){ var r=new FileReader(); r.onload=async function(e){ var type=f.type.indexOf('video')>-1?'video':'image'; await db.collection('settings').doc('advert').set({url:e.target.result, type:type, text:txt, createdAt: firebase.firestore.FieldValue.serverTimestamp()}); document.getElementById('advStatus').innerHTML="✅ Published!"; showCurrentAdvert(); }; r.readAsDataURL(f); }
-  else { await db.collection('settings').doc('advert').set({url:'', type:'text', text:txt}); document.getElementById('advStatus').innerHTML="✅ Published!"; showCurrentAdvert(); }
+  if(!f){ alert("Choose a file first, or use Option 2 - Paste Link"); return; }
+  if(f.size > 50*1024*1024){ alert("File too big! Max 50MB. Please trim video to under 30 seconds."); return; }
+  var status=document.getElementById('advStatus');
+  try{
+    // Check if Storage exists
+    if(typeof firebase.storage === 'undefined'){ alert("Storage not loaded. Use Option 2 - Paste Link instead. Or check firebase-config.js has storageBucket."); return; }
+    status.innerHTML="Uploading... 0%"; document.getElementById('progressBar').style.display='block';
+    var type = f.type.indexOf('video')>-1 ? 'video' : 'image';
+    var ref = firebase.storage().ref('adverts/' + Date.now() + '_' + f.name);
+    var task = ref.put(f);
+    task.on('state_changed', function(snap){
+      var pct = Math.round((snap.bytesTransferred / snap.totalBytes)*100);
+      status.innerHTML="Uploading... "+pct+"%";
+      document.getElementById('progressFill').style.width=pct+"%";
+    }, function(err){ status.innerHTML="❌ Upload error: "+err.message+"<br>Try Option 2 - Paste Link."; },
+    async function(){
+      var url = await task.snapshot.ref.getDownloadURL();
+      await db.collection('settings').doc('advert').set({url:url, type:type, text:txt, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+      status.innerHTML="✅ Published! Video will now show on Home."; showCurrentAdvert();
+    });
+  }catch(e){ status.innerHTML="❌ Error: "+e.message+"<br>Use Option 2 - Paste Link."; }
+}
+async function publishAdvertUrl(){
+  var url=document.getElementById('advUrl').value.trim(); if(!url) return alert("Paste a link first");
+  var type = url.includes('.mp4')||url.includes('video') ? 'video' : 'image';
+  await db.collection('settings').doc('advert').set({url:url, type:type, text:document.getElementById('advText').value, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+  alert("✅ Published from link!"); showCurrentAdvert();
 }
 async function showCurrentAdvert(){
-  try{ var d=await db.collection('settings').doc('advert').get(); if(!d.exists||!d.data().url){ document.getElementById('currentAdvert').innerHTML="<small>No advert - marquee shows text only</small>"; return; } var a=d.data(); document.getElementById('currentAdvert').innerHTML = a.type==='video' ? '<video src="'+a.url+'" controls style="width:100%;max-height:200px"></video>' : '<img src="'+a.url+'" style="width:100%;max-height:200px;object-fit:cover">'; }catch(e){}
+  try{ var d=await db.collection('settings').doc('advert').get(); if(!d.exists||!d.data().url){ document.getElementById('currentAdvert').innerHTML="<small>No advert - marquee shows text only</small>"; return; } var a=d.data(); document.getElementById('currentAdvert').innerHTML = a.type==='video' ? '<video src="'+a.url+'" controls autoplay muted loop style="width:100%;max-height:200px"></video>' : '<img src="'+a.url+'" style="width:100%;max-height:200px;object-fit:cover">'; }catch(e){}
 }
-async function removeAdvert(){ await db.collection('settings').doc('advert').delete(); showCurrentAdvert(); alert("Removed. Marquee back to text size."); }
+async function removeAdvert(){ await db.collection('settings').doc('advert').delete(); showCurrentAdvert(); alert("Removed."); }
 
-// --- PRODUCTS / SETTINGS ---
+// --- PRODUCTS ---
 async function addProduct(){
-  var n=document.getElementById('pName').value, pr=Number(document.getElementById('pPrice').value), sec=document.getElementById('pSection').value, img=document.getElementById('pImage').value;
+  var n=document.getElementById('pName').value, pr=Number(document.getElementById('pPrice').value), sec=document.getElementById('pSection').value;
   if(!n||!pr) return alert("Fill name + price");
-  await db.collection('products').add({name:n, price:pr, section:sec, image:img||'https://via.placeholder.com/300x200?text=EE', createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection('products').add({name:n, price:pr, section:sec, image:document.getElementById('pImage').value||'https://via.placeholder.com/300x200?text=EE', desc:document.getElementById('pDesc').value, colors:document.getElementById('pColors').value, sizes:document.getElementById('pSizes').value, types:document.getElementById('pTypes').value, author:document.getElementById('pAuthor').value, edition:document.getElementById('pEdition').value, publisher:document.getElementById('pPublisher').value, subject:document.getElementById('pSubject').value, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
   alert("Added!"); loadProducts();
 }
 async function loadProducts(){
