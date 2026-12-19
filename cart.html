@@ -13,11 +13,15 @@ body{padding-top:54px}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 .payOpt{border:2px solid #ddd;border-radius:10px;padding:12px;margin:6px 0;cursor:pointer;background:#fff}
 .payOpt.sel{border-color:#0d4a2e;background:#e8f5e9}
-#payModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:4000;padding:14px}
+#payModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:4000;padding:14px;overflow-y:auto}
 .refundBox{background:#fff3cd;border:1px solid #ffc107;padding:12px;border-radius:10px;font-size:13px;line-height:1.6}
 .mapBtn{background:#4285F4 !important}
 .mapBox{height:280px;border-radius:12px;border:2px solid #0d2f22;margin:8px 0;z-index:1}
 .mapHint{background:#e8f5e9;padding:8px;border-radius:8px;font-size:13px;text-align:center}
+.payStep{background:#f5f5f5;border-left:4px solid #0d2f22;padding:10px;border-radius:8px;margin:8px 0;text-align:left;font-size:14px;line-height:1.6}
+.payStep.mtn{border-left-color:#ffcc00;background:#fffde7}
+.payStep.airtel{border-left-color:#e60000;background:#ffebee}
+.copyBtn{background:#0d2f22 !important;width:auto !important;padding:6px 12px !important;font-size:12px !important;display:inline-block;margin:2px}
 </style></head><body>
 <div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html" class="active">🛒 Cart</a><a href="my-orders.html">📦 My Orders</a></div>
@@ -36,7 +40,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <div id="clientMap" class="mapBox"></div>
 <div style="display:flex;gap:6px"><button onclick="useMyLocation('client')" style="background:#25D366;flex:1">📍 Use My Current GPS</button><button onclick="centerMap('client')" style="background:#0d2f22;flex:1">🎯 Center To Kampala</button></div>
 <p id="clientPin"></p>
-
 <label><input type="checkbox" id="diffCheck" onchange="document.getElementById('diffBox').style.display=this.checked?'block':'none'; if(this.checked){ setTimeout(function(){ initDelMap(); },200); }" style="width:auto"> Deliver to a different location?</label>
 <div id="diffBox" style="display:none">
 <input id="delAddress" placeholder="Delivery Address / Landmark e.g. Sonide, Namugongo near Shell">
@@ -53,23 +56,41 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 
 <div class="section"><h2>💳 How Do You Want To Pay?</h2>
 <div class="payOpt sel" id="optHalf" onclick="selectPay('half')"><b>✅ Pay HALF Now (50%) + Half on Delivery</b><br><small>Pay half to confirm, rest when we deliver. Best for big orders.</small><p id="halfAmount"></p></div>
-<div class="payOpt" id="optFull" onclick="selectPay('full')"><b>Pay FULL Now (100%)</b><br><small>Pay everything now via MoMo prompt.</small></div>
+<div class="payOpt" id="optFull" onclick="selectPay('full')"><b>Pay FULL Now (100%)</b><br><small>Pay everything now manually via MTN / Airtel.</small></div>
 <div class="refundBox"><b>⚠️ Refund Policy — Read Before Paying:</b><br>If you reject / return the product on delivery, we refund <b>ONLY the product price</b>. <b>Delivery / boda cost is NOT refunded</b>, because boda was already paid. Applies to EE Shop, Xposits, Ole Books (hard copies), Agrofarm & Travels.<br>By paying Half or Full, you agree to this.</div>
 <label><input type="checkbox" id="agreeRefund" style="width:auto"> I agree — refund is product price only, delivery NOT refunded *</label>
-<label>MoMo Number to Prompt (if paying now)</label><input id="momoPhone" placeholder="e.g. 0789698042">
-<button onclick="checkout()" style="font-size:16px">💰 PLACE ORDER & REQUEST PAYMENT →</button>
-<p><small>Merchant: MTN MoMo <b>27554906</b> • EE Ventures Ltd<br>After placing order, Admin gets notification in Admin + WhatsApp.</small></p>
+<label>Your MoMo / Airtel Number (number you will pay from)</label><input id="momoPhone" placeholder="e.g. 0789698042">
+<button onclick="checkout()" style="font-size:16px">💰 PLACE ORDER & SEE HOW TO PAY →</button>
+<p><small>MTN Merchant: <b>27554906</b> • Airtel: <b>0789698042</b> • EE Ventures Ltd<br>After placing order, Admin gets notification in Admin + WhatsApp.</small></p>
 </div>
 
-<div id="payModal"><div style="background:#fff;max-width:480px;margin:40px auto;border-radius:14px;padding:18px;text-align:center">
-<h2 id="payTitle">📲 Check Your Phone!</h2><p id="payMsg"></p>
-<div style="font-size:50px">📱</div>
-<p><b id="payAmount"></b></p>
-<p style="font-size:13px;color:#555">We sent a MoMo prompt to <b id="payPhone"></b>. Enter your MoMo PIN to approve.<br><br>If prompt doesn't come, dial <b>*165#</b> → Send Money → <b>27554906</b></p>
-<p id="payTimer">Waiting for approval... <span id="secs">60</span>s</p>
-<button onclick="checkPayment()" style="background:#25D366">✅ I Have Approved</button>
-<button onclick="closePayModal()" style="background:#888">Cancel / I Failed To Get Money</button>
-<p><small>Order is already saved in Admin + WhatsApp sent to Admin. You can cancel it in My Orders if you failed to pay.</small></p>
+<div id="payModal"><div style="background:#fff;max-width:480px;margin:20px auto;border-radius:14px;padding:18px;text-align:center">
+<h2 id="payTitle">💳 Pay Now - Follow Steps Below</h2>
+<p id="payMsg"></p>
+<p><b id="payAmount" style="font-size:18px"></b></p>
+
+<div class="payStep mtn"><b>🟡 MTN MoMo Users - Pay To Merchant:</b><br>
+1. Dial <b>*165*3#</b><br>
+2. Choose <b>Pay Merchant / Pay Bill</b><br>
+3. Enter Merchant Code: <b>27554906</b> <button class="copyBtn" onclick="copyText('27554906')">📋 Copy Code</button><br>
+4. Enter Amount: <b id="payAmountMTN"></b> <button class="copyBtn" onclick="copyText(document.getElementById('payAmountMTN').innerText.replace(/[^0-9]/g,''))">📋 Copy Amount</button><br>
+5. Enter Reference: <b id="payRef"></b><br>
+6. Approve with your <b>MoMo PIN</b><br>
+<small>Merchant Name: EE Ventures Ltd</small></div>
+
+<div class="payStep airtel"><b>🔴 Airtel Money Users - Send To Number:</b><br>
+1. Dial <b>*185#</b> → Send Money<br>
+2. Send To: <b>0789698042</b> <button class="copyBtn" onclick="copyText('0789698042')">📋 Copy Number</button><br>
+3. Amount: <b id="payAmountAirtel"></b><br>
+4. Reference: <b id="payRef2"></b><br>
+5. Approve with your <b>Airtel PIN</b><br>
+<small>Airtel Merchant Code coming soon - for now send to number above.</small></div>
+
+<p style="font-size:13px;color:#555">After paying, copy your <b>Transaction ID</b> from SMS, paste it here, then tap I Have Paid.</p>
+<div style="display:flex;gap:6px"><input id="txnInput" placeholder="Transaction ID from SMS * e.g. 1234567890" style="text-align:center;font-weight:700;flex:1"><button onclick="pasteTxn()" style="background:#0d2f22;width:auto;flex-shrink:0">📋 Paste</button></div>
+<button onclick="checkPayment()" style="background:#25D366">✅ I Have Paid - Submit Txn ID</button>
+<button onclick="closePayModal()" style="background:#888">Cancel / I Will Pay Later</button>
+<p><small>Order is already saved in Admin + WhatsApp sent to Admin. Admin will verify your Txn ID in MoMo / Airtel. You can track in My Orders.</small></p>
 </div></div>
 <footer>© 2026 EE Ventures</footer>
 <script>
@@ -77,6 +98,11 @@ var cart=JSON.parse(localStorage.getItem('ee_cart')||'[]');
 var payType='half', curOrderId=null, curPayAmount=0, clientLat="", clientLng="", delLat="", delLng="", clientMapsLink="", delMapsLink="";
 var ADMIN_WHATSAPP="256789698042";
 var clientMap=null, delMap=null, clientMarker=null, delMarker=null;
+function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ alert('Copied: '+t); }); else { var i=document.createElement('input'); i.value=t; document.body.appendChild(i); i.select(); document.execCommand('copy'); document.body.removeChild(i); alert('Copied: '+t); } }
+async function pasteTxn(){
+  try{ var t=await navigator.clipboard.readText(); if(t){ document.getElementById('txnInput').value=t.trim(); } else { alert('Nothing copied yet. Copy Txn ID from SMS first, then tap Paste.'); } }
+  catch(e){ alert('Tap inside the box and long-press → Paste'); }
+}
 function render(){
   var list=document.getElementById('cartList'); if(!cart.length){ list.innerHTML="<p>Cart empty. Go shop.</p>"; document.getElementById('total').innerText="0"; return; }
   var total=0, h="";
@@ -87,7 +113,6 @@ function render(){
 }
 function removeItem(i){ cart.splice(i,1); localStorage.setItem('ee_cart',JSON.stringify(cart)); render(); }
 function selectPay(t){ payType=t; document.querySelectorAll('.payOpt').forEach(function(e){e.classList.remove('sel')}); document.getElementById('opt'+(t==='half'?'Half':'Full')).classList.add('sel'); }
-// ===== LIVE MAP INSIDE CART - NO GOOGLE MAPS APP, NO LINK =====
 function setPin(who, lat, lng){
   var link="https://www.google.com/maps/search/?api=1&query="+lat+","+lng;
   if(who==='client'){ clientLat=lat; clientLng=lng; clientMapsLink=link; document.getElementById('clientPin').innerHTML="✅ Client Pin: "+lat.toFixed(6)+", "+lng.toFixed(6)+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
@@ -131,7 +156,6 @@ function useMyLocation(who){
     }
   },function(){ alert("Could not get GPS. Tap on the map to drop pin instead."); });
 }
-// Old link method - kept as backup only
 function parseLatLngFromText(t){ if(!t) return null; var m=t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/); if(m) return {lat:parseFloat(m[1]),lng:parseFloat(m[2])}; return null; }
 async function parseMapsLink(who){
   var raw=document.getElementById('delMapsLink').value.trim(); if(!raw) return false;
@@ -141,7 +165,7 @@ async function parseMapsLink(who){
 }
 function mapsLink(lat,lng){ if(!lat||!lng) return ""; return "https://www.google.com/maps/search/?api=1&query="+lat+","+lng; }
 function sendDoubleNotification(order){
-  var msg="🔔 NEW EE ORDER #"+order.code+"\n👤 "+order.name+" 📱 "+order.phone+"\n🛒 "+order.product+"\n💰 Total: UGX "+order.price.toLocaleString()+" | Pay Now: UGX "+order.payNow.toLocaleString()+" | Balance: UGX "+order.balance.toLocaleString()+"\n💳 Type: "+(order.payType==='half'?'Pay HALF Now':'Pay FULL Now')+"\n📍 Address: "+order.address+"\n📍 Client Pin: "+(order.clientMapsLink||'No pin')+"\n📍 Delivery: "+(order.useDifferentDelivery?order.deliveryAddress+' | ':'Same as client | ')+(order.deliveryMapsLink||order.clientMapsLink||'No pin')+"\n📝 Note: "+(order.note||'-')+"\n⚠️ Refund: Product price only, delivery NOT refunded.\n✅ Agreed: Yes";
+  var msg="🔔 NEW EE ORDER #"+order.code+"\n👤 "+order.name+" 📱 "+order.phone+"\n🛒 "+order.product+"\n💰 Total: UGX "+order.price.toLocaleString()+" | Pay Now: UGX "+order.payNow.toLocaleString()+" | Balance: UGX "+order.balance.toLocaleString()+"\n💳 Type: "+(order.payType==='half'?'Pay HALF Now':'Pay FULL Now')+"\n📍 Address: "+order.address+"\n📍 Client Pin: "+(order.clientMapsLink||'No pin')+"\n📍 Delivery: "+(order.useDifferentDelivery?order.deliveryAddress+' | ':'Same as client | ')+(order.deliveryMapsLink||order.clientMapsLink||'No pin')+"\n📝 Note: "+(order.note||'-')+"\n💳 Payment: Manual - Txn ID: "+(order.txnId||'Not yet submitted')+"\n⚠️ Refund: Product price only, delivery NOT refunded.\n✅ Agreed: Yes";
   window.open("https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(msg), "_blank");
 }
 async function checkout(){
@@ -162,28 +186,33 @@ async function checkout(){
     var doc=await db.collection('orders').add({
       name:name, phone:phone, address:addr, product: cart.map(function(i){return i.name+" x"+i.qty}).join(", "),
       items: cart, qty: cart.reduce(function(a,i){return a+i.qty},0), total: total, price: total, payNow: payNow, balance: balance, payType: payType,
-      paymentStatus: 'Waiting for MoMo Approval', status: 'Order Received', note: document.getElementById('note').value,
+      paymentStatus: 'Waiting for Manual Payment', status: 'Order Received', note: document.getElementById('note').value,
       locationLat: clientLat, locationLng: clientLng, clientMapsLink: clientMapsLink,
       useDifferentDelivery: useDiff,
       deliveryAddress: document.getElementById('delAddress').value, deliveryLat: finalDelLat, deliveryLng: finalDelLng, deliveryMapsLink: finalDelLink,
-      momoPhone: momo, refundPolicy: 'Product price only, delivery NOT refunded', refundAgreed: true, notifiedAdmin: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      momoPhone: momo, txnId: "", refundPolicy: 'Product price only, delivery NOT refunded', refundAgreed: true, notifiedAdmin: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     curOrderId=doc.id; curPayAmount=payNow;
     var orderCode=doc.id.slice(-6).toUpperCase();
-    sendDoubleNotification({code:orderCode, name:name, phone:phone, product: cart.map(function(i){return i.name+" x"+i.qty}).join(", "), price: total, payNow: payNow, balance: balance, payType: payType, address: addr, clientMapsLink: clientMapsLink, useDifferentDelivery: useDiff, deliveryAddress: document.getElementById('delAddress').value, deliveryMapsLink: finalDelLink, note: document.getElementById('note').value});
+    sendDoubleNotification({code:orderCode, name:name, phone:phone, product: cart.map(function(i){return i.name+" x"+i.qty}).join(", "), price: total, payNow: payNow, balance: balance, payType: payType, address: addr, clientMapsLink: clientMapsLink, useDifferentDelivery: useDiff, deliveryAddress: document.getElementById('delAddress').value, deliveryMapsLink: finalDelLink, note: document.getElementById('note').value, txnId: ""});
     cart=[]; localStorage.setItem('ee_cart','[]'); render();
-    document.getElementById('payTitle').innerText = payType==='half' ? "📲 Pay HALF Now - Check Your Phone!" : "📲 Pay FULL Now - Check Your Phone!";
+    document.getElementById('payTitle').innerText = payType==='half' ? "💳 Pay HALF Now - Follow Steps Below" : "💳 Pay FULL Now - Follow Steps Below";
     document.getElementById('payMsg').innerHTML = "Order <b>#"+orderCode+"</b> created.<br>Pay <b>UGX "+payNow.toLocaleString()+"</b> now, balance <b>UGX "+balance.toLocaleString()+"</b> on delivery.<br>Admin notified in Admin + WhatsApp.<br><span style='color:#d32f2f'><b>Refund: Product price only, delivery NOT refunded.</b></span>";
-    document.getElementById('payAmount').innerText="Amount to Approve: UGX "+payNow.toLocaleString();
-    document.getElementById('payPhone').innerText=momo;
+    document.getElementById('payAmount').innerText="Amount To Pay: UGX "+payNow.toLocaleString();
+    document.getElementById('payAmountMTN').innerText="UGX "+payNow.toLocaleString();
+    document.getElementById('payAmountAirtel').innerText="UGX "+payNow.toLocaleString();
+    document.getElementById('payRef').innerText=orderCode;
+    document.getElementById('payRef2').innerText=orderCode;
+    document.getElementById('txnInput').value="";
     document.getElementById('payModal').style.display='block';
-    var secs=60; var iv=setInterval(function(){ secs--; var e=document.getElementById('secs'); if(e) e.innerText=secs; if(secs<=0) clearInterval(iv); },1000);
   }catch(e){ alert("Error: "+e.message); }
 }
 async function checkPayment(){
   if(!curOrderId) return;
-  await db.collection('orders').doc(curOrderId).update({paymentStatus:'Client Says Approved - Verify in MoMo', status:'Payment Confirming'});
-  alert("✅ Thanks! Admin will verify your MoMo payment and start preparing your order. You can track in My Orders.");
+  var txn=document.getElementById('txnInput').value.trim();
+  if(!txn){ alert("Enter Transaction ID from your MTN / Airtel SMS first. Example: 1234567890"); document.getElementById('txnInput').focus(); return; }
+  await db.collection('orders').doc(curOrderId).update({txnId:txn, paymentStatus:'Paid - Txn '+txn+' - VERIFY in MoMo/Airtel', status:'Payment Submitted - Verify Txn'});
+  alert("✅ Thanks! Txn ID "+txn+" submitted.\nAdmin will verify your payment in MoMo / Airtel and start preparing your order. You can track in My Orders.");
   closePayModal(); window.location.href='my-orders.html';
 }
 function closePayModal(){ document.getElementById('payModal').style.display='none'; }
