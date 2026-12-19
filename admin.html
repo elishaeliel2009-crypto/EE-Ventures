@@ -37,6 +37,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <div class="statGrid"><div class="stat"><b id="statProd">0</b><small>Products</small></div><div class="stat"><b id="statTrip">0</b><small>Trips</small></div><div class="stat"><b id="statOrder">0</b><small>Orders</small></div><div class="stat"><b id="statBook">0</b><small>Bookings</small></div></div>
 <div class="card"><h2>🔔 Notifications</h2><div id="notifList">Loading...</div></div>
 <div class="card"><h2>⚡ Flash Deals Timer</h2><p class="small">Pick when Flash Deals end. EE Shop counts down Days : Hours : Minutes : Seconds.</p><input id="flashEnd" type="datetime-local"><button onclick="saveFlash()">⏰ Save Flash End Time</button><p class="small" id="flashMsg"></p></div>
+<div class="card"><h2>🎬 Vencasts Payments Waiting</h2><p class="small">Go to Vencasts tab to confirm payments.</p><div id="vcPendingCount">Loading...</div><button onclick="showGroup('vencasts',document.querySelectorAll('.adminTabs button')[3])">Go to Vencasts Payments →</button></div>
 </div>
 <div id="eeshop" class="group"><div class="card"><h2>🏪 EE Shop</h2>
 <div class="subCard"><h3>➕ Add New EE Shop Product - 4 Pics + Video</h3>
@@ -54,9 +55,32 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <div id="xposits" class="group"><div class="card"><h2>🛍️ Xposits</h2>
 <div class="subCard"><h3>➕ Add New Xposits Product - 4 Pics + Video</h3><input id="xpName" placeholder="Product / Book Name *"><input id="xpImage" placeholder="📸 Image 1 - Main Pic *"><input id="xpImage2" placeholder="📸 Image 2"><input id="xpImage3" placeholder="📸 Image 3"><input id="xpImage4" placeholder="📸 Image 4"><input id="xpVideo" placeholder="🎬 Video URL (Optional)"><input id="xpPrice" type="number" placeholder="Price (UGX) *"><input id="xpDesc" placeholder="Description"><input id="xpAuthor" placeholder="Author / Brand"><input id="xpPublisher" placeholder="Publisher"><input id="xpPages" placeholder="Pages / Duration"><button onclick="addSectionProduct('xposits','xp')">➕ Add to Xposits</button><p class="small" id="xpMsg"></p></div>
 <div class="subCard"><h3>📋 All Xposits Products</h3><div id="xpList">Loading...</div></div></div></div>
+
+<!-- VENCASTS - YOUR OLD + NEW CLOUDINARY + PAYMENTS -->
 <div id="vencasts" class="group"><div class="card"><h2>🎬 Vencasts</h2>
-<div class="subCard"><h3>➕ Add New Vencast - 4 Pics + Video</h3><input id="vcName" placeholder="Movie / Video Title *"><input id="vcImage" placeholder="📸 Image 1 - Main Pic *"><input id="vcImage2" placeholder="📸 Image 2"><input id="vcImage3" placeholder="📸 Image 3"><input id="vcImage4" placeholder="📸 Image 4"><input id="vcVideo" placeholder="🎬 Video URL (Optional)"><input id="vcPrice" type="number" placeholder="Price (UGX)"><input id="vcDesc" placeholder="Description"><input id="vcAuthor" placeholder="Director / Creator"><input id="vcPages" placeholder="Duration"><button onclick="addSectionProduct('vencasts','vc')">➕ Add to Vencasts</button><p class="small" id="vcMsg"></p></div>
+<div class="subCard" style="background:#e3f2fd;border-color:#90caf9">
+<h3>☁️ Upload New Movie to Cloudinary - Poster + Trailer + Full Movie</h3>
+<p class="small">Trailer = FREE for everyone. Full Movie = only after you confirm payment. Files go to Cloudinary (raof0tgy / ee_vencasts).</p>
+<input id="vcAdminName" placeholder="Movie Title *">
+<input id="vcAdminPrice" type="number" placeholder="Rent Price UGX * e.g. 5000">
+<input id="vcAdminDesc" placeholder="Description / Story">
+<input id="vcAdminAuthor" placeholder="Director / Creator">
+<input id="vcAdminPages" placeholder="Duration e.g. 1h 45m">
+<label>🖼️ Poster Image *</label><input id="vcPosterFile" type="file" accept="image/*">
+<label>🎬 Free Trailer - Short Video *</label><input id="vcTrailerFile" type="file" accept="video/*">
+<label>🎥 Full Movie - Paid Video * (keep page open, big files take time)</label><input id="vcFullFile" type="file" accept="video/*">
+<p class="small" id="vcUploadMsg"></p>
+<button onclick="uploadVencastMovie()">☁️ Upload to Cloudinary & Save Movie</button>
+</div>
+<div class="subCard" style="background:#fff3e0;border-color:#ffcc80">
+<h3>💰 Vencasts Payment Requests - Confirm to Unlock</h3>
+<p class="small">Client pays with their logged-in phone number → sends Txn ID → You confirm here → They can Watch + Download.</p>
+<button onclick="loadVencastPayments()">🔄 Refresh Payments</button>
+<div id="vcPaymentsList">Loading...</div>
+</div>
+<div class="subCard"><h3>➕ Add New Vencast - 4 Pics + Video (Old Link Method - Still Works)</h3><input id="vcName" placeholder="Movie / Video Title *"><input id="vcImage" placeholder="📸 Image 1 - Main Pic *"><input id="vcImage2" placeholder="📸 Image 2"><input id="vcImage3" placeholder="📸 Image 3"><input id="vcImage4" placeholder="📸 Image 4"><input id="vcVideo" placeholder="🎬 Video URL (Optional)"><input id="vcPrice" type="number" placeholder="Price (UGX)"><input id="vcDesc" placeholder="Description"><input id="vcAuthor" placeholder="Director / Creator"><input id="vcPages" placeholder="Duration"><button onclick="addSectionProduct('vencasts','vc')">➕ Add to Vencasts</button><p class="small" id="vcMsg"></p></div>
 <div class="subCard"><h3>📋 All Vencasts</h3><div id="vcList">Loading...</div></div></div></div>
+
 <div id="olebooks" class="group"><div class="card"><h2>📚 Ole Books</h2>
 <div class="subCard"><h3>➕ Add New Book - 4 Pics + Video</h3><input id="olName" placeholder="Book Title *"><input id="olImage" placeholder="📸 Image 1 - Main Pic *"><input id="olImage2" placeholder="📸 Image 2"><input id="olImage3" placeholder="📸 Image 3"><input id="olImage4" placeholder="📸 Image 4"><input id="olVideo" placeholder="🎬 Video URL (Optional)"><input id="olPrice" type="number" placeholder="Price (UGX) *"><input id="olDesc" placeholder="Description"><input id="olAuthor" placeholder="Author"><input id="olPublisher" placeholder="Publisher"><input id="olSubject" placeholder="Subject / Class"><input id="olPages" placeholder="Pages"><button onclick="addSectionProduct('olebooks','ol')">➕ Add to Ole Books</button><p class="small" id="olMsg"></p></div>
 <div class="subCard"><h3>📋 All Ole Books</h3><div id="olList">Loading...</div></div></div></div>
@@ -92,8 +116,8 @@ async function addSectionProduct(section,prefix){
   var data={section:section,name:name,image:imgs[0],images:imgs,video:val(prefix+'Video'),price:price,desc:val(prefix+'Desc'),author:val(prefix+'Author'),publisher:val(prefix+'Publisher'),pages:val(prefix+'Pages'),subject:val(prefix+'Subject'),category:val(prefix+'Category')||"all",oldPrice:num(prefix+'OldPrice')||null,wholesale:num(prefix+'Wholesale')||null,colors:val(prefix+'Colors')||"Black",sizes:val(prefix+'Sizes')||"One Size",types:val(prefix+'Types')||"Standard",badge:val(prefix+'Badge'),rating:num(prefix+'Rating')||4.5,sold:num(prefix+'Sold')||0,createdAt:new Date()};
   try{ await db.collection('products').add(data); document.getElementById(prefix+'Msg').innerText="✅ Added with "+imgs.length+" pics"+(val(prefix+'Video')?" + video":"")+"!"; loadAll(); }catch(e){ document.getElementById(prefix+'Msg').innerText="Error: "+e.message; }
 }
-function productRow(doc){ var p=doc.data(); var c=(p.images||[p.image]).length; return '<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;gap:10px;align-items:center"><img src="'+(p.image||'')+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>'+p.name+'</b><br><small>'+p.section+' | 📸 '+c+' pics'+(p.video?' + 🎬 Video':'')+' | UGX '+(p.price||0).toLocaleString()+'</small></div><button onclick="delProduct(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }
-async function loadAll(){ loadSettings(); loadFlash(); loadSectionLists(); loadTrips(); loadOrders(); loadStats(); }
+function productRow(doc){ var p=doc.data(); var c=(p.images||[p.image]).length; return '<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;gap:10px;align-items:center"><img src="'+(p.image||'')+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>'+p.name+'</b><br><small>'+p.section+' | 📸 '+c+' pics'+(p.video?' + 🎬 Video':'')+(p.trailer?' + 🎬 Trailer':'')+(p.fullVideo?' + 🎥 Full Movie':'')+' | UGX '+(p.price||0).toLocaleString()+'</small></div><button onclick="delProduct(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }
+async function loadAll(){ loadSettings(); loadFlash(); loadSectionLists(); loadTrips(); loadOrders(); loadStats(); loadVencastPayments(); }
 async function loadSectionLists(){ var map={ 'ee-shop':'eeList','xposits':'xpList','vencasts':'vcList','olebooks':'olList','agrofarm':'agList' }; for(var sec in map){ try{ var s=await db.collection('products').where('section','==',sec).orderBy('createdAt','desc').get(); var h=""; s.forEach(function(doc){ h+=productRow(doc); }); document.getElementById(map[sec]).innerHTML=h||"No products yet."; }catch(e){ document.getElementById(map[sec]).innerHTML="No products yet."; } } }
 async function delProduct(id){ if(!confirm("Delete?")) return; await db.collection('products').doc(id).delete(); loadAll(); }
 async function addTrip(){ var imgs=[val('tImage'),val('tImage2'),val('tImage3'),val('tImage4')].filter(function(x){return x!=""}); var t={title:val('tTitle'),image:imgs[0]||"",images:imgs,video:val('tVideo'),price:num('tPrice'),desc:val('tDesc'),date:val('tDate'),createdAt:new Date()}; if(!t.title||!imgs.length){ document.getElementById('tMsg').innerText="❌ Trip title + at least Image 1 required"; return; } await db.collection('trips').add(t); document.getElementById('tMsg').innerText="✅ Trip added with "+imgs.length+" pics!"; loadAll(); }
@@ -105,4 +129,41 @@ async function saveSettings(){ try{ await db.collection('settings').doc('main').
 async function saveFlash(){ var v=val('flashEnd'); if(!v){ document.getElementById('flashMsg').innerText="❌ Pick a date + time"; return; } await db.collection('settings').doc('main').set({flashEnd:new Date(v).getTime()},{merge:true}); document.getElementById('flashMsg').innerText="✅ Flash ends at: "+new Date(v).toLocaleString(); }
 async function loadFlash(){ try{ var d=await db.collection('settings').doc('main').get(); if(d.exists&&d.data().flashEnd){ var dt=new Date(d.data().flashEnd); document.getElementById('flashEnd').value=dt.toISOString().slice(0,16); document.getElementById('flashMsg').innerText="Current end: "+dt.toLocaleString(); } }catch(e){} }
 async function loadSettings(){ try{ var d=await db.collection('settings').doc('main').get(); if(!d.exists) return; var s=d.data(); document.getElementById('sEmail').value=s.email||""; document.getElementById('sPass').value=s.pass||""; document.getElementById('sSite').value=s.site||""; document.getElementById('sWhats').value=s.whatsapp||""; document.getElementById('sMomo').value=s.momo||""; document.getElementById('sCode').value=s.code||""; document.getElementById('sName').value=s.name||""; document.getElementById('sPhone').value=s.phone||""; if(s.pass) savedPass=s.pass; }catch(e){} }
+
+// ===== VENCASTS CLOUDINARY + PAYMENTS - NEW =====
+var CLOUD_NAME='raof0tgy'; var CLOUD_PRESET='ee_vencasts';
+async function uploadToCloudinary(file, type){
+  var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',CLOUD_PRESET);
+  var url='https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/'+(type==='image'?'image':'video')+'/upload';
+  var r=await fetch(url,{method:'POST',body:fd}); var j=await r.json(); if(!j.secure_url) throw new Error(j.error?j.error.message:'Upload failed'); return j.secure_url;
+}
+async function uploadVencastMovie(){
+  var name=val('vcAdminName'); var price=num('vcAdminPrice'); var desc=val('vcAdminDesc');
+  var poster=document.getElementById('vcPosterFile').files[0];
+  var trailer=document.getElementById('vcTrailerFile').files[0];
+  var full=document.getElementById('vcFullFile').files[0];
+  if(!name||!price||!poster||!trailer||!full){ alert('❌ Fill Title + Price + Poster + Trailer + Full Movie'); return; }
+  try{
+    document.getElementById('vcUploadMsg').innerText='⏳ Uploading Poster...';
+    var posterUrl=await uploadToCloudinary(poster,'image');
+    document.getElementById('vcUploadMsg').innerText='⏳ Uploading Trailer... keep page open';
+    var trailerUrl=await uploadToCloudinary(trailer,'video');
+    document.getElementById('vcUploadMsg').innerText='⏳ Uploading Full Movie... big file, keep page open, do NOT close...';
+    var fullUrl=await uploadToCloudinary(full,'video');
+    await db.collection('products').add({section:'vencasts',name:name,price:price,desc:desc,author:val('vcAdminAuthor'),pages:val('vcAdminPages'),image:posterUrl,images:[posterUrl],trailer:trailerUrl,fullVideo:fullUrl,video:trailerUrl,createdAt:new Date()});
+    document.getElementById('vcUploadMsg').innerText='✅ Movie Saved! Trailer + Full Movie on Cloudinary.';
+    alert('✅ Movie uploaded!'); loadAll();
+  }catch(e){ document.getElementById('vcUploadMsg').innerText='❌ '+e.message; }
+}
+async function loadVencastPayments(){
+  try{
+    var s=await db.collection('vencasts_access').orderBy('createdAt','desc').limit(50).get();
+    var h=''; var pending=0;
+    s.forEach(function(doc){ var a=doc.data(); if(a.status==='pending') pending++; h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(a.movieName||'')+'</b> - UGX '+(a.price||0).toLocaleString()+'<br>📱 '+a.phone+' ('+(a.name||'')+')<br>Txn: <b>'+(a.txnId||'')+'</b> • Status: <b>'+a.status+'</b><br>'+(a.status==='pending'?'<button onclick="confirmVencastPay(\''+doc.id+'\')" style="background:green;width:auto">✅ Confirm & Unlock</button> <button onclick="rejectVencastPay(\''+doc.id+'\')" style="background:#d32f2f;width:auto">❌ Reject</button>':'')+'</div>'; });
+    var el=document.getElementById('vcPaymentsList'); if(el) el.innerHTML=h||'No payment requests yet.';
+    var pc=document.getElementById('vcPendingCount'); if(pc) pc.innerHTML=pending?('🔔 <b>'+pending+'</b> payment(s) waiting for confirmation'):'No pending payments.';
+  }catch(e){ var el2=document.getElementById('vcPaymentsList'); if(el2) el2.innerHTML='No requests yet.'; }
+}
+async function confirmVencastPay(id){ await db.collection('vencasts_access').doc(id).update({status:'approved'}); alert('✅ Unlocked for client! Client can now Watch + Download.'); loadVencastPayments(); }
+async function rejectVencastPay(id){ if(!confirm('Reject this payment?')) return; await db.collection('vencasts_access').doc(id).update({status:'rejected'}); loadVencastPayments(); }
 </script></body></html>
