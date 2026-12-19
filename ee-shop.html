@@ -39,7 +39,16 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 <a href="index.html">🏠 Home</a><a href="ee-shop.html" class="active">🏪 EE Shop</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="my-orders.html">📦 My Orders</a></div>
 <header><h1>EE <span class="gold">SHOP</span></h1><p>🏪 EE Online store is here For You • Same Day Delivery in Kampala</p></header>
 
-<div style="background:#ff5722;color:#fff;margin:10px;border-radius:12px;padding:12px;text-align:center"><b>⚡ FLASH DEALS - Today Only!</b><br><small>Up to 50% OFF • Pay Half Now, Half on Delivery • MoMo 27554906</small><br><b id="flashTimer">Ends in 3:13:59:59</b></div>
+<div style="background:#ff5722;color:#fff;margin:10px;border-radius:12px;padding:14px;text-align:center">
+<b>⚡ FLASH DEALS - Today Only!</b><br><small>Up to 50% OFF • Pay Half Now, Half on Delivery • MoMo 27554906</small><br><br>
+<div style="display:flex;justify-content:center;gap:8px">
+<div style="background:#fff;color:#000;border-radius:10px;padding:8px 10px;min-width:60px"><b id="fD" style="font-size:22px">00</b><br><small>DAYS</small></div>
+<div style="background:#fff;color:#000;border-radius:10px;padding:8px 10px;min-width:60px"><b id="fH" style="font-size:22px">00</b><br><small>HOURS</small></div>
+<div style="background:#fff;color:#000;border-radius:10px;padding:8px 10px;min-width:60px"><b id="fM" style="font-size:22px">00</b><br><small>MINUTES</small></div>
+<div style="background:#fff;color:#000;border-radius:10px;padding:8px 10px;min-width:60px"><b id="fS" style="font-size:22px">00</b><br><small>SECONDS</small></div>
+</div>
+<p style="font-size:12px;margin:6px 0 0" id="flashMsg2">Ends soon...</p>
+</div>
 
 <div id="shopWrap">
 <!-- SIDEBAR - TAP TO ENLARGE -->
@@ -194,4 +203,28 @@ function buyNow(){ confirmAdd(); }
 // Flash timer
 var t=7*3600+59*60+59; setInterval(function(){ t--; if(t<0) t=7*3600; var h=Math.floor(t/3600), m=Math.floor((t%3600)/60), s=t%60; document.getElementById('flashTimer').innerText="Ends in "+String(h).padStart(2,'0')+":"+String(m).padStart(2,'0')+":"+String(s).padStart(2,'0'); },1000);
 updateCartCount(); load();
+var flashEndTime = 0;
+async function loadFlashTimer(){
+  try{
+    var d=await db.collection('settings').doc('main').get();
+    if(d.exists && d.data().flashEnd){ flashEndTime=d.data().flashEnd; }
+    else{ var now=new Date(); now.setHours(23,59,59,0); flashEndTime=now.getTime(); }
+  }catch(e){ var now=new Date(); now.setHours(23,59,59,0); flashEndTime=now.getTime(); }
+}
+function tickFlash(){
+  if(!flashEndTime) return;
+  var diff = flashEndTime - Date.now();
+  if(diff<=0){ document.getElementById('fD').innerText="00"; document.getElementById('fH').innerText="00"; document.getElementById('fM').innerText="00"; document.getElementById('fS').innerText="00"; document.getElementById('flashMsg2').innerText="⚡ Flash Deals Ended - New Deals Coming Soon!"; return; }
+  var d=Math.floor(diff/86400000);
+  var h=Math.floor(diff%86400000/3600000);
+  var m=Math.floor(diff%3600000/60000);
+  var s=Math.floor(diff%60000/1000);
+  document.getElementById('fD').innerText=String(d).padStart(2,'0');
+  document.getElementById('fH').innerText=String(h).padStart(2,'0');
+  document.getElementById('fM').innerText=String(m).padStart(2,'0');
+  document.getElementById('fS').innerText=String(s).padStart(2,'0');
+  document.getElementById('flashMsg2').innerText="Ends on: "+new Date(flashEndTime).toLocaleString();
+}
+loadFlashTimer();
+setInterval(tickFlash,1000);
 </script></body></html>
