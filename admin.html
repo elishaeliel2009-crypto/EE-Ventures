@@ -27,6 +27,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <button onclick="showGroup('eeshop',this)">🏪 EE Shop</button>
 <button onclick="showGroup('xposits',this)">🛍️ Xposits</button>
 <button onclick="showGroup('vencasts',this)">🎬 Vencasts</button>
+<button onclick="showGroup('vcClients',this)">👥 Vencasts Clients</button>
 <button onclick="showGroup('olebooks',this)">📚 Ole Books</button>
 <button onclick="showGroup('agrofarm',this)">🌾 Agrofarm</button>
 <button onclick="showGroup('travels',this)">✈️ Travels / Trips</button>
@@ -34,7 +35,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <button onclick="showGroup('settings',this)">⚙️ Settings</button>
 </div>
 <div id="dash" class="group active">
-<div class="statGrid"><div class="stat"><b id="statProd">0</b><small>Products</small></div><div class="stat"><b id="statTrip">0</b><small>Trips</small></div><div class="stat"><b id="statOrder">0</b><small>Orders</small></div><div class="stat"><b id="statBook">0</b><small>Bookings</small></div></div>
+<div class="statGrid"><div class="stat"><b id="statProd">0</b><small>Products</small></div><div class="stat"><b id="statTrip">0</b><small>Trips</small></div><div class="stat"><b id="statOrder">0</b><small>Orders</small></div><div class="stat"><b id="statBook">0</b><small>Bookings</small></div><div class="stat"><b id="statVcActive">0</b><small>Active Vencasts Subs</small></div><div class="stat"><b id="statVcExpired">0</b><small>Expired Vencasts</small></div></div>
 <div class="card"><h2>🔔 Notifications</h2><div id="notifList">Loading...</div></div>
 <div class="card"><h2>⚡ Flash Deals Timer</h2><p class="small">Pick when Flash Deals end. EE Shop counts down Days : Hours : Minutes : Seconds.</p><input id="flashEnd" type="datetime-local"><button onclick="saveFlash()">⏰ Save Flash End Time</button><p class="small" id="flashMsg"></p></div>
 <div class="card"><h2>🎬 Vencasts Payments Waiting</h2><p class="small">Go to Vencasts tab to confirm payments.</p><div id="vcPendingCount">Loading...</div><button onclick="showGroup('vencasts',document.querySelectorAll('.adminTabs button')[3])">Go to Vencasts Payments →</button></div>
@@ -56,13 +57,13 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <div class="subCard"><h3>➕ Add New Xposits Product - 4 Pics + Video</h3><input id="xpName" placeholder="Product / Book Name *"><input id="xpImage" placeholder="📸 Image 1 - Main Pic *"><input id="xpImage2" placeholder="📸 Image 2"><input id="xpImage3" placeholder="📸 Image 3"><input id="xpImage4" placeholder="📸 Image 4"><input id="xpVideo" placeholder="🎬 Video URL (Optional)"><input id="xpPrice" type="number" placeholder="Price (UGX) *"><input id="xpDesc" placeholder="Description"><input id="xpAuthor" placeholder="Author / Brand"><input id="xpPublisher" placeholder="Publisher"><input id="xpPages" placeholder="Pages / Duration"><button onclick="addSectionProduct('xposits','xp')">➕ Add to Xposits</button><p class="small" id="xpMsg"></p></div>
 <div class="subCard"><h3>📋 All Xposits Products</h3><div id="xpList">Loading...</div></div></div></div>
 
-<!-- VENCASTS - YOUR OLD + NEW CLOUDINARY + PAYMENTS -->
 <div id="vencasts" class="group"><div class="card"><h2>🎬 Vencasts</h2>
 <div class="subCard" style="background:#e3f2fd;border-color:#90caf9">
 <h3>☁️ Upload New Movie to Cloudinary - Poster + Trailer + Full Movie</h3>
-<p class="small">Trailer = FREE for everyone. Full Movie = only after you confirm payment. Files go to Cloudinary (raof0tgy / ee_vencasts).</p>
+<p class="small">Trailer = FREE. Full Movie = only after you confirm payment. <b>Premium = Watch + Download. Family = Watch Only (no download).</b></p>
 <input id="vcAdminName" placeholder="Movie Title *">
-<input id="vcAdminPrice" type="number" placeholder="Rent Price UGX * e.g. 5000">
+<div style="display:flex;gap:8px"><input id="vcAdminPricePremium" type="number" placeholder="💎 Premium Price UGX * e.g. 10000"><input id="vcAdminPriceFamily" type="number" placeholder="👨‍👩‍👧 Family Price UGX * e.g. 5000"></div>
+<div style="display:flex;gap:8px"><input id="vcAdminDaysPremium" type="number" value="30" placeholder="Premium Days"><input id="vcAdminDaysFamily" type="number" value="7" placeholder="Family Days"></div>
 <input id="vcAdminDesc" placeholder="Description / Story">
 <input id="vcAdminAuthor" placeholder="Director / Creator">
 <input id="vcAdminPages" placeholder="Duration e.g. 1h 45m">
@@ -74,12 +75,20 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 </div>
 <div class="subCard" style="background:#fff3e0;border-color:#ffcc80">
 <h3>💰 Vencasts Payment Requests - Confirm to Unlock</h3>
-<p class="small">Client pays with their logged-in phone number → sends Txn ID → You confirm here → They can Watch + Download.</p>
+<p class="small">Pick package when confirming. It sets expiry automatically.</p>
 <button onclick="loadVencastPayments()">🔄 Refresh Payments</button>
 <div id="vcPaymentsList">Loading...</div>
 </div>
 <div class="subCard"><h3>➕ Add New Vencast - 4 Pics + Video (Old Link Method - Still Works)</h3><input id="vcName" placeholder="Movie / Video Title *"><input id="vcImage" placeholder="📸 Image 1 - Main Pic *"><input id="vcImage2" placeholder="📸 Image 2"><input id="vcImage3" placeholder="📸 Image 3"><input id="vcImage4" placeholder="📸 Image 4"><input id="vcVideo" placeholder="🎬 Video URL (Optional)"><input id="vcPrice" type="number" placeholder="Price (UGX)"><input id="vcDesc" placeholder="Description"><input id="vcAuthor" placeholder="Director / Creator"><input id="vcPages" placeholder="Duration"><button onclick="addSectionProduct('vencasts','vc')">➕ Add to Vencasts</button><p class="small" id="vcMsg"></p></div>
-<div class="subCard"><h3>📋 All Vencasts</h3><div id="vcList">Loading...</div></div></div></div>
+<div class="subCard"><h3>📋 All Vencasts - Delete Movie Here</h3><div id="vcList">Loading...</div></div></div></div>
+
+<!-- NEW: VENCASTS CLIENTS -->
+<div id="vcClients" class="group"><div class="card"><h2>👥 Vencasts Clients - All Subscriptions</h2>
+<p class="small">Filter by package / status. Countdown updates live. Expired = no access. You can Extend, Revoke or Delete a subscription. Delete Movie also removes its subscriptions.</p>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><select id="vcFilterPackage" onchange="loadVencastClients()"><option value="">All Packages</option><option value="premium">💎 Premium</option><option value="family">👨‍👩‍👧 Family</option></select><select id="vcFilterStatus" onchange="loadVencastClients()"><option value="">All Status</option><option value="approved">✅ Active</option><option value="pending">⏳ Pending</option><option value="expired">❌ Expired</option><option value="rejected">🚫 Rejected</option></select><input id="vcSearchPhone" placeholder="Search phone / name / movie" oninput="loadVencastClients()"></div>
+<button onclick="loadVencastClients()">🔄 Refresh Clients</button>
+<button onclick="autoExpireVencasts()" style="background:#ff9800;width:auto">⏰ Check & Expire Now</button>
+<div id="vcClientsList">Loading...</div></div></div>
 
 <div id="olebooks" class="group"><div class="card"><h2>📚 Ole Books</h2>
 <div class="subCard"><h3>➕ Add New Book - 4 Pics + Video</h3><input id="olName" placeholder="Book Title *"><input id="olImage" placeholder="📸 Image 1 - Main Pic *"><input id="olImage2" placeholder="📸 Image 2"><input id="olImage3" placeholder="📸 Image 3"><input id="olImage4" placeholder="📸 Image 4"><input id="olVideo" placeholder="🎬 Video URL (Optional)"><input id="olPrice" type="number" placeholder="Price (UGX) *"><input id="olDesc" placeholder="Description"><input id="olAuthor" placeholder="Author"><input id="olPublisher" placeholder="Publisher"><input id="olSubject" placeholder="Subject / Class"><input id="olPages" placeholder="Pages"><button onclick="addSectionProduct('olebooks','ol')">➕ Add to Ole Books</button><p class="small" id="olMsg"></p></div>
@@ -116,33 +125,36 @@ async function addSectionProduct(section,prefix){
   var data={section:section,name:name,image:imgs[0],images:imgs,video:val(prefix+'Video'),price:price,desc:val(prefix+'Desc'),author:val(prefix+'Author'),publisher:val(prefix+'Publisher'),pages:val(prefix+'Pages'),subject:val(prefix+'Subject'),category:val(prefix+'Category')||"all",oldPrice:num(prefix+'OldPrice')||null,wholesale:num(prefix+'Wholesale')||null,colors:val(prefix+'Colors')||"Black",sizes:val(prefix+'Sizes')||"One Size",types:val(prefix+'Types')||"Standard",badge:val(prefix+'Badge'),rating:num(prefix+'Rating')||4.5,sold:num(prefix+'Sold')||0,createdAt:new Date()};
   try{ await db.collection('products').add(data); document.getElementById(prefix+'Msg').innerText="✅ Added with "+imgs.length+" pics"+(val(prefix+'Video')?" + video":"")+"!"; loadAll(); }catch(e){ document.getElementById(prefix+'Msg').innerText="Error: "+e.message; }
 }
-function productRow(doc){ var p=doc.data(); var c=(p.images||[p.image]).length; return '<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;gap:10px;align-items:center"><img src="'+(p.image||'')+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>'+p.name+'</b><br><small>'+p.section+' | 📸 '+c+' pics'+(p.video?' + 🎬 Video':'')+(p.trailer?' + 🎬 Trailer':'')+(p.fullVideo?' + 🎥 Full Movie':'')+' | UGX '+(p.price||0).toLocaleString()+'</small></div><button onclick="delProduct(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }
-async function loadAll(){ loadSettings(); loadFlash(); loadSectionLists(); loadTrips(); loadOrders(); loadStats(); loadVencastPayments(); }
+function productRow(doc){ var p=doc.data(); var c=(p.images||[p.image]).length; var isVc=p.section==='vencasts'; var priceTxt=p.pricePremium?('💎 '+(p.pricePremium||0).toLocaleString()+' | 👨‍👩‍👧 '+(p.priceFamily||0).toLocaleString()):('UGX '+(p.price||0).toLocaleString()); return '<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;gap:10px;align-items:center"><img src="'+(p.image||'')+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>'+p.name+'</b><br><small>'+p.section+' | 📸 '+c+' pics'+(p.video?' + 🎬 Video':'')+(p.trailer?' + 🎬 Trailer':'')+(p.fullVideo?' + 🎥 Full Movie':'')+' | '+priceTxt+'</small></div><button onclick="delProduct(\''+doc.id+'\','+(isVc?'true':'false')+')" style="background:#d32f2f;width:auto">🗑️ Delete</button></div>'; }
+async function loadAll(){ loadSettings(); loadFlash(); loadSectionLists(); loadTrips(); loadOrders(); loadStats(); loadVencastPayments(); loadVencastClients(); }
 async function loadSectionLists(){ var map={ 'ee-shop':'eeList','xposits':'xpList','vencasts':'vcList','olebooks':'olList','agrofarm':'agList' }; for(var sec in map){ try{ var s=await db.collection('products').where('section','==',sec).orderBy('createdAt','desc').get(); var h=""; s.forEach(function(doc){ h+=productRow(doc); }); document.getElementById(map[sec]).innerHTML=h||"No products yet."; }catch(e){ document.getElementById(map[sec]).innerHTML="No products yet."; } } }
-async function delProduct(id){ if(!confirm("Delete?")) return; await db.collection('products').doc(id).delete(); loadAll(); }
+async function delProduct(id,isVc){ if(!confirm("Delete this product?"+(isVc?"\n\n⚠️ This will also DELETE all subscriptions for this movie (clients will lose access).":""))) return; await db.collection('products').doc(id).delete(); if(isVc){ try{ var s=await db.collection('vencasts_access').where('movieId','==',id).get(); for(var d of s.docs){ await db.collection('vencasts_access').doc(d.id).delete(); } }catch(e){} } loadAll(); }
 async function addTrip(){ var imgs=[val('tImage'),val('tImage2'),val('tImage3'),val('tImage4')].filter(function(x){return x!=""}); var t={title:val('tTitle'),image:imgs[0]||"",images:imgs,video:val('tVideo'),price:num('tPrice'),desc:val('tDesc'),date:val('tDate'),createdAt:new Date()}; if(!t.title||!imgs.length){ document.getElementById('tMsg').innerText="❌ Trip title + at least Image 1 required"; return; } await db.collection('trips').add(t); document.getElementById('tMsg').innerText="✅ Trip added with "+imgs.length+" pics!"; loadAll(); }
 async function loadTrips(){ try{ var s=await db.collection('trips').orderBy('createdAt','desc').get(); var h=""; s.forEach(function(doc){ var p=doc.data(); var c=(p.images||[p.image]).length; h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;gap:10px;align-items:center"><img src="'+(p.image||'')+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>'+p.title+'</b><br><small>📸 '+c+' pics'+(p.video?' + 🎬 Video':'')+' | UGX '+(p.price||0).toLocaleString()+'</small></div><button onclick="delTrip(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }); document.getElementById('tripList').innerHTML=h||"No trips yet."; }catch(e){ document.getElementById('tripList').innerHTML="No trips yet."; } }
 async function delTrip(id){ if(!confirm("Delete trip?")) return; await db.collection('trips').doc(id).delete(); loadAll(); }
 async function loadOrders(){ try{ var s=await db.collection('orders').orderBy('createdAt','desc').limit(50).get(); var oh="",bh="",th=""; var count=0; s.forEach(function(doc){ var o=doc.data(); count++; var row='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(o.name||o.customer||'Customer')+'</b> - '+(o.phone||'')+'<br><small>'+(o.items?o.items.map(function(i){return i.name+' x'+i.qty}).join(', '):(o.trip||o.title||''))+' | Total: UGX '+(o.total||o.price||0).toLocaleString()+'</small></div>'; oh+=row; if((o.type||'').toLowerCase().includes('trip')||o.trip){ bh+=row; th+=row; } }); document.getElementById('orderList').innerHTML=oh||"No orders yet."; document.getElementById('bookingList').innerHTML=bh||"No bookings yet."; document.getElementById('tripBookings').innerHTML=th||"No trip bookings yet."; document.getElementById('notifList').innerHTML=count?("🔔 You have <b>"+count+"</b> new order(s)/booking(s)."):"No new notifications."; }catch(e){ document.getElementById('orderList').innerHTML="No orders yet."; document.getElementById('bookingList').innerHTML="No bookings yet."; document.getElementById('tripBookings').innerHTML="No trip bookings yet."; } }
-async function loadStats(){ try{ var p=await db.collection('products').get(); document.getElementById('statProd').innerText=p.size; }catch(e){} try{ var t=await db.collection('trips').get(); document.getElementById('statTrip').innerText=t.size; }catch(e){} try{ var o=await db.collection('orders').get(); document.getElementById('statOrder').innerText=o.size; var bc=0; o.forEach(function(doc){ var d=doc.data(); if((d.type||'').toLowerCase().includes('trip')||d.trip) bc++; }); document.getElementById('statBook').innerText=bc; }catch(e){} }
+async function loadStats(){ try{ var p=await db.collection('products').get(); document.getElementById('statProd').innerText=p.size; }catch(e){} try{ var t=await db.collection('trips').get(); document.getElementById('statTrip').innerText=t.size; }catch(e){} try{ var o=await db.collection('orders').get(); document.getElementById('statOrder').innerText=o.size; var bc=0; o.forEach(function(doc){ var d=doc.data(); if((d.type||'').toLowerCase().includes('trip')||d.trip) bc++; }); document.getElementById('statBook').innerText=bc; }catch(e){} try{ var v=await db.collection('vencasts_access').get(); var act=0,exp=0; var now=Date.now(); v.forEach(function(doc){ var a=doc.data(); var expAt=a.expiresAt?a.expiresAt.toMillis? a.expiresAt.toMillis(): new Date(a.expiresAt).getTime():0; if(a.status==='approved'&&expAt>now) act++; if(a.status==='expired'||(a.status==='approved'&&expAt&&expAt<=now)) exp++; }); var e1=document.getElementById('statVcActive'); if(e1)e1.innerText=act; var e2=document.getElementById('statVcExpired'); if(e2)e2.innerText=exp; }catch(e){} }
 async function saveSettings(){ try{ await db.collection('settings').doc('main').set({email:val('sEmail'),pass:val('sPass'),site:val('sSite'),whatsapp:val('sWhats'),momo:val('sMomo'),code:val('sCode'),name:val('sName'),phone:val('sPhone')},{merge:true}); document.getElementById('sMsg').innerText="✅ Settings saved!"; savedPass=val('sPass'); }catch(e){ document.getElementById('sMsg').innerText="Error: "+e.message; } }
 async function saveFlash(){ var v=val('flashEnd'); if(!v){ document.getElementById('flashMsg').innerText="❌ Pick a date + time"; return; } await db.collection('settings').doc('main').set({flashEnd:new Date(v).getTime()},{merge:true}); document.getElementById('flashMsg').innerText="✅ Flash ends at: "+new Date(v).toLocaleString(); }
 async function loadFlash(){ try{ var d=await db.collection('settings').doc('main').get(); if(d.exists&&d.data().flashEnd){ var dt=new Date(d.data().flashEnd); document.getElementById('flashEnd').value=dt.toISOString().slice(0,16); document.getElementById('flashMsg').innerText="Current end: "+dt.toLocaleString(); } }catch(e){} }
 async function loadSettings(){ try{ var d=await db.collection('settings').doc('main').get(); if(!d.exists) return; var s=d.data(); document.getElementById('sEmail').value=s.email||""; document.getElementById('sPass').value=s.pass||""; document.getElementById('sSite').value=s.site||""; document.getElementById('sWhats').value=s.whatsapp||""; document.getElementById('sMomo').value=s.momo||""; document.getElementById('sCode').value=s.code||""; document.getElementById('sName').value=s.name||""; document.getElementById('sPhone').value=s.phone||""; if(s.pass) savedPass=s.pass; }catch(e){} }
 
-// ===== VENCASTS CLOUDINARY + PAYMENTS - NEW =====
+// ===== VENCASTS CLOUDINARY + PACKAGES + CLIENTS =====
 var CLOUD_NAME='raof0tgy'; var CLOUD_PRESET='ee_vencasts';
+var vcClientsCache=[];
+function vcTimeLeft(expMs){ if(!expMs) return '—'; var diff=expMs-Date.now(); if(diff<=0) return '❌ EXPIRED'; var d=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); var s=Math.floor(diff%60000/1000); return '⏳ '+d+'d '+h+'h '+m+'m '+s+'s left'; }
+function vcToMs(t){ if(!t) return 0; if(t.toMillis) return t.toMillis(); if(t.seconds) return t.seconds*1000; return new Date(t).getTime(); }
 async function uploadToCloudinary(file, type){
   var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',CLOUD_PRESET);
   var url='https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/'+(type==='image'?'image':'video')+'/upload';
   var r=await fetch(url,{method:'POST',body:fd}); var j=await r.json(); if(!j.secure_url) throw new Error(j.error?j.error.message:'Upload failed'); return j.secure_url;
 }
 async function uploadVencastMovie(){
-  var name=val('vcAdminName'); var price=num('vcAdminPrice'); var desc=val('vcAdminDesc');
+  var name=val('vcAdminName'); var pp=num('vcAdminPricePremium'); var pf=num('vcAdminPriceFamily'); var desc=val('vcAdminDesc');
   var poster=document.getElementById('vcPosterFile').files[0];
   var trailer=document.getElementById('vcTrailerFile').files[0];
   var full=document.getElementById('vcFullFile').files[0];
-  if(!name||!price||!poster||!trailer||!full){ alert('❌ Fill Title + Price + Poster + Trailer + Full Movie'); return; }
+  if(!name||!pp||!pf||!poster||!trailer||!full){ alert('❌ Fill Title + Premium Price + Family Price + Poster + Trailer + Full Movie'); return; }
   try{
     document.getElementById('vcUploadMsg').innerText='⏳ Uploading Poster...';
     var posterUrl=await uploadToCloudinary(poster,'image');
@@ -150,8 +162,8 @@ async function uploadVencastMovie(){
     var trailerUrl=await uploadToCloudinary(trailer,'video');
     document.getElementById('vcUploadMsg').innerText='⏳ Uploading Full Movie... big file, keep page open, do NOT close...';
     var fullUrl=await uploadToCloudinary(full,'video');
-    await db.collection('products').add({section:'vencasts',name:name,price:price,desc:desc,author:val('vcAdminAuthor'),pages:val('vcAdminPages'),image:posterUrl,images:[posterUrl],trailer:trailerUrl,fullVideo:fullUrl,video:trailerUrl,createdAt:new Date()});
-    document.getElementById('vcUploadMsg').innerText='✅ Movie Saved! Trailer + Full Movie on Cloudinary.';
+    await db.collection('products').add({section:'vencasts',name:name,price:pp,pricePremium:pp,priceFamily:pf,daysPremium:num('vcAdminDaysPremium')||30,daysFamily:num('vcAdminDaysFamily')||7,desc:desc,author:val('vcAdminAuthor'),pages:val('vcAdminPages'),image:posterUrl,images:[posterUrl],trailer:trailerUrl,fullVideo:fullUrl,video:trailerUrl,createdAt:new Date()});
+    document.getElementById('vcUploadMsg').innerText='✅ Movie Saved! Premium + Family prices set.';
     alert('✅ Movie uploaded!'); loadAll();
   }catch(e){ document.getElementById('vcUploadMsg').innerText='❌ '+e.message; }
 }
@@ -159,11 +171,47 @@ async function loadVencastPayments(){
   try{
     var s=await db.collection('vencasts_access').orderBy('createdAt','desc').limit(50).get();
     var h=''; var pending=0;
-    s.forEach(function(doc){ var a=doc.data(); if(a.status==='pending') pending++; h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(a.movieName||'')+'</b> - UGX '+(a.price||0).toLocaleString()+'<br>📱 '+a.phone+' ('+(a.name||'')+')<br>Txn: <b>'+(a.txnId||'')+'</b> • Status: <b>'+a.status+'</b><br>'+(a.status==='pending'?'<button onclick="confirmVencastPay(\''+doc.id+'\')" style="background:green;width:auto">✅ Confirm & Unlock</button> <button onclick="rejectVencastPay(\''+doc.id+'\')" style="background:#d32f2f;width:auto">❌ Reject</button>':'')+'</div>'; });
+    s.forEach(function(doc){ var a=doc.data(); if(a.status==='pending') pending++; var pkg=a.package||'—'; h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(a.movieName||'')+'</b> - UGX '+(a.price||0).toLocaleString()+'<br>📱 '+a.phone+' ('+(a.name||'')+')<br>Package wanted: <b>'+pkg+'</b> • Txn: <b>'+(a.txnId||'')+'</b> • Status: <b>'+a.status+'</b><br>'+(a.status==='pending'?'<label>Confirm as:</label><select id="pkg_'+doc.id+'" style="width:auto;display:inline-block"><option value="premium">💎 Premium - Watch + Download</option><option value="family">👨‍👩‍👧 Family - Watch Only</option></select> <button onclick="confirmVencastPay(\''+doc.id+'\')" style="background:green;width:auto">✅ Confirm & Unlock</button> <button onclick="rejectVencastPay(\''+doc.id+'\')" style="background:#d32f2f;width:auto">❌ Reject</button>':'')+'</div>'; });
     var el=document.getElementById('vcPaymentsList'); if(el) el.innerHTML=h||'No payment requests yet.';
-    var pc=document.getElementById('vcPendingCount'); if(pc) pc.innerHTML=pending?('🔔 <b>'+pending+'</b> payment(s) waiting for confirmation'):'No pending payments.';
+    var pc=document.getElementById('vcPendingCount'); if(pc) pc.innerHTML=pending?('🔔 <b>'+pending+'</b> payment(s) waiting'):'No pending payments.';
   }catch(e){ var el2=document.getElementById('vcPaymentsList'); if(el2) el2.innerHTML='No requests yet.'; }
 }
-async function confirmVencastPay(id){ await db.collection('vencasts_access').doc(id).update({status:'approved'}); alert('✅ Unlocked for client! Client can now Watch + Download.'); loadVencastPayments(); }
-async function rejectVencastPay(id){ if(!confirm('Reject this payment?')) return; await db.collection('vencasts_access').doc(id).update({status:'rejected'}); loadVencastPayments(); }
+async function confirmVencastPay(id){
+  var sel=document.getElementById('pkg_'+id); var pkg=sel?sel.value:'premium';
+  try{
+    var d=await db.collection('vencasts_access').doc(id).get(); var a=d.data();
+    var days=pkg==='premium'?30:7;
+    // try get days from movie
+    try{ var m=await db.collection('products').doc(a.movieId).get(); if(m.exists){ days=pkg==='premium'?(m.data().daysPremium||30):(m.data().daysFamily||7); } }catch(e){}
+    var exp=new Date(Date.now()+days*86400000);
+    await db.collection('vencasts_access').doc(id).update({status:'approved',package:pkg,canDownload:(pkg==='premium'),approvedAt:new Date(),expiresAt:exp,days:days});
+    alert('✅ Unlocked as '+pkg.toUpperCase()+' for '+days+' days. Expires '+exp.toLocaleString());
+    loadVencastPayments(); loadVencastClients();
+  }catch(e){ alert(e.message); }
+}
+async function rejectVencastPay(id){ if(!confirm('Reject this payment?')) return; await db.collection('vencasts_access').doc(id).update({status:'rejected'}); loadVencastPayments(); loadVencastClients(); }
+async function loadVencastClients(){
+  try{
+    var s=await db.collection('vencasts_access').orderBy('createdAt','desc').limit(100).get();
+    vcClientsCache=[]; s.forEach(function(doc){ var a=doc.data(); a._id=doc.id; vcClientsCache.push(a); });
+    renderVcClients();
+  }catch(e){ document.getElementById('vcClientsList').innerHTML='No clients yet.'; }
+}
+function renderVcClients(){
+  var fp=document.getElementById('vcFilterPackage').value; var fs=document.getElementById('vcFilterStatus').value; var q=(document.getElementById('vcSearchPhone').value||'').toLowerCase();
+  var h=''; var now=Date.now();
+  vcClientsCache.forEach(function(a){
+    var expMs=vcToMs(a.expiresAt); var isExpired=a.status==='approved'&&expMs&&expMs<=now; var effStatus=isExpired?'expired':a.status;
+    if(fp&&a.package!==fp) return; if(fs&&effStatus!==fs) return;
+    if(q&&!( (a.phone||'').toLowerCase().includes(q)||(a.name||'').toLowerCase().includes(q)||(a.movieName||'').toLowerCase().includes(q) )) return;
+    var pkgTxt=a.package==='premium'?'💎 Premium - Watch + Download':a.package==='family'?'👨‍👩‍👧 Family - Watch Only':(a.package||'—');
+    h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(a.movieName||'')+'</b><br>👤 '+(a.name||'')+' • 📱 '+a.phone+'<br>📦 '+pkgTxt+' • Txn: '+(a.txnId||'')+'<br>Status: <b>'+effStatus.toUpperCase()+'</b> • <span data-exp="'+expMs+'">'+vcTimeLeft(expMs)+'</span><br><small>Expires: '+(expMs?new Date(expMs).toLocaleString():'—')+'</small><br><button onclick="extendVcSub(\''+a._id+'\')" style="background:#ff9800;width:auto">➕ Extend +7 Days</button> <button onclick="revokeVcSub(\''+a._id+'\')" style="background:#333;width:auto">🚫 Revoke</button> <button onclick="deleteVcSub(\''+a._id+'\')" style="background:#d32f2f;width:auto">🗑️ Delete</button></div>';
+  });
+  document.getElementById('vcClientsList').innerHTML=h||'No clients match filter.';
+}
+setInterval(function(){ document.querySelectorAll('[data-exp]').forEach(function(el){ var ms=Number(el.getAttribute('data-exp')); if(ms) el.innerText=vcTimeLeft(ms); }); },1000);
+async function extendVcSub(id){ var d=await db.collection('vencasts_access').doc(id).get(); var a=d.data(); var cur=vcToMs(a.expiresAt)||Date.now(); var nexp=new Date(Math.max(cur,Date.now())+7*86400000); await db.collection('vencasts_access').doc(id).update({expiresAt:nexp,status:'approved'}); alert('✅ Extended +7 days. New expiry: '+nexp.toLocaleString()); loadVencastClients(); }
+async function revokeVcSub(id){ if(!confirm('Revoke access now? Client will lose access immediately.')) return; await db.collection('vencasts_access').doc(id).update({status:'expired'}); loadVencastClients(); }
+async function deleteVcSub(id){ if(!confirm('Delete this subscription record?')) return; await db.collection('vencasts_access').doc(id).delete(); loadVencastClients(); }
+async function autoExpireVencasts(){ var s=await db.collection('vencasts_access').where('status','==','approved').get(); var n=0; for(var doc of s.docs){ var a=doc.data(); var exp=vcToMs(a.expiresAt); if(exp&&exp<=Date.now()){ await db.collection('vencasts_access').doc(doc.id).update({status:'expired'}); n++; } } alert('✅ Expired '+n+' subscription(s).'); loadVencastClients(); loadStats(); }
 </script></body></html>
