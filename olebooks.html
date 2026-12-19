@@ -35,7 +35,7 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 <div class="section">
 <div id="aiBox"><h3>🤖 AI Study Tutor - Real AI, Study Only</h3><p style="font-size:13px">Ask ANY study question: e.g. "Explain photosynthesis", "Solve 2x + 5 = 15", "Help me revise Maths S.2" — even if it's not in the book. AI will NOT answer non-study questions.</p>
 <p class="small" id="aiCtx" style="background:#e3f2fd;padding:6px;border-radius:6px">📖 Currently: General Study Tutor</p>
-<div id="aiChat"><div class="msg ai">👋 Hi! I am your real EE Study Tutor (powered by Gemini). Ask me any study question — Maths, Science, English, Luganda, History, Biology, etc.</div></div>
+<div id="aiChat"><div class="msg ai">👋 Hi! I am your real EE Study Tutor . Ask me any study question — Maths, Science, English, Luganda, History, Biology, etc.</div></div>
 <input id="aiInput" placeholder="Type your question... e.g. What is photosynthesis?" onkeydown="if(event.key==='Enter')askAI()">
 <button onclick="askAI()">Ask AI →</button>
 <p class="small">Examples: Solve 2x+5=15 • Explain photosynthesis • Write a composition about my village • Ntegeeza fractions</p></div>
@@ -98,11 +98,11 @@ async function askAI(){
     chat.innerHTML+=`<div class="msg ai">👋 Hi! I am your Study Tutor. Ask me any study question — e.g. "Solve 2x + 5 = 15" or "Explain photosynthesis".</div>`;
     chat.scrollTop=chat.scrollHeight; return;
   }
-  if(!GEMINI_KEY){ chat.innerHTML+=`<div class="msg ai">❌ AI Key not set yet. Admin must add Gemini Key in Admin > Settings.</div>`; return; }
-  let thinking=document.createElement('div'); thinking.className='msg ai'; thinking.innerText='⏳ Real AI is thinking...'; chat.appendChild(thinking); chat.scrollTop=chat.scrollHeight;
+  if(!GEMINI_KEY){ chat.innerHTML+=`<div class="msg ai">❌ AI Key not set yet. Sorry, Elie AI is taking long than usual > Settings.</div>`; return; }
+  let thinking=document.createElement('div'); thinking.className='msg ai'; thinking.innerText='⏳ Elie AI is still thinking...'; chat.appendChild(thinking); chat.scrollTop=chat.scrollHeight;
   try{
     let bookCtx = cur ? ("Student is reading book: "+cur.name+" by "+(cur.author||'')+". Desc: "+(cur.desc||'')) : "No specific book.";
-    let prompt = "You are Ole Books AI Tutor, Uganda. Study tutor for Primary, O-Level, A-Level. Answer ANY study question - Maths, English, Luganda, Science, Biology, Chemistry, Physics, History, Geography, SST, CRE, etc. Even if not in book. STUDY ONLY: If not study (betting, gossip, sex, politics, cheating), refuse politely and say you are study tutor only. Answer simply, step-by-step for Maths. If Luganda, answer Luganda. Do NOT invent fake chapters. Keep short. "+bookCtx+" Question: "+q;
+    let prompt = "You are Ole Books AI Tutor, Uganda. Study only. Answer ANY study question. If not study, refuse politely. Answer short, simple, step-by-step for Maths. Luganda if asked in Luganda. "+bookCtx+" Q: "+q;
     let j=null, lastErr="";
     let models=['gemini-3.8-flash','gemini-2.5-flash','gemini-1.5-flash'];
     for(let mi=0; mi<models.length; mi++){
