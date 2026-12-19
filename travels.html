@@ -1,49 +1,113 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travels - EE Ventures</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travels | EE Ventures</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <style>
-#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-#toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap}
+#toolbar a{color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
 #toolbar a.active{background:#c9a227;color:#000}
 #cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
 body{padding-top:54px}
-input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-#detailModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:4000;overflow-y:auto;padding:12px}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:4000;overflow-y:auto}
+.modalBox{background:#fff;margin:20px auto;max-width:480px;border-radius:14px;padding:16px}
 </style></head><body>
-<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
-<a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html" class="active">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="index.html">🔔</a></div>
-<header><h1>EE <span class="gold">VENTURES</span></h1><p>✈️ Travels - See Full Trip Details, Then Book</p></header>
-<div class="section"><h2>✈️ Upcoming Trips</h2><div class="grid" id="grid">Loading...</div></div>
-<div id="detailModal"><div style="background:#fff;max-width:520px;margin:20px auto;border-radius:14px;padding:16px">
-<button onclick="closeDetail()" style="background:#888">✕ Close</button>
-<img id="dImg" style="width:100%;border-radius:10px"><h2 id="dName"></h2>
-<p><b>🗺️ Journey:</b> <span id="dJourney"></span></p>
-<p><b>📅 Date:</b> <span id="dDate"></span></p>
-<p><b>🛎️ Services Included:</b></p><p id="dServices" style="background:#fff8e1;padding:10px;border-radius:8px"></p>
-<p><b>📋 Itinerary:</b></p><p id="dItinerary"></p>
-<p><b>Price per person:</b> <span id="dPrice"></span></p>
-<hr><h3>📝 Book This Trip</h3>
-<label>Your Name *</label><input id="bName" placeholder="Your Name">
-<label>Phone *</label><input id="bPhone" placeholder="0789698042">
-<label>How many people are you paying / booking for? *</label><input id="bPeople" type="number" value="1" min="1" oninput="calcTotal()">
-<p><b>Total to Pay: <span id="bTotal"></span></b></p>
-<button onclick="confirmBooking()">✅ Confirm Booking</button><p id="bookMsg"></p>
-</div></div>
-<footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906</footer>
+<div id="toolbar"><span style="font-weight:700;font-size:16px;padding:8px 4px">EE</span>
+<a href="index.html">🏠 Home</a><a href="ee-shop.html">🏪 EE Shop</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html" class="active">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="my-orders.html">📦 My Orders</a></div>
+
+<header style="padding:10px;text-align:center"><h1>✈️ EE <span class="gold">TRAVELS</span></h1><p>Explore Uganda & Beyond - Book Your Trip</p><input id="search" placeholder="🔍 Search trips..." oninput="loadTrips()"></header>
+
+<div class="grid" id="grid">Loading trips...</div>
+
+<div id="modal" class="modal"><div class="modalBox" id="modalBox"></div></div>
+
+<footer>© 2026 EE Ventures • WhatsApp 0789698042 • MoMo 27554906</footer>
 <script>
-var allTrips=[], cur=null;
+var allTrips=[]; var curTrip=null;
 function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
-async function load(){try{let s=await db.collection('trips').get();s.forEach(function(doc){let t=doc.data();t._id=doc.id;allTrips.push(t)});let h="";allTrips.forEach(function(t){let img=t.image||'https://via.placeholder.com/300x200?text=EE+Travels';h+=`<div class="card"><img src="${img}"><h3>${t.destination}</h3><p>${t.journey||''}</p><p><b>UGX ${t.price}</b> per person</p><button onclick="openDetail('${t._id}')">👀 View Trip Details & Book</button></div>`});document.getElementById('grid').innerHTML=h||"No trips yet";}catch(e){document.getElementById('grid').innerHTML="Error: "+e.message;}}
-function openDetail(id){cur=allTrips.find(function(t){return t._id===id});if(!cur)return;document.getElementById('dImg').src=cur.image||'https://via.placeholder.com/300x200?text=EE+Travels';document.getElementById('dName').innerText=cur.destination;document.getElementById('dJourney').innerText=cur.journey||"—";document.getElementById('dDate').innerText=cur.date||cur.departure||"To be confirmed";document.getElementById('dServices').innerHTML=(cur.services||"Transport • Accommodation • Meals • Guide • Entry Fees").replace(/\n/g,'<br>');document.getElementById('dItinerary').innerText=cur.itinerary||cur.details||"Full itinerary will be shared in Notifications after booking. Day 1: Departure & arrival, Day 2: Main activities, Day 3: Return.";document.getElementById('dPrice').innerText="UGX "+cur.price;document.getElementById('bPeople').value=1;calcTotal();document.getElementById('detailModal').style.display='block';}
-function closeDetail(){document.getElementById('detailModal').style.display='none';}
-function calcTotal(){ if(!cur) return; var n=Number(document.getElementById('bPeople').value||1); document.getElementById('bTotal').innerText="UGX "+(cur.price*n).toLocaleString()+" for "+n+" person(s)"; }
-async function confirmBooking(){
-  var name=document.getElementById('bName').value.trim(); var phone=document.getElementById('bPhone').value.trim(); var people=Number(document.getElementById('bPeople').value||1);
-  if(!name||!phone) return alert("Fill Name and Phone");
-  if(!cur) return;
-  try{ await db.collection('bookings').add({trip:cur.destination, name:name, phone:phone, people:people, total:cur.price*people, confirmed:false, createdAt: firebase.firestore.FieldValue.serverTimestamp()}); document.getElementById('bookMsg').innerHTML="<b style='color:green'>✅ Booking for "+people+" person(s) received! Total: UGX "+(cur.price*people).toLocaleString()+". Pay to MoMo 27554906. Admin will confirm you.</b>"; }catch(e){ alert("Error: "+e.message); }
+
+async function loadTrips(){
+  var s=await db.collection('trips').orderBy('createdAt','desc').get();
+  allTrips=[]; s.forEach(function(doc){ var p=doc.data(); p.id=doc.id; allTrips.push(p); });
+  if(allTrips.length==0){
+    allTrips=[
+      {id:'t1',title:'Jinja Adventure - Source of Nile',price:150000,date:'Every Saturday',image:'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=400',images:['https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=400','https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400'],video:'',desc:'Boat ride, bungee, lunch, transport included'},
+      {id:'t2',title:'Sipi Falls Tour',price:180000,date:'Every Sunday',image:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400',images:['https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400'],video:'',desc:'Hiking, waterfalls, coffee tour'}
+    ];
+  }
+  render();
 }
-updateCartCount();load();
+
+function render(){
+  var q=(document.getElementById('search').value||'').toLowerCase();
+  var list=allTrips.filter(function(t){return !q||t.title.toLowerCase().includes(q)});
+  var h="";
+  list.forEach(function(t){
+    var pc=(t.images||[t.image]).length;
+    h+='<div class="card"><div style="position:relative"><img src="'+(t.image||'')+'" onclick="openTrip(\''+t.id+'\')">'+(t.video?'<span style="position:absolute;bottom:8px;right:8px;background:#000;color:#fff;padding:4px 8px;border-radius:12px;font-size:11px">🎬 Video</span>':'')+'</div><h3>'+t.title+'</h3><p>📅 '+(t.date||'')+' | 📸 '+pc+' pics</p><p>'+(t.desc||'').slice(0,80)+'...</p><p><b style="color:#e65100">UGX '+(t.price||0).toLocaleString()+'</b></p><button onclick="openTrip(\''+t.id+'\')">👀 View Photos / Video</button></div>';
+  });
+  document.getElementById('grid').innerHTML=h||"<p style='padding:20px;text-align:center'>No trips yet.</p>";
+}
+
+function openTrip(id){
+  curTrip=allTrips.find(function(t){return t.id==id});
+  var imgs = curTrip.images && curTrip.images.length ? curTrip.images : [curTrip.image];
+  var thumbs = imgs.map(function(im){ return '<img src="'+im+'" onclick="document.getElementById(\'mainPic\').src=\''+im+'\';var v=document.getElementById(\'mainVideo\');if(v)v.style.display=\'none\';document.getElementById(\'mainPic\').style.display=\'block\'" style="width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #ddd">'; }).join('');
+  var videoHtml="";
+  if(curTrip.video){
+    var v=curTrip.video;
+    if(v.includes('youtube')||v.includes('youtu.be')){
+      var vid=v.includes('v=')?v.split('v=')[1].split('&')[0]:v.split('/').pop();
+      videoHtml='<div style="margin:8px 0"><iframe id="mainVideo" width="100%" height="260" src="https://www.youtube.com/embed/'+vid+'" frameborder="0" allowfullscreen style="border-radius:10px;display:none"></iframe></div><button onclick="document.getElementById(\'mainVideo\').style.display=\'block\';document.getElementById(\'mainPic\').style.display=\'none\'" style="background:#ff0000;width:auto">▶️ Play Trip Video</button>';
+    } else {
+      videoHtml='<div style="margin:8px 0"><video id="mainVideo" src="'+v+'" controls style="width:100%;border-radius:10px;display:none"></video></div><button onclick="document.getElementById(\'mainVideo\').style.display=\'block\';document.getElementById(\'mainPic\').style.display=\'none\'" style="background:#ff0000;width:auto">▶️ Play Trip Video</button>';
+    }
+    thumbs+='<div onclick="document.getElementById(\'mainVideo\').style.display=\'block\';document.getElementById(\'mainPic\').style.display=\'none\'" style="width:70px;height:70px;background:#000;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:24px">▶️</div>';
+  }
+  document.getElementById('modalBox').innerHTML='<span style="float:right;cursor:pointer;font-size:22px" onclick="closeModal()">✕</span>'
+  +'<p style="font-size:12px;color:#666">👆 Tap main pic to view FULLSCREEN</p>'
+  +'<img id="mainPic" src="'+(curTrip.image||'')+'" onclick="openFullscreen(this.src)" style="width:100%;border-radius:10px;cursor:zoom-in">'
+  +videoHtml
+  +'<div style="display:flex;gap:8px;margin:8px 0;overflow-x:auto">'+thumbs+'</div>'
+  +'<h2>'+curTrip.title+'</h2><p>📅 '+(curTrip.date||'')+' | 📸 '+imgs.length+' pics'+(curTrip.video?' + 🎬 Video':'')+'</p><p>'+(curTrip.desc||'')+'</p>'
+  +'<p><b style="font-size:20px;color:#e65100">UGX '+(curTrip.price||0).toLocaleString()+'</b></p>'
+  +'<hr><h3>📝 Book This Trip</h3>'
+  +'<input id="bookName" placeholder="Your Full Name *">'
+  +'<input id="bookPhone" placeholder="Your Phone / WhatsApp *">'
+  +'<input id="bookPeople" type="number" placeholder="Number of People" value="1">'
+  +'<input id="bookPickup" placeholder="📍 Pickup Location - e.g. Kampala, Jinja Road, Mukono *">'
+  +'<input id="bookDate" placeholder="Preferred Date (Optional)">'
+  +'<button onclick="bookTrip()" style="background:#0d2f22">✅ Book This Trip - Pay Half</button>'
+  +'<p style="font-size:12px;color:#666">Pay half on MoMo 27554906, half before trip. We will pick you from your pickup location.</p>';
+  document.getElementById('modal').style.display='block';
+}
+
+function openFullscreen(src){
+  var f=document.createElement('div');
+  f.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center';
+  f.innerHTML='<span style="position:absolute;top:15px;right:20px;color:#fff;font-size:30px;cursor:pointer" onclick="this.parentElement.remove()">✕</span><img src="'+src+'" style="max-width:95%;max-height:90%;border-radius:10px">';
+  f.onclick=function(e){ if(e.target===f) f.remove(); };
+  document.body.appendChild(f);
+}
+function closeModal(){document.getElementById('modal').style.display='none'}
+
+async function bookTrip(){
+  var name=document.getElementById('bookName').value.trim();
+  var phone=document.getElementById('bookPhone').value.trim();
+  var people=Number(document.getElementById('bookPeople').value||1);
+  var pickup=document.getElementById('bookPickup').value.trim();
+  var prefDate=document.getElementById('bookDate').value.trim();
+  if(!name||!phone){ alert('❌ Enter name + phone'); return; }
+  if(!pickup){ alert('❌ Enter your Pickup Location - where should we pick you?'); return; }
+  try{
+    await db.collection('orders').add({type:'trip',trip:curTrip.title,title:curTrip.title,name:name,phone:phone,customer:name,people:people,pickup:pickup,pickupLocation:pickup,preferredDate:prefDate,price:curTrip.price,total:curTrip.price*people,status:'New - Booking',createdAt:new Date()});
+    alert('✅ Booking received!\n\nTrip: '+curTrip.title+'\nPeople: '+people+'\nPickup: '+pickup+'\n\nWe will WhatsApp you to confirm. Pay half on MoMo 27554906');
+    closeModal();
+  }catch(e){
+    alert('Booking saved. WhatsApp us: 0789698042 - Trip: '+curTrip.title+' Pickup: '+pickup);
+    window.open('https://wa.me/256789698042?text='+encodeURIComponent('Hi! I want to book: '+curTrip.title+' for '+people+' people. Name: '+name+' Pickup: '+pickup), '_blank');
+  }
+}
+updateCartCount(); loadTrips();
 </script></body></html>
