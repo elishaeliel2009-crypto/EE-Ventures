@@ -3,36 +3,80 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<style>input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}</style></head><body>
-<header><h1>EE <span class="gold">VENTURES</span></h1><p>📦 My Orders - Track & Cancel</p></header>
-<div class="section"><h2>📦 Find My Orders</h2><input id="phone" placeholder="Enter your phone e.g. 0789698042"><button onclick="loadMyOrders()">View My Orders →</button><div id="list"></div><p><a href="index.html">← Back Home</a></p></div>
+<style>
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap}
+#toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
+#toolbar a.active{background:#c9a227;color:#000}
+body{padding-top:54px}
+input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+</style></head><body>
+<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
+<a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart</a><a href="my-orders.html" class="active">📦 My Orders</a></div>
+<header><h1>EE <span class="gold">VENTURES</span></h1><p>📦 MY ORDERS - TRACK & CANCEL</p></header>
+
+<div class="section"><h2>📦 FIND MY ORDERS</h2>
+<p class="small">Enter the SAME phone you used at checkout. e.g. 0705185960</p>
+<input id="phoneInput" placeholder="e.g. 0705185960" inputmode="numeric">
+<button onclick="viewOrders()">View My Orders →</button>
+<p class="small" id="msg"></p>
+<div id="orderList"></div>
+<p><small><a href="index.html">← Back Home</a></small></p>
+</div>
+
 <footer>© 2026 EE Ventures</footer>
 <script>
-async function loadMyOrders(){
-  var phone=document.getElementById('phone').value.trim(); if(!phone) return alert("Enter phone");
-  var list=document.getElementById('list'); list.innerHTML="Loading...";
+// FIX: NO orderBy + NO composite index needed. We query by phone only, sort in JS.
+function normPhone(p){
+  p=(p||"").replace(/[\s\-\(\)\+]/g,"");
+  if(p.startsWith("256") && p.length===12) return "0"+p.slice(3);
+  if(p.startsWith("0") && p.length===10) return p;
+  return p;
+}
+function phoneVariants(p){
+  var n=normPhone(p); if(!n) return [];
+  var v=[n];
+  if(n.startsWith("0")){ v.push("256"+n.slice(1)); v.push("+256"+n.slice(1)); }
+  if(n.startsWith("256")){ v.push("0"+n.slice(3)); }
+  return [...new Set(v)];
+}
+async function viewOrders(){
+  var raw=document.getElementById('phoneInput').value.trim();
+  if(!raw){ document.getElementById('msg').innerText="Enter your phone first."; return; }
+  document.getElementById('msg').innerText="Searching...";
+  document.getElementById('orderList').innerHTML="Loading...";
   try{
-    var s=await db.collection('orders').where('phone','==',phone).orderBy('createdAt','desc').get();
-    if(s.empty){ list.innerHTML="<p>No orders for this number.</p>"; return; }
+    var variants=phoneVariants(raw);
+    var all=[];
+    // Try each phone format, NO orderBy = NO index error
+    for(var v of variants){
+      var s=await db.collection('orders').where('phone','==',v).get();
+      s.forEach(function(doc){ var o=doc.data(); o._id=doc.id; if(!all.find(function(x){return x._id===o._id})) all.push(o); });
+    }
+    // Also try momoPhone field (some orders saved phone differently)
+    for(var v2 of variants){
+      try{ var s2=await db.collection('orders').where('momoPhone','==',v2).get(); s2.forEach(function(doc){ var o=doc.data(); o._id=doc.id; if(!all.find(function(x){return x._id===o._id})) all.push(o); }); }catch(e){}
+    }
+    // Sort newest first in JS, not in Firestore
+    all.sort(function(a,b){ var ta=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0; var tb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0; return tb-ta; });
+    if(!all.length){ document.getElementById('msg').innerText="No orders found for "+raw+". Check number — use same number you used at checkout."; document.getElementById('orderList').innerHTML=""; return; }
+    document.getElementById('msg').innerText="Found "+all.length+" order(s) for "+raw;
     var h="";
-    s.forEach(function(doc){
-      var o=doc.data(); var canCancel = !['Shipped','Out for Delivery','Delivered','Cancelled'].includes(o.status||'');
-      var color = o.status==='Cancelled' ? '#ffdddd' : o.status==='Delivered' ? '#d4edda' : '#fff3cd';
-      h+='<div style="background:'+color+';padding:12px;border-radius:10px;margin:8px 0"><b>'+o.product+'</b><br>Total: UGX '+(o.price||0)+' | Paid/To Pay Now: UGX '+(o.payNow||0)+' | Balance: UGX '+(o.balance||0)+'<br>Pay Type: '+(o.payType||'')+' • Payment: <b>'+(o.paymentStatus||'')+'</b><br>Status: <b>'+(o.status||'')+'</b><br><small>Order #'+doc.id.slice(-6).toUpperCase()+'</small><br>';
-      if(o.status==='Cancelled') h+='<p>❌ This order was cancelled.</p>';
-      else if(canCancel) h+='<button style="background:red" onclick="cancelOrder(\''+doc.id+'\')">❌ Cancel Order - I Failed To Get Money</button>';
-      else h+='<p><small>Cannot cancel - already '+o.status+'. Call us: 0789698042</small></p>';
-      h+='</div>';
+    all.forEach(function(o){
+      var code=o._id.slice(-6).toUpperCase();
+      var delLink=o.deliveryMapsLink||o.clientMapsLink||"";
+      var canCancel = (o.status==='Order Received'||o.status==='Payment Confirming') && o.paymentStatus!=='Delivered';
+      h+='<div style="background:#fff;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #eee"><b>ORDER #'+code+'</b><br><small>🛒 '+(o.product||'')+'<br>💰 Total: UGX '+(o.total||o.price||0).toLocaleString()+' | Paid Now: UGX '+(o.payNow||0).toLocaleString()+' | Balance: UGX '+(o.balance||0).toLocaleString()+'<br>💳 '+(o.payType==='half'?'Pay HALF Now':o.payType==='full'?'Pay FULL Now':(o.payType||''))+'<br>Status: <b>'+(o.status||'')+'</b> • Payment: <b>'+(o.paymentStatus||'')+'</b><br>📍 Delivery: '+(o.useDifferentDelivery?(o.deliveryAddress||'Different location'):'Same as your location')+' '+(delLink?'<a href="'+delLink+'" target="_blank">[🗺️ View Delivery Pin]</a>':'')+'<br>⚠️ Refund: Product price only, delivery NOT refunded.</small><br><div style="display:flex;gap:6px;margin-top:8px">'+(canCancel?'<button onclick="cancelOrder(\''+o._id+'\')" style="background:#d32f2f;width:auto;flex:1">❌ Cancel Order</button>':'<button disabled style="background:#888;width:auto;flex:1">Cannot Cancel - Already Processing</button>')+'<a href="https://wa.me/256789698042?text='+encodeURIComponent('Hi EE, about order #'+code+' - '+(o.status||''))+'" target="_blank" style="background:#25D366;color:#fff;padding:11px;text-align:center;border-radius:8px;flex:1;text-decoration:none;font-weight:700">💬 WhatsApp Admin</a></div></div>';
     });
-    list.innerHTML=h;
-  }catch(e){ list.innerHTML="Error: "+e.message+"<br><small>Tip: If error is about index, go to Firebase Console → Firestore → Indexes and create it.</small>"; }
+    document.getElementById('orderList').innerHTML=h;
+  }catch(e){
+    document.getElementById('msg').innerText="Error: "+e.message;
+    document.getElementById('orderList').innerHTML="<p>Please try again. If it keeps failing, WhatsApp us on 0789698042 with your phone number.</p>";
+  }
 }
 async function cancelOrder(id){
-  var reason=prompt("Why are you cancelling? (e.g. Failed to get money)");
-  if(reason===null) return;
-  if(!confirm("Are you sure you want to CANCEL this order?")) return;
-  await db.collection('orders').doc(id).update({status:'Cancelled', paymentStatus:'Cancelled by Client - '+(reason||'No money'), cancelledAt: firebase.firestore.FieldValue.serverTimestamp()});
-  alert("✅ Order cancelled. No problem, order again when you get money.");
-  loadMyOrders();
+  if(!confirm("Cancel this order?\n\nIf you already paid Half/Full, refund is product price ONLY. Delivery NOT refunded.")) return;
+  try{ await db.collection('orders').doc(id).update({status:'Cancelled by Client',paymentStatus:'Cancelled - Refund Product Only'}); alert("✅ Cancelled. Admin will refund product price only."); viewOrders(); }catch(e){ alert(e.message); }
 }
+// Auto-fill if phone saved from cart
+var saved=localStorage.getItem('ee_last_phone'); if(saved) document.getElementById('phoneInput').value=saved;
 </script></body></html>
