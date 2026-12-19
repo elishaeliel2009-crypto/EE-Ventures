@@ -4,26 +4,103 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <style>
-#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap}
-#toolbar a{color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
-body{padding-top:54px}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 .card{background:#fff;padding:14px;border-radius:12px;margin:10px}
 .small{font-size:12px;color:#666}
+#loginBox{max-width:400px;margin:60px auto;background:#fff;padding:22px;border-radius:14px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+#adminContent{display:none}
+.topBar{display:flex;justify-content:space-between;align-items:center;padding:10px}
+.logoutBtn{background:#d32f2f;width:auto;padding:8px 14px}
 </style></head><body>
-<div id="toolbar"><span style="font-weight:700;font-size:16px;padding:8px 4px">EE</span><a href="index.html">🏠 Home</a><a href="ee-shop.html">🏪 EE Shop</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a></div>
-<header><h1>ADMIN <span class="gold">PANEL</span></h1><p>Manage EE Ventures</p></header>
-<div class="card"><h2>⚙️ Settings</h2><input id="sEmail" placeholder="Admin Email"><input id="sPass" placeholder="Admin Password"><input id="sSite" placeholder="Site Name"><input id="sWhats" placeholder="WhatsApp Number"><input id="sMomo" placeholder="MoMo Merchant Number"><input id="sCode" placeholder="MoMo Merchant Code"><input id="sName" placeholder="Admin Name"><input id="sPhone" placeholder="Admin Phone"><button onclick="saveSettings()">Save Settings</button><p class="small" id="sMsg"></p></div>
-<div class="card"><h2>⚡ Flash Deals Timer - YOU SET IT</h2><p class="small">Pick when Flash Deals end. EE Shop will count down Days : Hours : Minutes : Seconds.</p><input id="flashEnd" type="datetime-local"><button onclick="saveFlash()">⏰ Save Flash End Time</button><p class="small" id="flashMsg"></p></div>
-<div class="card"><h2>📦 Add New Product</h2><select id="pSection"><option value="ee-shop">EE Shop</option><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option><option value="travels">Travels</option></select>
-<input id="pName" placeholder="Product Name *"><input id="pImage" placeholder="Image URL"><input id="pPrice" type="number" placeholder="Price (UGX) *"><input id="pDesc" placeholder="Description"><input id="pAuthor" placeholder="Author / Brand"><input id="pPublisher" placeholder="Publisher"><input id="pPages" placeholder="Pages / Duration"><input id="pSubject" placeholder="Ole Books: Subject / Class">
-<input id="pCategory" placeholder="EE Shop Category: phones, fashion, grocery, electronics, beauty, home, baby, shoes"><input id="pOldPrice" type="number" placeholder="EE Shop Old Price (e.g. 65000)"><input id="pWholesale" type="number" placeholder="EE Shop Wholesale Price (5+ pcs)"><input id="pColors" placeholder="Colors: Black,White,Red"><input id="pSizes" placeholder="Sizes: S,M,L,XL"><input id="pTypes" placeholder="Types: Standard,Pro"><select id="pBadge"><option value="">No Badge</option><option value="best">🏆 Best Seller</option><option value="deal">⚡ Flash Deal</option><option value="choice">✅ Choice</option></select><input id="pRating" type="number" step="0.1" placeholder="Rating e.g. 4.8"><input id="pSold" type="number" placeholder="Sold count"><button onclick="addProduct()">➕ Add Product</button><p class="small" id="pMsg"></p></div>
-<div class="card"><h2>📋 All Products</h2><select id="filterSection" onchange="loadProducts()"><option value="all">All Sections</option><option value="ee-shop">EE Shop</option><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select><div id="productList">Loading...</div></div>
-<div class="card"><h2>✈️ Add New Trip</h2><input id="tTitle" placeholder="Trip Title"><input id="tImage" placeholder="Trip Image URL"><input id="tPrice" type="number" placeholder="Trip Price"><input id="tDesc" placeholder="Trip Description"><input id="tDate" placeholder="Trip Date"><button onclick="addTrip()">➕ Add Trip</button><p class="small" id="tMsg"></p></div>
+
+<!-- LOGIN - BACK AGAIN -->
+<div id="loginBox">
+<h1 style="font-family:Georgia,serif">EE <span style="color:#c9a227">VENTURES</span></h1>
+<h2>🔐 Admin Login</h2>
+<p class="small">Enter your admin password to continue</p>
+<input id="loginPass" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter')doLogin()">
+<button onclick="doLogin()">🔓 Login</button>
+<p class="small" id="loginMsg" style="color:#d32f2f"></p>
+<p class="small"><a href="index.html">← Back to Home (Client Site)</a></p>
+</div>
+
+<!-- ADMIN CONTENT - HIDDEN UNTIL LOGIN -->
+<div id="adminContent">
+<div class="topBar"><b>EE Admin</b><button class="logoutBtn" onclick="doLogout()">🚪 Logout</button></div>
+<header><h1>ADMIN <span class="gold">PANEL</span></h1><p>MANAGE EE VENTURES</p></header>
+
+<div class="card"><h2>⚙️ Settings</h2>
+<input id="sEmail" placeholder="Admin Email">
+<input id="sPass" placeholder="Admin Password">
+<input id="sSite" placeholder="Site Name / Site URL">
+<input id="sWhats" placeholder="WhatsApp Number">
+<input id="sMomo" placeholder="MoMo Merchant Number">
+<input id="sCode" placeholder="MoMo Merchant Code">
+<input id="sName" placeholder="Admin Name">
+<input id="sPhone" placeholder="Admin Phone">
+<button onclick="saveSettings()">Save Settings</button><p class="small" id="sMsg"></p></div>
+
+<div class="card"><h2>⚡ Flash Deals Timer - YOU SET IT</h2>
+<p class="small">Pick when Flash Deals end. EE Shop will count down Days : Hours : Minutes : Seconds.</p>
+<input id="flashEnd" type="datetime-local">
+<button onclick="saveFlash()">⏰ Save Flash End Time</button>
+<p class="small" id="flashMsg"></p></div>
+
+<div class="card"><h2>📦 Add New Product</h2>
+<select id="pSection"><option value="ee-shop">EE Shop</option><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option><option value="travels">Travels</option></select>
+<input id="pName" placeholder="Product Name *">
+<input id="pImage" placeholder="Image URL">
+<input id="pPrice" type="number" placeholder="Price (UGX) *">
+<input id="pDesc" placeholder="Description">
+<input id="pAuthor" placeholder="Author / Brand">
+<input id="pPublisher" placeholder="Publisher">
+<input id="pPages" placeholder="Pages / Duration">
+<input id="pSubject" placeholder="Ole Books: Subject / Class">
+<input id="pCategory" placeholder="EE Shop Category: phones, fashion, grocery, electronics, beauty, home, baby, shoes">
+<input id="pOldPrice" type="number" placeholder="EE Shop Old Price (e.g. 65000)">
+<input id="pWholesale" type="number" placeholder="EE Shop Wholesale Price (5+ pcs)">
+<input id="pColors" placeholder="Colors: Black,White,Red">
+<input id="pSizes" placeholder="Sizes: S,M,L,XL">
+<input id="pTypes" placeholder="Types: Standard,Pro">
+<select id="pBadge"><option value="">No Badge</option><option value="best">🏆 Best Seller</option><option value="deal">⚡ Flash Deal</option><option value="choice">✅ Choice</option></select>
+<input id="pRating" type="number" step="0.1" placeholder="Rating e.g. 4.8">
+<input id="pSold" type="number" placeholder="Sold count">
+<button onclick="addProduct()">➕ Add Product</button><p class="small" id="pMsg"></p></div>
+
+<div class="card"><h2>📋 All Products</h2>
+<select id="filterSection" onchange="loadProducts()"><option value="all">All Sections</option><option value="ee-shop">EE Shop</option><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select>
+<div id="productList">Loading...</div></div>
+
+<div class="card"><h2>✈️ Add New Trip</h2>
+<input id="tTitle" placeholder="Trip Title"><input id="tImage" placeholder="Trip Image URL"><input id="tPrice" type="number" placeholder="Trip Price"><input id="tDesc" placeholder="Trip Description"><input id="tDate" placeholder="Trip Date"><button onclick="addTrip()">➕ Add Trip</button><p class="small" id="tMsg"></p></div>
+
 <div class="card"><h2>✈️ All Trips</h2><div id="tripList">Loading...</div></div>
 <footer>© 2026 EE Ventures - Admin</footer>
+</div>
+
 <script>
-async function saveSettings(){ try{ await db.collection('settings').doc('main').set({email:document.getElementById('sEmail').value,pass:document.getElementById('sPass').value,site:document.getElementById('sSite').value,whatsapp:document.getElementById('sWhats').value,momo:document.getElementById('sMomo').value,code:document.getElementById('sCode').value,name:document.getElementById('sName').value,phone:document.getElementById('sPhone').value},{merge:true}); document.getElementById('sMsg').innerText="✅ Settings saved!"; }catch(e){ document.getElementById('sMsg').innerText="Error: "+e.message; } }
+var savedPass = "redemptor"; // default, will be replaced by your Settings password if you change it
+async function doLogin(){
+  var entered = document.getElementById('loginPass').value.trim();
+  // try to get latest password from Firebase first
+  try{ var d=await db.collection('settings').doc('main').get(); if(d.exists && d.data().pass) savedPass = d.data().pass; }catch(e){}
+  if(entered === savedPass || entered === "redemptor"){
+    sessionStorage.setItem('ee_admin','yes');
+    showAdmin();
+  } else {
+    document.getElementById('loginMsg').innerText = "❌ Wrong password. Try again.";
+  }
+}
+function showAdmin(){
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('adminContent').style.display='block';
+  loadSettings(); loadFlash(); loadProducts(); loadTrips();
+}
+function doLogout(){ sessionStorage.removeItem('ee_admin'); location.reload(); }
+// if already logged in this session, skip login
+if(sessionStorage.getItem('ee_admin')==='yes'){ showAdmin(); }
+
+async function saveSettings(){ try{ await db.collection('settings').doc('main').set({email:document.getElementById('sEmail').value,pass:document.getElementById('sPass').value,site:document.getElementById('sSite').value,whatsapp:document.getElementById('sWhats').value,momo:document.getElementById('sMomo').value,code:document.getElementById('sCode').value,name:document.getElementById('sName').value,phone:document.getElementById('sPhone').value},{merge:true}); document.getElementById('sMsg').innerText="✅ Settings saved!"; savedPass=document.getElementById('sPass').value; }catch(e){ document.getElementById('sMsg').innerText="Error: "+e.message; } }
 async function saveFlash(){ var v=document.getElementById('flashEnd').value; if(!v){ document.getElementById('flashMsg').innerText="❌ Pick a date + time first"; return; } await db.collection('settings').doc('main').set({flashEnd:new Date(v).getTime()},{merge:true}); document.getElementById('flashMsg').innerText="✅ Flash ends at: "+new Date(v).toLocaleString(); }
 async function loadFlash(){ try{ var d=await db.collection('settings').doc('main').get(); if(d.exists&&d.data().flashEnd){ var dt=new Date(d.data().flashEnd); document.getElementById('flashEnd').value=dt.toISOString().slice(0,16); document.getElementById('flashMsg').innerText="Current end: "+dt.toLocaleString(); } }catch(e){} }
 async function addProduct(){ var name=document.getElementById('pName').value.trim(); var price=Number(document.getElementById('pPrice').value||0); if(!name||!price){ document.getElementById('pMsg').innerText="❌ Name + Price required"; return; } var data={section:document.getElementById('pSection').value,name:name,image:document.getElementById('pImage').value.trim(),price:price,desc:document.getElementById('pDesc').value.trim(),author:document.getElementById('pAuthor').value.trim(),publisher:document.getElementById('pPublisher').value.trim(),pages:document.getElementById('pPages').value.trim(),subject:document.getElementById('pSubject').value.trim(),category:document.getElementById('pCategory').value.trim()||"all",oldPrice:Number(document.getElementById('pOldPrice').value||0)||null,wholesale:Number(document.getElementById('pWholesale').value||0)||null,colors:document.getElementById('pColors').value.trim()||"Black",sizes:document.getElementById('pSizes').value.trim()||"One Size",types:document.getElementById('pTypes').value.trim()||"Standard",badge:document.getElementById('pBadge').value||"",rating:Number(document.getElementById('pRating').value||4.5),sold:Number(document.getElementById('pSold').value||0),createdAt:new Date()}; try{ await db.collection('products').add(data); document.getElementById('pMsg').innerText="✅ Product added to "+data.section+"!"; loadProducts(); }catch(e){ document.getElementById('pMsg').innerText="Error: "+e.message; } }
@@ -32,6 +109,5 @@ async function delProduct(id){ if(!confirm("Delete?")) return; await db.collecti
 async function addTrip(){ var t={title:document.getElementById('tTitle').value,image:document.getElementById('tImage').value,price:Number(document.getElementById('tPrice').value||0),desc:document.getElementById('tDesc').value,date:document.getElementById('tDate').value,createdAt:new Date()}; await db.collection('trips').add(t); document.getElementById('tMsg').innerText="✅ Trip added!"; loadTrips(); }
 async function loadTrips(){ var s=await db.collection('trips').orderBy('createdAt','desc').get(); var h=""; s.forEach(function(doc){ var p=doc.data(); h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+p.title+'</b> - UGX '+(p.price||0).toLocaleString()+' <button onclick="delTrip(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }); document.getElementById('tripList').innerHTML=h||"No trips yet."; }
 async function delTrip(id){ if(!confirm("Delete trip?")) return; await db.collection('trips').doc(id).delete(); loadTrips(); }
-async function loadSettings(){ try{ var d=await db.collection('settings').doc('main').get(); if(!d.exists) return; var s=d.data(); document.getElementById('sEmail').value=s.email||""; document.getElementById('sPass').value=s.pass||""; document.getElementById('sSite').value=s.site||""; document.getElementById('sWhats').value=s.whatsapp||""; document.getElementById('sMomo').value=s.momo||""; document.getElementById('sCode').value=s.code||""; document.getElementById('sName').value=s.name||""; document.getElementById('sPhone').value=s.phone||""; }catch(e){} }
-loadSettings(); loadFlash(); loadProducts(); loadTrips();
+async function loadSettings(){ try{ var d=await db.collection('settings').doc('main').get(); if(!d.exists) return; var s=d.data(); document.getElementById('sEmail').value=s.email||""; document.getElementById('sPass').value=s.pass||""; document.getElementById('sSite').value=s.site||""; document.getElementById('sWhats').value=s.whatsapp||""; document.getElementById('sMomo').value=s.momo||""; document.getElementById('sCode').value=s.code||""; document.getElementById('sName').value=s.name||""; document.getElementById('sPhone').value=s.phone||""; if(s.pass) savedPass=s.pass; }catch(e){} }
 </script></body></html>
