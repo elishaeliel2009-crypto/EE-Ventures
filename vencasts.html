@@ -64,6 +64,16 @@ function normPhone(p){ p=(p||'').replace(/\D/g,''); if(p.startsWith('256')) p='0
 function vcToMs(t){ if(!t) return 0; if(t.toMillis) return t.toMillis(); if(t.seconds) return t.seconds*1000; return new Date(t).getTime(); }
 function vcTimeLeft(expMs){ if(!expMs) return '—'; var diff=expMs-Date.now(); if(diff<=0) return '❌ EXPIRED'; var d=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); var s=Math.floor(diff%60000/1000); return '⏳ '+d+'d '+h+'h '+m+'m '+s+'s left'; }
 function isActive(acc){ if(!acc) return false; if(acc.data.status!=='approved') return false; var exp=vcToMs(acc.data.expiresAt); if(exp && exp<=Date.now()) return false; return true; }
+// NORMALIZE OLD MOVIES: old price/video -> new premium/family/trailer/full
+function normMovie(p){
+  if(!p.pricePremium) p.pricePremium=p.price||0;
+  if(!p.priceFamily) p.priceFamily=p.price||0;
+  if(!p.daysPremium) p.daysPremium=30;
+  if(!p.daysFamily) p.daysFamily=7;
+  if(!p.trailer) p.trailer=p.video||'';
+  if(!p.fullVideo) p.fullVideo=p.video||'';
+  return p;
+}
 async function vcLogin(){
   var phone=normPhone(document.getElementById('vcPhone').value); var pass=document.getElementById('vcPass').value.trim(); var name=document.getElementById('vcName').value.trim();
   if(phone.length<10||!pass){ document.getElementById('vcLoginMsg').innerText='❌ Enter phone (10 digits) + password'; return; }
@@ -74,21 +84,36 @@ async function vcLogin(){
   }catch(e){ document.getElementById('vcLoginMsg').innerText='Error: '+e.message; }
 }
 function vcLogout(){ localStorage.removeItem('vc_user'); vcUser=null; refreshLoginUI(); load(); alert('Logged out'); }
-// Get BEST access: prefer active approved, else pending, else expired
 async function getAccess(movieId){
   if(!vcUser) return null;
   try{ var s=await db.collection('vencasts_access').where('phone','==',vcUser.phone).where('movieId','==',movieId).get(); if(s.empty) return null; var best=null;
     s.forEach(function(doc){ var a=doc.data(); var cand={id:doc.id,data:a}; if(isActive(cand)) best=cand; else if(!best && a.status==='pending') best=cand; else if(!best) best=cand; });
-    // if there is an active one, it wins over pending/expired
     var active=null; s.forEach(function(doc){ var c={id:doc.id,data:doc.data()}; if(isActive(c)) active=c; }); return active||best;
   }catch(e){ return null; }
 }
 async function showMyMovies(){
   if(!vcUser){ alert('Login first'); return; }
   var box=document.getElementById('myMoviesBox'); box.style.display='block';
-  try{ var s=await db.collection('vencasts_access').where('phone','==',vcUser.phone).get(); var h=''; s.forEach(function(doc){ var a=doc.data(); var exp=vcToMs(a.expiresAt); var act=a.status==='approved'&&exp>Date.now(); var pkgTxt=a.package==='premium'?'💎 Premium - Watch + Download':a.package==='family'?'👨‍👩‍👧 Family - Watch Only':(a.package||''); if(a.status==='approved') h+='<div style="padding:8px;border-bottom:1px solid #ccc">'+(act?'✅ ':'❌ EXPIRED ')+a.movieName+' • '+pkgTxt+'<br><span data-exp="'+exp+'">'+vcTimeLeft(exp)+'</span> <button onclick="openDetail(\''+a.movieId+'\')" style="width:auto;padding:6px 10px">'+(act?'▶️ Watch':'🔒 Renew')+'</button></div>'; }); document.getElementById('myMoviesList').innerHTML=h||'No unlocked movies yet. Pay for a movie and wait for admin to confirm.'; }catch(e){ document.getElementById('myMoviesList').innerHTML='Error: '+e.message; }
+  try{
+    var s=await db.collection('vencasts_access').where('phone','==',vcUser.phone).get(); var h='';
+    for(var doc of s.docs){ var a=doc.data();
+      // DELETED MOVIE = HIDE IT - if admin deleted movie, client won't see it
+      var m=await db.collection('products').doc(a.movieId).get(); if(!m.exists) continue;
+      var exp=vcToMs(a.expiresAt); var act=a.status==='approved'&&exp>Date.now();
+      var pkgTxt=a.package==='premium'?'💎 Premium - Watch + Download':a.package==='family'?'👨‍👩‍👧 Family - Watch Only':(a.package||'');
+      if(a.status==='approved') h+='<div style="padding:8px;border-bottom:1px solid #ccc">'+(act?'✅ ':'❌ EXPIRED ')+a.movieName+' • '+pkgTxt+'<br><span data-exp="'+exp+'">'+vcTimeLeft(exp)+'</span> <button onclick="openDetail(\''+a.movieId+'\')" style="width:auto;padding:6px 10px">'+(act?'▶️ Watch':'🔒 Renew')+'</button></div>';
+    }
+    document.getElementById('myMoviesList').innerHTML=h||'No unlocked movies yet. Pay for a movie and wait for admin to confirm.';
+  }catch(e){ document.getElementById('myMoviesList').innerHTML='Error: '+e.message; }
 }
-async function load(){try{let s=await db.collection('products').where('section','==','vencasts').get();allProducts=[];s.forEach(function(doc){let p=doc.data();p._id=doc.id;allProducts.push(p)});let h="";for(let p of allProducts){let img=p.image||'https://via.placeholder.com/300x200?text=EE';let acc=await getAccess(p._id);let exp=acc?vcToMs(acc.data.expiresAt):0;let lock=isActive(acc)?'<span class="badge" style="background:#4caf50;color:#fff">✅ UNLOCKED • '+(acc.data.package||'')+'</span><br><span data-exp="'+exp+'" style="font-size:12px">'+vcTimeLeft(exp)+'</span>':acc&&acc.data.status==='pending'?'<span class="badge" style="background:#ff9800;color:#fff">⏳ WAITING APPROVAL</span>':acc&&acc.data.status==='approved'?'<span class="badge" style="background:#d32f2f;color:#fff">❌ EXPIRED - RENEW</span>':'<span class="badge" style="background:#333;color:#fff">🔒 RENT</span>';let pp=p.pricePremium||p.price;let pf=p.priceFamily||p.price;h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p style="font-size:13px">${(p.desc||'Vencast content').slice(0,90)}...</p><p>${lock}</p><p style="font-size:13px">💎 Premium: <b>UGX ${pp}</b> • Watch + Download<br>👨‍👩‍👧 Family: <b>UGX ${pf}</b> • Watch Only</p>${p.trailer?'<span style="font-size:12px">🎬 Free Trailer</span>':''}<br><button onclick="openDetail('${p._id}')">👀 View Details</button></div>`}document.getElementById('grid').innerHTML=h||"No Vencasts yet";}catch(e){document.getElementById('grid').innerHTML="Error: "+e.message;}}
+async function load(){
+  try{
+    let s=await db.collection('products').where('section','==','vencasts').get(); allProducts=[];
+    s.forEach(function(doc){ let p=doc.data(); p._id=doc.id; allProducts.push(normMovie(p)); });
+    let h=""; for(let p of allProducts){ let img=p.image||'https://via.placeholder.com/300x200?text=EE'; let acc=await getAccess(p._id); let exp=acc?vcToMs(acc.data.expiresAt):0; let lock=isActive(acc)?'<span class="badge" style="background:#4caf50;color:#fff">✅ UNLOCKED • '+(acc.data.package||'')+'</span><br><span data-exp="'+exp+'" style="font-size:12px">'+vcTimeLeft(exp)+'</span>':acc&&acc.data.status==='pending'?'<span class="badge" style="background:#ff9800;color:#fff">⏳ WAITING APPROVAL</span>':acc&&acc.data.status==='approved'?'<span class="badge" style="background:#d32f2f;color:#fff">❌ EXPIRED - RENEW</span>':'<span class="badge" style="background:#333;color:#fff">🔒 RENT</span>'; let pp=p.pricePremium||p.price; let pf=p.priceFamily||p.price; h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p style="font-size:13px">${(p.desc||'Vencast content').slice(0,90)}...</p><p>${lock}</p><p style="font-size:13px">💎 Premium: <b>UGX ${pp}</b> • Watch + Download<br>👨‍👩‍👧 Family: <b>UGX ${pf}</b> • Watch Only</p>${p.trailer?'<span style="font-size:12px">🎬 Free Trailer</span>':''}<br><button onclick="openDetail('${p._id}')">👀 View Details</button></div>`}
+    document.getElementById('grid').innerHTML=h||"No Vencasts yet";
+  }catch(e){ document.getElementById('grid').innerHTML="Error: "+e.message; }
+}
 function selectPkg(pkg){ selectedPkg=pkg; document.querySelectorAll('.pkgBox').forEach(function(el){ el.classList.remove('selected'); }); var el=document.getElementById('pkg_'+pkg); if(el) el.classList.add('selected'); var priceEl=document.getElementById('payPriceTxt'); if(priceEl&&cur){ var pr=pkg==='premium'?(cur.pricePremium||cur.price):(cur.priceFamily||cur.price); priceEl.innerHTML='Pay <b>UGX '+pr+'</b> to MoMo 27554906'; } }
 async function openDetail(id){
   cur=allProducts.find(function(p){return p._id===id}); if(!cur) return; selectedPkg='premium';
