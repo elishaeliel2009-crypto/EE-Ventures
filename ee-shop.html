@@ -22,11 +22,7 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 </style></head><body>
 <div id="toolbar"><span style="font-weight:700;font-size:16px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="ee-shop.html" class="active">🏪 EE Shop</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="my-orders.html">📦 My Orders</a></div>
-
-<header style="padding:10px;text-align:center"><h1>🏪 EE <span class="gold">SHOP</span></h1><p>Retail Store - Phones, Fashion, Grocery, Beauty, Home, Baby & More</p>
-<input id="search" placeholder="🔍 Search products..." oninput="loadProducts()"></header>
-
-<!-- FLASH TIMER - ALREADY INCLUDED -->
+<header style="padding:10px;text-align:center"><h1>🏪 EE <span class="gold">SHOP</span></h1><p>Retail Store - Phones, Fashion, Grocery, Beauty, Home, Baby & More</p><input id="search" placeholder="🔍 Search products..." oninput="loadProducts()"></header>
 <div style="background:#ff5722;color:#fff;margin:10px;border-radius:12px;padding:14px;text-align:center">
 <b>⚡ FLASH DEALS - Today Only!</b><br><small>Up to 50% OFF • Pay Half Now, Half on Delivery • MoMo 27554906</small><br><br>
 <div style="display:flex;justify-content:center;gap:8px">
@@ -34,85 +30,44 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 <div class="timerBox"><b id="fH">00</b><br><small>HOURS</small></div>
 <div class="timerBox"><b id="fM">00</b><br><small>MINUTES</small></div>
 <div class="timerBox"><b id="fS">00</b><br><small>SECONDS</small></div>
-</div>
-<p style="font-size:12px;margin:6px 0 0" id="flashMsg2">Loading timer...</p>
-</div>
-
+</div><p style="font-size:12px;margin:6px 0 0" id="flashMsg2">Loading timer...</p></div>
 <div class="catBar" id="catBar">
-<button class="active" onclick="setCat('all',this)">🏪 All</button>
-<button onclick="setCat('phones',this)">📱 Phones</button>
-<button onclick="setCat('fashion',this)">👗 Fashion</button>
-<button onclick="setCat('grocery',this)">🛒 Grocery</button>
-<button onclick="setCat('electronics',this)">🔌 Electronics</button>
-<button onclick="setCat('beauty',this)">💄 Beauty</button>
-<button onclick="setCat('home',this)">🏠 Home</button>
-<button onclick="setCat('baby',this)">👶 Baby</button>
-<button onclick="setCat('shoes',this)">👟 Shoes</button>
-<button onclick="setCat('computing',this)">💻 Computing</button>
-<button onclick="setCat('sports',this)">⚽ Sports</button>
-<button onclick="setCat('auto',this)">🚗 Auto</button>
-<button onclick="setCat('wholesale',this)">📦 Wholesale</button>
+<button class="active" onclick="setCat('all',this)">🏪 All</button><button onclick="setCat('phones',this)">📱 Phones</button><button onclick="setCat('fashion',this)">👗 Fashion</button><button onclick="setCat('grocery',this)">🛒 Grocery</button><button onclick="setCat('electronics',this)">🔌 Electronics</button><button onclick="setCat('beauty',this)">💄 Beauty</button><button onclick="setCat('home',this)">🏠 Home</button><button onclick="setCat('baby',this)">👶 Baby</button><button onclick="setCat('shoes',this)">👟 Shoes</button><button onclick="setCat('computing',this)">💻 Computing</button><button onclick="setCat('sports',this)">⚽ Sports</button><button onclick="setCat('auto',this)">🚗 Auto</button><button onclick="setCat('wholesale',this)">📦 Wholesale</button>
 </div>
-
 <div class="grid" id="grid">Loading products...</div>
-
 <div id="modal" class="modal"><div class="modalBox" id="modalBox"></div></div>
 <footer>© 2026 EE Ventures • MoMo Merchant 27554906 • WhatsApp 0789698042</footer>
 <script>
 var curCat='all'; var allProducts=[]; var curProduct=null; var selColor=''; var selSize=''; var selType='';
 function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
 function setCat(c,btn){curCat=c;document.querySelectorAll('.catBar button').forEach(function(b){b.classList.remove('active')});if(btn)btn.classList.add('active');render();}
-async function loadProducts(){
-  var s=await db.collection('products').where('section','==','ee-shop').get();
-  allProducts=[]; s.forEach(function(doc){ var p=doc.data(); p.id=doc.id; allProducts.push(p); });
-  if(allProducts.length==0){
-    allProducts=[
-      {id:'d1',name:'Wireless Earphones',price:35000,oldPrice:65000,category:'phones',image:'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400',rating:4.8,sold:1200,colors:'Black,White',sizes:'One Size',types:'Standard',desc:'Bluetooth 5.3, 30H battery',wholesale:28000},
-      {id:'d2',name:'Ladies Summer Dress',price:45000,oldPrice:70000,category:'fashion',image:'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400',rating:4.7,sold:850,colors:'Red,Blue,Black',sizes:'S,M,L,XL',types:'Casual,Party',desc:'Light summer dress',wholesale:38000},
-      {id:'d3',name:'Rice 25kg Premium',price:95000,oldPrice:120000,category:'grocery',image:'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400',rating:4.9,sold:2000,colors:'White',sizes:'25kg,10kg,5kg',types:'Premium',desc:'Premium long grain rice',wholesale:88000}
-    ];
-  }
-  render();
-}
-function render(){
-  var q=(document.getElementById('search').value||'').toLowerCase();
-  var list=allProducts.filter(function(p){ var okCat=(curCat=='all'||(p.category||'all')==curCat); var okQ=!q||p.name.toLowerCase().includes(q); return okCat&&okQ; });
-  var h=""; list.forEach(function(p){
-    var disc=p.oldPrice?Math.round((1-p.price/p.oldPrice)*100):0;
-    h+='<div class="card"><div style="position:relative"><img src="'+(p.image||'https://via.placeholder.com/300')+'" onclick="openProduct(\''+p.id+'\')">'+(disc?'<span style="position:absolute;top:8px;left:8px;background:#ff0000;color:#fff;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700">-'+disc+'%</span>':'')+(p.badge?'<span style="position:absolute;top:8px;right:8px;background:#ff9800;color:#fff;padding:3px 8px;border-radius:12px;font-size:11px">🏆 '+p.badge+'</span>':'')+'</div><h3>'+p.name+'</h3><p>⭐ '+(p.rating||4.5)+' | '+(p.sold||0)+' sold</p><p><b style="color:#e65100">UGX '+(p.price||0).toLocaleString()+'</b> '+(p.oldPrice?'<span style="text-decoration:line-through;color:#999;font-size:12px">UGX '+p.oldPrice.toLocaleString()+'</span>':'')+'</p><button onclick="openProduct(\''+p.id+'\')">👀 View / Add</button></div>';
-  });
-  document.getElementById('grid').innerHTML=h||"<p style='padding:20px;text-align:center'>No products in this category yet.</p>";
-}
+async function loadProducts(){ var s=await db.collection('products').where('section','==','ee-shop').get(); allProducts=[]; s.forEach(function(doc){ var p=doc.data(); p.id=doc.id; allProducts.push(p); }); if(allProducts.length==0){ allProducts=[{id:'d1',name:'Wireless Earphones',price:35000,oldPrice:65000,category:'phones',image:'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400',images:['https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400','https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?w=400'],video:'',rating:4.8,sold:1200,colors:'Black,White',sizes:'One Size',types:'Standard',desc:'Bluetooth 5.3, 30H battery',wholesale:28000},{id:'d2',name:'Ladies Summer Dress',price:45000,oldPrice:70000,category:'fashion',image:'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400',images:['https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400'],video:'',rating:4.7,sold:850,colors:'Red,Blue,Black',sizes:'S,M,L,XL',types:'Casual,Party',desc:'Light summer dress',wholesale:38000}]; } render(); }
+function render(){ var q=(document.getElementById('search').value||'').toLowerCase(); var list=allProducts.filter(function(p){ var okCat=(curCat=='all'||(p.category||'all')==curCat); var okQ=!q||p.name.toLowerCase().includes(q); return okCat&&okQ; }); var h=""; list.forEach(function(p){ var disc=p.oldPrice?Math.round((1-p.price/p.oldPrice)*100):0; var pc=(p.images||[p.image]).length; h+='<div class="card"><div style="position:relative"><img src="'+(p.image||'https://via.placeholder.com/300')+'" onclick="openProduct(\''+p.id+'\')">'+(disc?'<span style="position:absolute;top:8px;left:8px;background:#ff0000;color:#fff;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700">-'+disc+'%</span>':'')+(p.video?'<span style="position:absolute;bottom:8px;right:8px;background:#000;color:#fff;padding:4px 8px;border-radius:12px;font-size:11px">🎬 Video</span>':'')+'</div><h3>'+p.name+'</h3><p>⭐ '+(p.rating||4.5)+' | '+(p.sold||0)+' sold | 📸 '+pc+' pics</p><p><b style="color:#e65100">UGX '+(p.price||0).toLocaleString()+'</b> '+(p.oldPrice?'<span style="text-decoration:line-through;color:#999;font-size:12px">UGX '+p.oldPrice.toLocaleString()+'</span>':'')+'</p><button onclick="openProduct(\''+p.id+'\')">👀 View / Add</button></div>'; }); document.getElementById('grid').innerHTML=h||"<p style='padding:20px;text-align:center'>No products in this category yet.</p>"; }
 function openProduct(id){
   curProduct=allProducts.find(function(p){return p.id==id});
   selColor=(curProduct.colors||'Black').split(',')[0].trim(); selSize=(curProduct.sizes||'One Size').split(',')[0].trim(); selType=(curProduct.types||'Standard').split(',')[0].trim();
+  var imgs = curProduct.images && curProduct.images.length ? curProduct.images : [curProduct.image];
+  var thumbs = imgs.map(function(im){ return '<img src="'+im+'" onclick="document.getElementById(\'mainPic\').src=\''+im+'\';var v=document.getElementById(\'mainVideo\');if(v)v.style.display=\'none\';document.getElementById(\'mainPic\').style.display=\'block\'" style="width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #ddd">'; }).join('');
+  var videoHtml="";
+  if(curProduct.video){
+    var v=curProduct.video;
+    if(v.includes('youtube')||v.includes('youtu.be')){ var vid=v.includes('v=')?v.split('v=')[1].split('&')[0]:v.split('/').pop(); videoHtml='<div style="margin:8px 0"><iframe id="mainVideo" width="100%" height="260" src="https://www.youtube.com/embed/'+vid+'" frameborder="0" allowfullscreen style="border-radius:10px;display:none"></iframe></div><button onclick="document.getElementById(\'mainVideo\').style.display=\'block\';document.getElementById(\'mainPic\').style.display=\'none\'" style="background:#ff0000;width:auto">▶️ Play Video</button>'; }
+    else { videoHtml='<div style="margin:8px 0"><video id="mainVideo" src="'+v+'" controls style="width:100%;border-radius:10px;display:none"></video></div><button onclick="document.getElementById(\'mainVideo\').style.display=\'block\';document.getElementById(\'mainPic\').style.display=\'none\'" style="background:#ff0000;width:auto">▶️ Play Video</button>'; }
+    thumbs+='<div onclick="document.getElementById(\'mainVideo\').style.display=\'block\';document.getElementById(\'mainPic\').style.display=\'none\'" style="width:70px;height:70px;background:#000;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:24px">▶️</div>';
+  }
   var cols=(curProduct.colors||'Black').split(',').map(function(c){return '<button class="optBtn '+(c.trim()==selColor?'active':'')+'" onclick="selColor=\''+c.trim()+'\';openProduct(\''+id+'\')">'+c.trim()+'</button>'}).join('');
   var sizes=(curProduct.sizes||'One Size').split(',').map(function(s){return '<button class="optBtn '+(s.trim()==selSize?'active':'')+'" onclick="selSize=\''+s.trim()+'\';openProduct(\''+id+'\')">'+s.trim()+'</button>'}).join('');
   var types=(curProduct.types||'Standard').split(',').map(function(t){return '<button class="optBtn '+(t.trim()==selType?'active':'')+'" onclick="selType=\''+t.trim()+'\';openProduct(\''+id+'\')">'+t.trim()+'</button>'}).join('');
-  document.getElementById('modalBox').innerHTML='<span style="float:right;cursor:pointer;font-size:22px" onclick="closeModal()">✕</span><img src="'+(curProduct.image||'')+'" style="width:100%;border-radius:10px"><h2>'+curProduct.name+'</h2><p>⭐ '+(curProduct.rating||4.5)+' | '+(curProduct.sold||0)+' sold</p><p>'+(curProduct.desc||'')+'</p><p><b style="font-size:20px;color:#e65100">UGX '+(curProduct.price||0).toLocaleString()+'</b> '+(curProduct.oldPrice?'<span style="text-decoration:line-through;color:#999">UGX '+curProduct.oldPrice.toLocaleString()+'</span>':'')+'</p>'+(curProduct.wholesale?'<p style="background:#e8f5e9;padding:8px;border-radius:8px">📦 <b>Wholesale (5+ pcs): UGX '+curProduct.wholesale.toLocaleString()+' each</b></p>':'')+'<p><b>Color:</b><br>'+cols+'</p><p><b>Size:</b><br>'+sizes+'</p><p><b>Type:</b><br>'+types+'</p><button onclick="addToCart(1)" style="background:#0d2f22">🛒 Add to Cart</button><button onclick="buyNow()" style="background:#ff5722">⚡ Buy Now - Pay Half</button><p style="font-size:12px;color:#666">Pay half on MoMo 27554906, half on delivery.</p>';
+  document.getElementById('modalBox').innerHTML='<span style="float:right;cursor:pointer;font-size:22px" onclick="closeModal()">✕</span><p style="font-size:12px;color:#666">👆 Tap main pic to view FULLSCREEN</p><img id="mainPic" src="'+(curProduct.image||'')+'" onclick="openFullscreen(this.src)" style="width:100%;border-radius:10px;cursor:zoom-in">'+videoHtml+'<div style="display:flex;gap:8px;margin:8px 0;overflow-x:auto">'+thumbs+'</div><h2>'+curProduct.name+'</h2><p>⭐ '+(curProduct.rating||4.5)+' | '+(curProduct.sold||0)+' sold | 📸 '+imgs.length+' pics'+(curProduct.video?' + 🎬 Video':'')+'</p><p>'+(curProduct.desc||'')+'</p><p><b style="font-size:20px;color:#e65100">UGX '+(curProduct.price||0).toLocaleString()+'</b> '+(curProduct.oldPrice?'<span style="text-decoration:line-through;color:#999">UGX '+curProduct.oldPrice.toLocaleString()+'</span>':'')+'</p>'+(curProduct.wholesale?'<p style="background:#e8f5e9;padding:8px;border-radius:8px">📦 <b>Wholesale (5+ pcs): UGX '+curProduct.wholesale.toLocaleString()+' each</b></p>':'')+'<p><b>Color:</b><br>'+cols+'</p><p><b>Size:</b><br>'+sizes+'</p><p><b>Type:</b><br>'+types+'</p><button onclick="addToCart(1)" style="background:#0d2f22">🛒 Add to Cart</button><button onclick="buyNow()" style="background:#ff5722">⚡ Buy Now - Pay Half</button><p style="font-size:12px;color:#666">Pay half on MoMo 27554906, half on delivery.</p>';
   document.getElementById('modal').style.display='block';
 }
+function openFullscreen(src){ var f=document.createElement('div'); f.style.cssText='position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center'; f.innerHTML='<span style="position:absolute;top:15px;right:20px;color:#fff;font-size:30px;cursor:pointer" onclick="this.parentElement.remove()">✕</span><img src="'+src+'" style="max-width:95%;max-height:90%;border-radius:10px">'; f.onclick=function(e){ if(e.target===f) f.remove(); }; document.body.appendChild(f); }
 function closeModal(){document.getElementById('modal').style.display='none'}
-function addToCart(qty){
-  var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');
-  c.push({id:curProduct.id,name:curProduct.name,price:curProduct.price,image:curProduct.image,color:selColor,size:selSize,type:selType,qty:qty||1});
-  localStorage.setItem('ee_cart',JSON.stringify(c)); updateCartCount(); alert('✅ Added to cart!'); closeModal();
-}
+function addToCart(qty){ var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'); c.push({id:curProduct.id,name:curProduct.name,price:curProduct.price,image:curProduct.image,color:selColor,size:selSize,type:selType,qty:qty||1}); localStorage.setItem('ee_cart',JSON.stringify(c)); updateCartCount(); alert('✅ Added to cart!'); closeModal(); }
 function buyNow(){ addToCart(1); window.location.href='cart.html'; }
-// FLASH TIMER - ALREADY INCLUDED
 var flashEndTime=0;
-async function loadFlashTimer(){
-  try{ var d=await db.collection('settings').doc('main').get(); if(d.exists&&d.data().flashEnd){flashEndTime=d.data().flashEnd;} else{var n=new Date();n.setHours(23,59,59,0);flashEndTime=n.getTime();} }
-  catch(e){ var n=new Date();n.setHours(23,59,59,0);flashEndTime=n.getTime(); }
-}
-function tickFlash(){
-  if(!flashEndTime) return;
-  var diff=flashEndTime-Date.now();
-  if(diff<=0){ document.getElementById('fD').innerText="00";document.getElementById('fH').innerText="00";document.getElementById('fM').innerText="00";document.getElementById('fS').innerText="00";document.getElementById('flashMsg2').innerText="⚡ Flash Deals Ended - New Deals Coming Soon!"; return; }
-  var d=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); var s=Math.floor(diff%60000/1000);
-  document.getElementById('fD').innerText=String(d).padStart(2,'0'); document.getElementById('fH').innerText=String(h).padStart(2,'0'); document.getElementById('fM').innerText=String(m).padStart(2,'0'); document.getElementById('fS').innerText=String(s).padStart(2,'0');
-  document.getElementById('flashMsg2').innerText="Ends on: "+new Date(flashEndTime).toLocaleString();
-}
+async function loadFlashTimer(){ try{ var d=await db.collection('settings').doc('main').get(); if(d.exists&&d.data().flashEnd){flashEndTime=d.data().flashEnd;} else{var n=new Date();n.setHours(23,59,59,0);flashEndTime=n.getTime();} }catch(e){ var n=new Date();n.setHours(23,59,59,0);flashEndTime=n.getTime(); } }
+function tickFlash(){ if(!flashEndTime) return; var diff=flashEndTime-Date.now(); if(diff<=0){ document.getElementById('fD').innerText="00";document.getElementById('fH').innerText="00";document.getElementById('fM').innerText="00";document.getElementById('fS').innerText="00";document.getElementById('flashMsg2').innerText="⚡ Flash Deals Ended - New Deals Coming Soon!"; return; } var d=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); var s=Math.floor(diff%60000/1000); document.getElementById('fD').innerText=String(d).padStart(2,'0'); document.getElementById('fH').innerText=String(h).padStart(2,'0'); document.getElementById('fM').innerText=String(m).padStart(2,'0'); document.getElementById('fS').innerText=String(s).padStart(2,'0'); document.getElementById('flashMsg2').innerText="Ends on: "+new Date(flashEndTime).toLocaleString(); }
 loadFlashTimer(); setInterval(tickFlash,1000);
 updateCartCount(); loadProducts();
 </script></body></html>
