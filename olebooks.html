@@ -92,33 +92,31 @@ async function askAI(){
   let q=document.getElementById('aiInput').value.trim(); if(!q) return;
   let chat=document.getElementById('aiChat'); chat.innerHTML+=`<div class="msg me">${q}</div>`;
   document.getElementById('aiInput').value="";
-  // Reload key fresh from Admin Settings every time
-  try{ var d=await db.collection('settings').doc('main').get(); if(d.exists && d.data().gemini) GEMINI_KEY=d.data().gemini; }catch(e){}
-  if(!GEMINI_KEY){ chat.innerHTML+=`<div class="msg ai">❌ AI Key not set yet. Admin must add Gemini Key in Admin > Settings, then try again.</div>`; chat.scrollTop=chat.scrollHeight; return; }
+  // Handle greeting without calling AI - instant reply
+  let low=q.toLowerCase();
+  if(['hi','hello','hey','hi there','hello there'].includes(low)){
+    chat.innerHTML+=`<div class="msg ai">👋 Hi! I am your Study Tutor. Ask me any study question — e.g. "Solve 2x + 5 = 15" or "Explain photosynthesis".</div>`;
+    chat.scrollTop=chat.scrollHeight; return;
+  }
+  if(!GEMINI_KEY){ chat.innerHTML+=`<div class="msg ai">❌ AI Key not set yet. Admin must add Gemini Key in Admin > Settings.</div>`; return; }
   let thinking=document.createElement('div'); thinking.className='msg ai'; thinking.innerText='⏳ Real AI is thinking...'; chat.appendChild(thinking); chat.scrollTop=chat.scrollHeight;
   try{
-    let bookCtx = cur ? ("Student is currently reading book: "+cur.name+" by "+(cur.author||'')+". Description: "+(cur.desc||'')+". Subject: "+(cur.subject||cur.category||'')+". Use this book if relevant.") : "Student is not reading a specific book.";
-    let prompt = "You are Ole Books AI Tutor for EE Ventures, Uganda. You are a friendly, patient study tutor for Ugandan students (Primary, O-Level, A-Level). "+
-    "RULES: 1) Answer ANY study / education question - Maths, English, Luganda, Science, Biology, Chemistry, Physics, History, Geography, SST, CRE, IRE, Commerce, Accounts, Literature, etc. Even if it is NOT in the book the student is reading. "+
-    "2) STUDY ONLY: If question is NOT about study / education (e.g. betting, gambling, gossip, celebrities, sex, politics, how to cheat in exams, how to make weapons, hacking), politely refuse and say: 'I am a study tutor only, I can help you with study questions. Ask me a Maths, Science, English or any study question.' Do NOT answer non-study questions. "+
-    "3) Answer simply, clearly, step-by-step for Maths. Use simple English. If student writes in Luganda, answer in Luganda. If student is young, use very simple words. "+
-    "4) Do NOT invent fake book chapters or fake page numbers. If you don't know, say so honestly. "+
-    "5) Keep answer short and useful, not too long. End with 1 practice question if it is Maths/Science. "+
-    bookCtx + " Student question: " + q;
+    let bookCtx = cur ? ("Student is reading book: "+cur.name+" by "+(cur.author||'')+". Desc: "+(cur.desc||'')) : "No specific book.";
+    let prompt = "You are Ole Books AI Tutor, Uganda. Study tutor for Primary, O-Level, A-Level. Answer ANY study question - Maths, English, Luganda, Science, Biology, Chemistry, Physics, History, Geography, SST, CRE, etc. Even if not in book. STUDY ONLY: If not study (betting, gossip, sex, politics, cheating), refuse politely and say you are study tutor only. Answer simply, step-by-step for Maths. If Luganda, answer Luganda. Do NOT invent fake chapters. Keep short. "+bookCtx+" Question: "+q;
+    let j=null, lastErr="";
     let models=['gemini-3.8-flash','gemini-2.5-flash','gemini-1.5-flash'];
-    let j=null, lastErr='';
-    for(let m of models){
+    for(let mi=0; mi<models.length; mi++){
       try{
-        let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+GEMINI_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-        j=await r.json();
-        if(!j.error) break;
-        lastErr=j.error.message||'Gemini error';
+        let rr=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+models[mi]+':generateContent?key='+GEMINI_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+        let jj=await rr.json();
+        if(jj.error){ lastErr=jj.error.message; continue; }
+        j=jj; break;
       }catch(e){ lastErr=e.message; }
     }
-    if(!j || j.error) throw new Error(lastErr||'Gemini error - check key in Admin > Settings');
-    let txt=(j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0]) ? j.candidates[0].content.parts[0].text : 'AI could not answer. Try again.';
+    if(!j) throw new Error(lastErr||'All models failed');
+    let txt=(j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0]) ? j.candidates[0].content.parts[0].text : 'Try again.';
     thinking.innerText='🤖 '+txt;
-  }catch(e){ thinking.innerText='❌ AI error: '+e.message+' - Check internet / API key in Admin Settings.'; }
+  }catch(e){ thinking.innerText='❌ AI error: '+e.message; }
   chat.scrollTop=chat.scrollHeight;
 }
 updateCartCount();load();
