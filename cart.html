@@ -86,7 +86,6 @@ function useMyLocation(who){
     else{ delLat=p.coords.latitude; delLng=p.coords.longitude; delMapsLink="https://www.google.com/maps/search/?api=1&query="+delLat+","+delLng; document.getElementById('delPin').innerHTML="✅ Delivery Pin: "+delLat+", "+delLng+" <a href='"+delMapsLink+"' target='_blank'>[Open Maps]</a>"; }
   },function(){ alert("Could not get GPS. Use Google Maps picker instead."); });
 }
-// GOOGLE MAPS PICKER - opens Maps, client drops pin, copies link back
 function openMapsPicker(who){
   var lat = who==='client' ? (clientLat||"0.3476") : (delLat||"0.3476");
   var lng = who==='client' ? (clientLng||"32.5825") : (delLng||"32.5825");
@@ -94,21 +93,54 @@ function openMapsPicker(who){
   alert("GOOGLE MAPS OPENED\n\n1. Long-press the exact delivery place to drop a PIN\n2. Tap Share > Copy link\n3. Come back here, paste link in the box\n4. Click Confirm Pin");
   if(who==='del'){ document.getElementById('diffCheck').checked=true; document.getElementById('diffBox').style.display='block'; document.getElementById('delMapsLink').focus(); }
 }
-function parseMapsLink(who){
-  var raw = who==='client' ? document.getElementById('clientMapsLink').value.trim() : document.getElementById('delMapsLink').value.trim();
-  if(!raw) return;
-  // Try to extract lat,lng from: @lat,lng , q=lat,lng , !3dLAT!4dLNG , /@lat,lng
-  var m = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || raw.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/) || raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || raw.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
-  if(!m){ alert("Could not read pin from that link. Make sure you copied the full Google Maps Share link, e.g. https://maps.app.goo.gl/... or https://www.google.com/maps/@0.35,32.76"); return; }
-  var lat=parseFloat(m[1]), lng=parseFloat(m[2]);
+// ===== FIXED: READ goo.gl / maps.app.goo.gl SHORT LINKS AUTOMATICALLY =====
+function parseLatLngFromText(t){
+  if(!t) return null;
+  var m = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/"latitude":(-?\d+\.\d+),"longitude":(-?\d+\.\d+)/);
+  if(m) return {lat:parseFloat(m[1]), lng:parseFloat(m[2])};
+  var mc = t.match(/center":\s*\[(-?\d+\.\d+),(-?\d+\.\d+)\]/);
+  if(mc) return {lat:parseFloat(mc[2]), lng:parseFloat(mc[1])};
+  return null;
+}
+function savePinFromLink(who, lat, lng, origLink){
   var link="https://www.google.com/maps/search/?api=1&query="+lat+","+lng;
   if(who==='client'){ clientLat=lat; clientLng=lng; clientMapsLink=link; document.getElementById('clientPin').innerHTML="✅ Client Pin: "+lat+", "+lng+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
   else{ delLat=lat; delLng=lng; delMapsLink=link; document.getElementById('delPin').innerHTML="✅ Delivery Pin SAVED: "+lat+", "+lng+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
 }
+async function parseMapsLink(who){
+  var raw = who==='client' ? document.getElementById('clientMapsLink').value.trim() : document.getElementById('delMapsLink').value.trim();
+  if(!raw) return false;
+  var pinEl = who==='client' ? document.getElementById('clientPin') : document.getElementById('delPin');
+  // 1. Direct - long link already has coords
+  var direct = parseLatLngFromText(raw);
+  if(direct){ savePinFromLink(who, direct.lat, direct.lng, raw); return true; }
+  // 2. Short link - expand automatically via proxy, customer does NOTHING
+  if(raw.includes('goo.gl') || raw.includes('maps.app') || raw.includes('goo.gl/maps')){
+    if(pinEl) pinEl.innerHTML='⏳ Reading your pin from short link... please wait 3 seconds...';
+    var expanders=[
+      'https://api.allorigins.win/raw?url='+encodeURIComponent(raw),
+      'https://corsproxy.io/?url='+encodeURIComponent(raw)
+    ];
+    for(var i=0;i<expanders.length;i++){
+      try{
+        var r=await fetch(expanders[i]);
+        var txt=await r.text();
+        var found=parseLatLngFromText(txt) || parseLatLngFromText(r.url||"");
+        if(found){ savePinFromLink(who, found.lat, found.lng, raw); return true; }
+      }catch(e){}
+    }
+    if(pinEl) pinEl.innerHTML='❌ Could not auto-read short link. Tap "Use My Current GPS" - 1 tap, no link needed.';
+    alert("Short link could not be opened automatically (internet / adblock).\n\nEASIEST: Tap '📍 Use My Current GPS As Delivery Pin' - no link needed.");
+    return false;
+  }
+  // 3. Last try - plain "0.35, 32.76" typed
+  var plain = raw.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if(plain){ savePinFromLink(who, parseFloat(plain[1]), parseFloat(plain[2]), raw); return true; }
+  alert("Could not read pin from that link. Paste the full Google Maps Share link, or tap 'Use My Current GPS' - it is easiest.");
+  return false;
+}
 function mapsLink(lat,lng){ if(!lat||!lng) return ""; return "https://www.google.com/maps/search/?api=1&query="+lat+","+lng; }
 function sendDoubleNotification(order){
-  // 1) Admin notification is already saved in Firestore orders collection
-  // 2) WhatsApp to Admin
   var msg="🔔 NEW EE ORDER #"+order.code+"\n👤 "+order.name+" 📱 "+order.phone+"\n🛒 "+order.product+"\n💰 Total: UGX "+order.price.toLocaleString()+" | Pay Now: UGX "+order.payNow.toLocaleString()+" | Balance: UGX "+order.balance.toLocaleString()+"\n💳 Type: "+(order.payType==='half'?'Pay HALF Now':'Pay FULL Now')+"\n📍 Address: "+order.address+"\n📍 Client Pin: "+(order.clientMapsLink||'No pin')+"\n📍 Delivery: "+(order.useDifferentDelivery?order.deliveryAddress+' | ':'Same as client | ')+(order.deliveryMapsLink||order.clientMapsLink||'No pin')+"\n📝 Note: "+(order.note||'-')+"\n⚠️ Refund: Product price only, delivery NOT refunded.\n✅ Agreed: Yes";
   window.open("https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(msg), "_blank");
 }
@@ -119,9 +151,8 @@ async function checkout(){
   if(!document.getElementById('agreeRefund').checked) return alert("Tick 'I agree — refund is product price only, delivery NOT refunded' before ordering.");
   var useDiff=document.getElementById('diffCheck').checked;
   if(useDiff && !delLat && !document.getElementById('delMapsLink').value.trim()) return alert("You ticked 'Deliver to different location'. Open Google Maps, drop pin, paste link, click Confirm Delivery Pin.");
-  if(useDiff && delLat==="" && document.getElementById('delMapsLink').value.trim()) parseMapsLink('del');
+  if(useDiff && delLat==="" && document.getElementById('delMapsLink').value.trim()){ var ok=await parseMapsLink('del'); if(!ok) return; }
   if(useDiff && !delLat) return alert("Delivery pin not confirmed. Paste Google Maps link and click Confirm Delivery Pin.");
-  // If not different, delivery = client pin
   var finalDelLat = useDiff? delLat : clientLat;
   var finalDelLng = useDiff? delLng : clientLng;
   var finalDelLink = useDiff? delMapsLink : clientMapsLink;
