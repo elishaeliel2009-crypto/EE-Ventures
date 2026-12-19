@@ -1,5 +1,7 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cart - EE Ventures</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
@@ -14,6 +16,8 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 #payModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:4000;padding:14px}
 .refundBox{background:#fff3cd;border:1px solid #ffc107;padding:12px;border-radius:10px;font-size:13px;line-height:1.6}
 .mapBtn{background:#4285F4 !important}
+.mapBox{height:280px;border-radius:12px;border:2px solid #0d2f22;margin:8px 0;z-index:1}
+.mapHint{background:#e8f5e9;padding:8px;border-radius:8px;font-size:13px;text-align:center}
 </style></head><body>
 <div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html" class="active">🛒 Cart</a><a href="my-orders.html">📦 My Orders</a></div>
@@ -27,19 +31,22 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 
 <div class="section"><h2>📝 Your Details</h2>
 <input id="name" placeholder="Your Name *"><input id="phone" placeholder="Phone e.g. 0789698042 *"><input id="address" placeholder="Your Physical Location / Area *">
-<p class="small">📍 <b>Your Location Pin (where you are now)</b></p>
-<div style="display:flex;gap:6px"><button onclick="useMyLocation('client')" style="background:#25D366;flex:1">📍 Use My Current GPS</button><button onclick="openMapsPicker('client')" class="mapBtn" style="flex:1">🗺️ Pick on Google Maps</button></div>
-<input id="clientMapsLink" placeholder="Paste Google Maps link for your location (optional) - from Maps > Share > Copy link" oninput="parseMapsLink('client')">
+<p class="small">📍 <b>Your Location Pin (where you are now)</b> - Tap map below</p>
+<div class="mapHint">👆 Tap on the map to drop your pin. Drag pin to move it. Map is live inside Cart - no need to open Google Maps app.</div>
+<div id="clientMap" class="mapBox"></div>
+<div style="display:flex;gap:6px"><button onclick="useMyLocation('client')" style="background:#25D366;flex:1">📍 Use My Current GPS</button><button onclick="centerMap('client')" style="background:#0d2f22;flex:1">🎯 Center To Kampala</button></div>
 <p id="clientPin"></p>
-<label><input type="checkbox" id="diffCheck" onchange="document.getElementById('diffBox').style.display=this.checked?'block':'none'" style="width:auto"> Deliver to a different location?</label>
+
+<label><input type="checkbox" id="diffCheck" onchange="document.getElementById('diffBox').style.display=this.checked?'block':'none'; if(this.checked){ setTimeout(function(){ initDelMap(); },200); }" style="width:auto"> Deliver to a different location?</label>
 <div id="diffBox" style="display:none">
 <input id="delAddress" placeholder="Delivery Address / Landmark e.g. Sonide, Namugongo near Shell">
-<p class="small"><b>How to drop Delivery Pin on Google Maps:</b><br>1. Click button below → Google Maps opens<br>2. Long-press / tap the exact place to deliver → Drop pin<br>3. Tap Share → Copy link → Paste it in box below<br>4. Click Confirm Pin</p>
-<button onclick="openMapsPicker('del')" class="mapBtn">🗺️ Open Google Maps & Drop Delivery Pin</button>
-<input id="delMapsLink" placeholder="Paste Google Maps link for delivery here *">
-<button onclick="parseMapsLink('del')" style="background:#0d2f22">✅ Confirm Delivery Pin From Link</button>
+<p class="small"><b>📍 Delivery Pin - Tap Map Below:</b><br>Tap exactly where boda should deliver. Pin saves automatically. No link to copy!</p>
+<div id="delMap" class="mapBox"></div>
+<div style="display:flex;gap:6px"><button onclick="useMyLocation('del')" style="background:#25D366;flex:1">📍 Use My Current GPS As Delivery Pin</button><button onclick="centerMap('del')" style="background:#0d2f22;flex:1">🎯 Center To Kampala</button></div>
 <p id="delPin"></p>
-<button onclick="useMyLocation('del')" style="background:#25D366">📍 Or Use My Current GPS As Delivery Pin</button>
+<p class="small">Old method still works if you want it (optional):</p>
+<input id="delMapsLink" placeholder="Paste Google Maps link (optional)">
+<button onclick="parseMapsLink('del')" style="background:#888">✅ Confirm From Link (Optional)</button>
 </div>
 <textarea id="note" placeholder="Note (optional)"></textarea>
 </div>
@@ -69,6 +76,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 var cart=JSON.parse(localStorage.getItem('ee_cart')||'[]');
 var payType='half', curOrderId=null, curPayAmount=0, clientLat="", clientLng="", delLat="", delLng="", clientMapsLink="", delMapsLink="";
 var ADMIN_WHATSAPP="256789698042";
+var clientMap=null, delMap=null, clientMarker=null, delMarker=null;
 function render(){
   var list=document.getElementById('cartList'); if(!cart.length){ list.innerHTML="<p>Cart empty. Go shop.</p>"; document.getElementById('total').innerText="0"; return; }
   var total=0, h="";
@@ -79,64 +87,56 @@ function render(){
 }
 function removeItem(i){ cart.splice(i,1); localStorage.setItem('ee_cart',JSON.stringify(cart)); render(); }
 function selectPay(t){ payType=t; document.querySelectorAll('.payOpt').forEach(function(e){e.classList.remove('sel')}); document.getElementById('opt'+(t==='half'?'Half':'Full')).classList.add('sel'); }
+// ===== LIVE MAP INSIDE CART - NO GOOGLE MAPS APP, NO LINK =====
+function setPin(who, lat, lng){
+  var link="https://www.google.com/maps/search/?api=1&query="+lat+","+lng;
+  if(who==='client'){ clientLat=lat; clientLng=lng; clientMapsLink=link; document.getElementById('clientPin').innerHTML="✅ Client Pin: "+lat.toFixed(6)+", "+lng.toFixed(6)+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
+  else{ delLat=lat; delLng=lng; delMapsLink=link; document.getElementById('delPin').innerHTML="✅ Delivery Pin SAVED: "+lat.toFixed(6)+", "+lng.toFixed(6)+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
+}
+function initClientMap(){
+  if(clientMap) return;
+  clientMap=L.map('clientMap').setView([0.3476,32.5825],13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(clientMap);
+  clientMap.on('click', function(e){
+    if(clientMarker) clientMap.removeLayer(clientMarker);
+    clientMarker=L.marker([e.latlng.lat,e.latlng.lng],{draggable:true}).addTo(clientMap);
+    clientMarker.on('dragend', function(){ var p=clientMarker.getLatLng(); setPin('client',p.lat,p.lng); });
+    setPin('client',e.latlng.lat,e.latlng.lng);
+  });
+}
+function initDelMap(){
+  if(delMap){ setTimeout(function(){ delMap.invalidateSize(); },200); return; }
+  delMap=L.map('delMap').setView([0.3476,32.5825],13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(delMap);
+  delMap.on('click', function(e){
+    if(delMarker) delMap.removeLayer(delMarker);
+    delMarker=L.marker([e.latlng.lat,e.latlng.lng],{draggable:true}).addTo(delMap);
+    delMarker.on('dragend', function(){ var p=delMarker.getLatLng(); setPin('del',p.lat,p.lng); });
+    setPin('del',e.latlng.lat,e.latlng.lng);
+  });
+  setTimeout(function(){ delMap.invalidateSize(); },200);
+}
+function centerMap(who){ var m=who==='client'?clientMap:delMap; if(m) m.setView([0.3476,32.5825],13); }
 function useMyLocation(who){
   if(!navigator.geolocation) return alert("Enable location");
   navigator.geolocation.getCurrentPosition(function(p){
-    if(who==='client'){ clientLat=p.coords.latitude; clientLng=p.coords.longitude; clientMapsLink="https://www.google.com/maps/search/?api=1&query="+clientLat+","+clientLng; document.getElementById('clientPin').innerHTML="✅ Client Pin: "+clientLat+", "+clientLng+" <a href='"+clientMapsLink+"' target='_blank'>[Open Maps]</a>"; }
-    else{ delLat=p.coords.latitude; delLng=p.coords.longitude; delMapsLink="https://www.google.com/maps/search/?api=1&query="+delLat+","+delLng; document.getElementById('delPin').innerHTML="✅ Delivery Pin: "+delLat+", "+delLng+" <a href='"+delMapsLink+"' target='_blank'>[Open Maps]</a>"; }
-  },function(){ alert("Could not get GPS. Use Google Maps picker instead."); });
-}
-function openMapsPicker(who){
-  var lat = who==='client' ? (clientLat||"0.3476") : (delLat||"0.3476");
-  var lng = who==='client' ? (clientLng||"32.5825") : (delLng||"32.5825");
-  window.open("https://www.google.com/maps/search/?api=1&query="+lat+","+lng, "_blank");
-  alert("GOOGLE MAPS OPENED\n\n1. Long-press the exact delivery place to drop a PIN\n2. Tap Share > Copy link\n3. Come back here, paste link in the box\n4. Click Confirm Pin");
-  if(who==='del'){ document.getElementById('diffCheck').checked=true; document.getElementById('diffBox').style.display='block'; document.getElementById('delMapsLink').focus(); }
-}
-// ===== FIXED: READ goo.gl / maps.app.goo.gl SHORT LINKS AUTOMATICALLY =====
-function parseLatLngFromText(t){
-  if(!t) return null;
-  var m = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/"latitude":(-?\d+\.\d+),"longitude":(-?\d+\.\d+)/);
-  if(m) return {lat:parseFloat(m[1]), lng:parseFloat(m[2])};
-  var mc = t.match(/center":\s*\[(-?\d+\.\d+),(-?\d+\.\d+)\]/);
-  if(mc) return {lat:parseFloat(mc[2]), lng:parseFloat(mc[1])};
-  return null;
-}
-function savePinFromLink(who, lat, lng, origLink){
-  var link="https://www.google.com/maps/search/?api=1&query="+lat+","+lng;
-  if(who==='client'){ clientLat=lat; clientLng=lng; clientMapsLink=link; document.getElementById('clientPin').innerHTML="✅ Client Pin: "+lat+", "+lng+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
-  else{ delLat=lat; delLng=lng; delMapsLink=link; document.getElementById('delPin').innerHTML="✅ Delivery Pin SAVED: "+lat+", "+lng+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
-}
-async function parseMapsLink(who){
-  var raw = who==='client' ? document.getElementById('clientMapsLink').value.trim() : document.getElementById('delMapsLink').value.trim();
-  if(!raw) return false;
-  var pinEl = who==='client' ? document.getElementById('clientPin') : document.getElementById('delPin');
-  // 1. Direct - long link already has coords
-  var direct = parseLatLngFromText(raw);
-  if(direct){ savePinFromLink(who, direct.lat, direct.lng, raw); return true; }
-  // 2. Short link - expand automatically via proxy, customer does NOTHING
-  if(raw.includes('goo.gl') || raw.includes('maps.app') || raw.includes('goo.gl/maps')){
-    if(pinEl) pinEl.innerHTML='⏳ Reading your pin from short link... please wait 3 seconds...';
-    var expanders=[
-      'https://api.allorigins.win/raw?url='+encodeURIComponent(raw),
-      'https://corsproxy.io/?url='+encodeURIComponent(raw)
-    ];
-    for(var i=0;i<expanders.length;i++){
-      try{
-        var r=await fetch(expanders[i]);
-        var txt=await r.text();
-        var found=parseLatLngFromText(txt) || parseLatLngFromText(r.url||"");
-        if(found){ savePinFromLink(who, found.lat, found.lng, raw); return true; }
-      }catch(e){}
+    var lat=p.coords.latitude, lng=p.coords.longitude;
+    if(who==='client'){
+      setPin('client',lat,lng);
+      if(clientMap){ clientMap.setView([lat,lng],16); if(clientMarker) clientMap.removeLayer(clientMarker); clientMarker=L.marker([lat,lng],{draggable:true}).addTo(clientMap); clientMarker.on('dragend',function(){ var q=clientMarker.getLatLng(); setPin('client',q.lat,q.lng); }); }
+    } else {
+      setPin('del',lat,lng);
+      if(!delMap) initDelMap();
+      if(delMap){ delMap.setView([lat,lng],16); if(delMarker) delMap.removeLayer(delMarker); delMarker=L.marker([lat,lng],{draggable:true}).addTo(delMap); delMarker.on('dragend',function(){ var q=delMarker.getLatLng(); setPin('del',q.lat,q.lng); }); }
     }
-    if(pinEl) pinEl.innerHTML='❌ Could not auto-read short link. Tap "Use My Current GPS" - 1 tap, no link needed.';
-    alert("Short link could not be opened automatically (internet / adblock).\n\nEASIEST: Tap '📍 Use My Current GPS As Delivery Pin' - no link needed.");
-    return false;
-  }
-  // 3. Last try - plain "0.35, 32.76" typed
-  var plain = raw.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
-  if(plain){ savePinFromLink(who, parseFloat(plain[1]), parseFloat(plain[2]), raw); return true; }
-  alert("Could not read pin from that link. Paste the full Google Maps Share link, or tap 'Use My Current GPS' - it is easiest.");
+  },function(){ alert("Could not get GPS. Tap on the map to drop pin instead."); });
+}
+// Old link method - kept as backup only
+function parseLatLngFromText(t){ if(!t) return null; var m=t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/); if(m) return {lat:parseFloat(m[1]),lng:parseFloat(m[2])}; return null; }
+async function parseMapsLink(who){
+  var raw=document.getElementById('delMapsLink').value.trim(); if(!raw) return false;
+  var d=parseLatLngFromText(raw); if(d){ setPin(who,d.lat,d.lng); return true; }
+  alert("That link is a short goo.gl link - it has no pin inside. Please just TAP ON THE MAP above - it is easier, no link needed.");
   return false;
 }
 function mapsLink(lat,lng){ if(!lat||!lng) return ""; return "https://www.google.com/maps/search/?api=1&query="+lat+","+lng; }
@@ -150,9 +150,7 @@ async function checkout(){
   if(!name||!phone||!addr) return alert("Fill Name, Phone, Address");
   if(!document.getElementById('agreeRefund').checked) return alert("Tick 'I agree — refund is product price only, delivery NOT refunded' before ordering.");
   var useDiff=document.getElementById('diffCheck').checked;
-  if(useDiff && !delLat && !document.getElementById('delMapsLink').value.trim()) return alert("You ticked 'Deliver to different location'. Open Google Maps, drop pin, paste link, click Confirm Delivery Pin.");
-  if(useDiff && delLat==="" && document.getElementById('delMapsLink').value.trim()){ var ok=await parseMapsLink('del'); if(!ok) return; }
-  if(useDiff && !delLat) return alert("Delivery pin not confirmed. Paste Google Maps link and click Confirm Delivery Pin.");
+  if(useDiff && !delLat) return alert("Tap on the Delivery Map to drop your delivery pin first. No link needed - just tap map.");
   var finalDelLat = useDiff? delLat : clientLat;
   var finalDelLng = useDiff? delLng : clientLng;
   var finalDelLink = useDiff? delMapsLink : clientMapsLink;
@@ -190,4 +188,5 @@ async function checkPayment(){
 }
 function closePayModal(){ document.getElementById('payModal').style.display='none'; }
 render();
+initClientMap();
 </script></body></html>
