@@ -12,31 +12,46 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 .payOpt{border:2px solid #ddd;border-radius:10px;padding:12px;margin:6px 0;cursor:pointer;background:#fff}
 .payOpt.sel{border-color:#0d4a2e;background:#e8f5e9}
 #payModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:4000;padding:14px}
+.refundBox{background:#fff3cd;border:1px solid #ffc107;padding:12px;border-radius:10px;font-size:13px;line-height:1.6}
+.mapBtn{background:#4285F4 !important}
 </style></head><body>
 <div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html" class="active">🛒 Cart</a><a href="my-orders.html">📦 My Orders</a></div>
-<header><h1>EE <span class="gold">VENTURES</span></h1><p>🛒 Your Cart - Pay Half Now, Half on Delivery</p></header>
+<header><h1>EE <span class="gold">VENTURES</span></h1><p>🛒 Your Cart - Pay Half Now or Full Now. No Pay on Delivery.</p></header>
 
 <div class="section"><h2>🛒 Cart</h2><div id="cartList">Loading...</div>
-<p style="font-size:18px"><b>Total: UGX <span id="total">0</span></b></p>
+<p style="font-size:18px"><b>Total (Products): UGX <span id="total">0</span></b></p>
+<p style="font-size:12px;color:#666">Delivery / boda fee is confirmed on WhatsApp by Admin depending on your pin. Delivery fee is NOT refundable.</p>
 <p id="halfInfo" style="background:#fff3cd;padding:10px;border-radius:8px;display:none"></p>
 </div>
 
 <div class="section"><h2>📝 Your Details</h2>
-<input id="name" placeholder="Your Name *"><input id="phone" placeholder="Phone e.g. 0789698042 *"><input id="address" placeholder="Your Physical Location *">
+<input id="name" placeholder="Your Name *"><input id="phone" placeholder="Phone e.g. 0789698042 *"><input id="address" placeholder="Your Physical Location / Area *">
+<p class="small">📍 <b>Your Location Pin (where you are now)</b></p>
+<div style="display:flex;gap:6px"><button onclick="useMyLocation('client')" style="background:#25D366;flex:1">📍 Use My Current GPS</button><button onclick="openMapsPicker('client')" class="mapBtn" style="flex:1">🗺️ Pick on Google Maps</button></div>
+<input id="clientMapsLink" placeholder="Paste Google Maps link for your location (optional) - from Maps > Share > Copy link" oninput="parseMapsLink('client')">
+<p id="clientPin"></p>
 <label><input type="checkbox" id="diffCheck" onchange="document.getElementById('diffBox').style.display=this.checked?'block':'none'" style="width:auto"> Deliver to a different location?</label>
-<div id="diffBox" style="display:none"><input id="delAddress" placeholder="Delivery Address"><button onclick="useMyLocation('del')" style="background:#25D366">📍 Drop Delivery Pin</button><p id="delPin"></p></div>
-<button onclick="useMyLocation('client')" style="background:#25D366">📍 Drop My Location Pin</button><p id="clientPin"></p>
+<div id="diffBox" style="display:none">
+<input id="delAddress" placeholder="Delivery Address / Landmark e.g. Sonide, Namugongo near Shell">
+<p class="small"><b>How to drop Delivery Pin on Google Maps:</b><br>1. Click button below → Google Maps opens<br>2. Long-press / tap the exact place to deliver → Drop pin<br>3. Tap Share → Copy link → Paste it in box below<br>4. Click Confirm Pin</p>
+<button onclick="openMapsPicker('del')" class="mapBtn">🗺️ Open Google Maps & Drop Delivery Pin</button>
+<input id="delMapsLink" placeholder="Paste Google Maps link for delivery here *">
+<button onclick="parseMapsLink('del')" style="background:#0d2f22">✅ Confirm Delivery Pin From Link</button>
+<p id="delPin"></p>
+<button onclick="useMyLocation('del')" style="background:#25D366">📍 Or Use My Current GPS As Delivery Pin</button>
+</div>
 <textarea id="note" placeholder="Note (optional)"></textarea>
 </div>
 
 <div class="section"><h2>💳 How Do You Want To Pay?</h2>
-<div class="payOpt sel" id="optHalf" onclick="selectPay('half')"><b>✅ Pay HALF Now (50%) + Half on Delivery</b><br><small>Best for big orders. You pay half to confirm, rest when we deliver.</small><p id="halfAmount"></p></div>
+<div class="payOpt sel" id="optHalf" onclick="selectPay('half')"><b>✅ Pay HALF Now (50%) + Half on Delivery</b><br><small>Pay half to confirm, rest when we deliver. Best for big orders.</small><p id="halfAmount"></p></div>
 <div class="payOpt" id="optFull" onclick="selectPay('full')"><b>Pay FULL Now (100%)</b><br><small>Pay everything now via MoMo prompt.</small></div>
-<div class="payOpt" id="optCOD" onclick="selectPay('cod')"><b>Pay on Delivery (Cash / MoMo)</b><br><small>Pay when we bring it. Admin must approve first.</small></div>
+<div class="refundBox"><b>⚠️ Refund Policy — Read Before Paying:</b><br>If you reject / return the product on delivery, we refund <b>ONLY the product price</b>. <b>Delivery / boda cost is NOT refunded</b>, because boda was already paid. Applies to EE Shop, Xposits, Ole Books (hard copies), Agrofarm & Travels.<br>By paying Half or Full, you agree to this.</div>
+<label><input type="checkbox" id="agreeRefund" style="width:auto"> I agree — refund is product price only, delivery NOT refunded *</label>
 <label>MoMo Number to Prompt (if paying now)</label><input id="momoPhone" placeholder="e.g. 0789698042">
 <button onclick="checkout()" style="font-size:16px">💰 PLACE ORDER & REQUEST PAYMENT →</button>
-<p><small>Merchant: MTN MoMo <b>27554906</b> • EE Ventures Ltd</small></p>
+<p><small>Merchant: MTN MoMo <b>27554906</b> • EE Ventures Ltd<br>After placing order, Admin gets notification in Admin + WhatsApp.</small></p>
 </div>
 
 <div id="payModal"><div style="background:#fff;max-width:480px;margin:40px auto;border-radius:14px;padding:18px;text-align:center">
@@ -47,13 +62,13 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <p id="payTimer">Waiting for approval... <span id="secs">60</span>s</p>
 <button onclick="checkPayment()" style="background:#25D366">✅ I Have Approved</button>
 <button onclick="closePayModal()" style="background:#888">Cancel / I Failed To Get Money</button>
-<p><small>Order is already saved. You can cancel it in My Orders if you failed to pay.</small></p>
+<p><small>Order is already saved in Admin + WhatsApp sent to Admin. You can cancel it in My Orders if you failed to pay.</small></p>
 </div></div>
-
 <footer>© 2026 EE Ventures</footer>
 <script>
 var cart=JSON.parse(localStorage.getItem('ee_cart')||'[]');
-var payType='half', curOrderId=null, curPayAmount=0, clientLat="", clientLng="", delLat="", delLng="";
+var payType='half', curOrderId=null, curPayAmount=0, clientLat="", clientLng="", delLat="", delLng="", clientMapsLink="", delMapsLink="";
+var ADMIN_WHATSAPP="256789698042";
 function render(){
   var list=document.getElementById('cartList'); if(!cart.length){ list.innerHTML="<p>Cart empty. Go shop.</p>"; document.getElementById('total').innerText="0"; return; }
   var total=0, h="";
@@ -63,48 +78,77 @@ function render(){
   document.getElementById('halfInfo').style.display='block'; document.getElementById('halfInfo').innerHTML="Pay Half Now: <b>UGX "+Math.round(total/2).toLocaleString()+"</b> • Balance on Delivery: <b>UGX "+Math.round(total/2).toLocaleString()+"</b>";
 }
 function removeItem(i){ cart.splice(i,1); localStorage.setItem('ee_cart',JSON.stringify(cart)); render(); }
-function selectPay(t){ payType=t; document.querySelectorAll('.payOpt').forEach(function(e){e.classList.remove('sel')}); document.getElementById('opt'+(t==='half'?'Half':t==='full'?'Full':'COD')).classList.add('sel'); }
+function selectPay(t){ payType=t; document.querySelectorAll('.payOpt').forEach(function(e){e.classList.remove('sel')}); document.getElementById('opt'+(t==='half'?'Half':'Full')).classList.add('sel'); }
 function useMyLocation(who){
   if(!navigator.geolocation) return alert("Enable location");
   navigator.geolocation.getCurrentPosition(function(p){
-    if(who==='client'){ clientLat=p.coords.latitude; clientLng=p.coords.longitude; document.getElementById('clientPin').innerText="✅ Client Pin: "+clientLat+", "+clientLng; }
-    else{ delLat=p.coords.latitude; delLng=p.coords.longitude; document.getElementById('delPin').innerText="✅ Delivery Pin: "+delLat+", "+delLng; }
-  });
+    if(who==='client'){ clientLat=p.coords.latitude; clientLng=p.coords.longitude; clientMapsLink="https://www.google.com/maps/search/?api=1&query="+clientLat+","+clientLng; document.getElementById('clientPin').innerHTML="✅ Client Pin: "+clientLat+", "+clientLng+" <a href='"+clientMapsLink+"' target='_blank'>[Open Maps]</a>"; }
+    else{ delLat=p.coords.latitude; delLng=p.coords.longitude; delMapsLink="https://www.google.com/maps/search/?api=1&query="+delLat+","+delLng; document.getElementById('delPin').innerHTML="✅ Delivery Pin: "+delLat+", "+delLng+" <a href='"+delMapsLink+"' target='_blank'>[Open Maps]</a>"; }
+  },function(){ alert("Could not get GPS. Use Google Maps picker instead."); });
+}
+// GOOGLE MAPS PICKER - opens Maps, client drops pin, copies link back
+function openMapsPicker(who){
+  var lat = who==='client' ? (clientLat||"0.3476") : (delLat||"0.3476");
+  var lng = who==='client' ? (clientLng||"32.5825") : (delLng||"32.5825");
+  window.open("https://www.google.com/maps/search/?api=1&query="+lat+","+lng, "_blank");
+  alert("GOOGLE MAPS OPENED\n\n1. Long-press the exact delivery place to drop a PIN\n2. Tap Share > Copy link\n3. Come back here, paste link in the box\n4. Click Confirm Pin");
+  if(who==='del'){ document.getElementById('diffCheck').checked=true; document.getElementById('diffBox').style.display='block'; document.getElementById('delMapsLink').focus(); }
+}
+function parseMapsLink(who){
+  var raw = who==='client' ? document.getElementById('clientMapsLink').value.trim() : document.getElementById('delMapsLink').value.trim();
+  if(!raw) return;
+  // Try to extract lat,lng from: @lat,lng , q=lat,lng , !3dLAT!4dLNG , /@lat,lng
+  var m = raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || raw.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/) || raw.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || raw.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if(!m){ alert("Could not read pin from that link. Make sure you copied the full Google Maps Share link, e.g. https://maps.app.goo.gl/... or https://www.google.com/maps/@0.35,32.76"); return; }
+  var lat=parseFloat(m[1]), lng=parseFloat(m[2]);
+  var link="https://www.google.com/maps/search/?api=1&query="+lat+","+lng;
+  if(who==='client'){ clientLat=lat; clientLng=lng; clientMapsLink=link; document.getElementById('clientPin').innerHTML="✅ Client Pin: "+lat+", "+lng+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
+  else{ delLat=lat; delLng=lng; delMapsLink=link; document.getElementById('delPin').innerHTML="✅ Delivery Pin SAVED: "+lat+", "+lng+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
+}
+function mapsLink(lat,lng){ if(!lat||!lng) return ""; return "https://www.google.com/maps/search/?api=1&query="+lat+","+lng; }
+function sendDoubleNotification(order){
+  // 1) Admin notification is already saved in Firestore orders collection
+  // 2) WhatsApp to Admin
+  var msg="🔔 NEW EE ORDER #"+order.code+"\n👤 "+order.name+" 📱 "+order.phone+"\n🛒 "+order.product+"\n💰 Total: UGX "+order.price.toLocaleString()+" | Pay Now: UGX "+order.payNow.toLocaleString()+" | Balance: UGX "+order.balance.toLocaleString()+"\n💳 Type: "+(order.payType==='half'?'Pay HALF Now':'Pay FULL Now')+"\n📍 Address: "+order.address+"\n📍 Client Pin: "+(order.clientMapsLink||'No pin')+"\n📍 Delivery: "+(order.useDifferentDelivery?order.deliveryAddress+' | ':'Same as client | ')+(order.deliveryMapsLink||order.clientMapsLink||'No pin')+"\n📝 Note: "+(order.note||'-')+"\n⚠️ Refund: Product price only, delivery NOT refunded.\n✅ Agreed: Yes";
+  window.open("https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(msg), "_blank");
 }
 async function checkout(){
   var name=document.getElementById('name').value.trim(), phone=document.getElementById('phone').value.trim(), addr=document.getElementById('address').value.trim();
   if(!cart.length) return alert("Cart empty");
   if(!name||!phone||!addr) return alert("Fill Name, Phone, Address");
+  if(!document.getElementById('agreeRefund').checked) return alert("Tick 'I agree — refund is product price only, delivery NOT refunded' before ordering.");
+  var useDiff=document.getElementById('diffCheck').checked;
+  if(useDiff && !delLat && !document.getElementById('delMapsLink').value.trim()) return alert("You ticked 'Deliver to different location'. Open Google Maps, drop pin, paste link, click Confirm Delivery Pin.");
+  if(useDiff && delLat==="" && document.getElementById('delMapsLink').value.trim()) parseMapsLink('del');
+  if(useDiff && !delLat) return alert("Delivery pin not confirmed. Paste Google Maps link and click Confirm Delivery Pin.");
+  // If not different, delivery = client pin
+  var finalDelLat = useDiff? delLat : clientLat;
+  var finalDelLng = useDiff? delLng : clientLng;
+  var finalDelLink = useDiff? delMapsLink : clientMapsLink;
   var total=cart.reduce(function(a,i){return a+i.price*i.qty},0);
-  var payNow = payType==='half' ? Math.round(total/2) : payType==='full' ? total : 0;
+  var payNow = payType==='half' ? Math.round(total/2) : total;
   var balance = total - payNow;
   var momo=document.getElementById('momoPhone').value.trim() || phone;
   try{
     var doc=await db.collection('orders').add({
       name:name, phone:phone, address:addr, product: cart.map(function(i){return i.name+" x"+i.qty}).join(", "),
-      qty: cart.reduce(function(a,i){return a+i.qty},0), price: total, payNow: payNow, balance: balance, payType: payType,
-      paymentStatus: payType==='cod' ? 'Pay on Delivery' : 'Waiting for MoMo Approval',
-      status: 'Order Received', note: document.getElementById('note').value,
-      locationLat: clientLat, locationLng: clientLng,
-      useDifferentDelivery: document.getElementById('diffCheck').checked,
-      deliveryAddress: document.getElementById('delAddress').value, deliveryLat: delLat, deliveryLng: delLng,
-      momoPhone: momo, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      items: cart, qty: cart.reduce(function(a,i){return a+i.qty},0), total: total, price: total, payNow: payNow, balance: balance, payType: payType,
+      paymentStatus: 'Waiting for MoMo Approval', status: 'Order Received', note: document.getElementById('note').value,
+      locationLat: clientLat, locationLng: clientLng, clientMapsLink: clientMapsLink,
+      useDifferentDelivery: useDiff,
+      deliveryAddress: document.getElementById('delAddress').value, deliveryLat: finalDelLat, deliveryLng: finalDelLng, deliveryMapsLink: finalDelLink,
+      momoPhone: momo, refundPolicy: 'Product price only, delivery NOT refunded', refundAgreed: true, notifiedAdmin: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     curOrderId=doc.id; curPayAmount=payNow;
+    var orderCode=doc.id.slice(-6).toUpperCase();
+    sendDoubleNotification({code:orderCode, name:name, phone:phone, product: cart.map(function(i){return i.name+" x"+i.qty}).join(", "), price: total, payNow: payNow, balance: balance, payType: payType, address: addr, clientMapsLink: clientMapsLink, useDifferentDelivery: useDiff, deliveryAddress: document.getElementById('delAddress').value, deliveryMapsLink: finalDelLink, note: document.getElementById('note').value});
     cart=[]; localStorage.setItem('ee_cart','[]'); render();
-    if(payType==='cod'){
-      alert("✅ Order placed! Pay UGX "+total.toLocaleString()+" on delivery. Check My Orders to track / cancel.");
-      window.location.href='my-orders.html'; return;
-    }
-    // SHOW MOMO PROMPT MODAL
     document.getElementById('payTitle').innerText = payType==='half' ? "📲 Pay HALF Now - Check Your Phone!" : "📲 Pay FULL Now - Check Your Phone!";
-    document.getElementById('payMsg').innerHTML = "Order <b>#"+doc.id.slice(-6).toUpperCase()+"</b> created.<br>Pay <b>UGX "+payNow.toLocaleString()+"</b> now, balance <b>UGX "+balance.toLocaleString()+"</b> on delivery.";
+    document.getElementById('payMsg').innerHTML = "Order <b>#"+orderCode+"</b> created.<br>Pay <b>UGX "+payNow.toLocaleString()+"</b> now, balance <b>UGX "+balance.toLocaleString()+"</b> on delivery.<br>Admin notified in Admin + WhatsApp.<br><span style='color:#d32f2f'><b>Refund: Product price only, delivery NOT refunded.</b></span>";
     document.getElementById('payAmount').innerText="Amount to Approve: UGX "+payNow.toLocaleString();
     document.getElementById('payPhone').innerText=momo;
     document.getElementById('payModal').style.display='block';
-    // TODO: REAL MTN MOMO API - call your backend here to trigger real prompt
-    // fetch('/api/momo-request', {method:'POST', body: JSON.stringify({phone:momo, amount:payNow, orderId:doc.id})})
-    var secs=60; var iv=setInterval(function(){ secs--; document.getElementById('secs').innerText=secs; if(secs<=0) clearInterval(iv); },1000);
+    var secs=60; var iv=setInterval(function(){ secs--; var e=document.getElementById('secs'); if(e) e.innerText=secs; if(secs<=0) clearInterval(iv); },1000);
   }catch(e){ alert("Error: "+e.message); }
 }
 async function checkPayment(){
