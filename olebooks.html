@@ -92,7 +92,9 @@ async function askAI(){
   let q=document.getElementById('aiInput').value.trim(); if(!q) return;
   let chat=document.getElementById('aiChat'); chat.innerHTML+=`<div class="msg me">${q}</div>`;
   document.getElementById('aiInput').value="";
-  if(!GEMINI_KEY){ chat.innerHTML+=`<div class="msg ai">❌ AI Key not set yet. Admin must add Gemini Key in Admin > Settings, then refresh this page.</div>`; chat.scrollTop=chat.scrollHeight; return; }
+  // Reload key fresh from Admin Settings every time
+  try{ var d=await db.collection('settings').doc('main').get(); if(d.exists && d.data().gemini) GEMINI_KEY=d.data().gemini; }catch(e){}
+  if(!GEMINI_KEY){ chat.innerHTML+=`<div class="msg ai">❌ AI Key not set yet. Admin must add Gemini Key in Admin > Settings, then try again.</div>`; chat.scrollTop=chat.scrollHeight; return; }
   let thinking=document.createElement('div'); thinking.className='msg ai'; thinking.innerText='⏳ Real AI is thinking...'; chat.appendChild(thinking); chat.scrollTop=chat.scrollHeight;
   try{
     let bookCtx = cur ? ("Student is currently reading book: "+cur.name+" by "+(cur.author||'')+". Description: "+(cur.desc||'')+". Subject: "+(cur.subject||cur.category||'')+". Use this book if relevant.") : "Student is not reading a specific book.";
@@ -103,9 +105,17 @@ async function askAI(){
     "4) Do NOT invent fake book chapters or fake page numbers. If you don't know, say so honestly. "+
     "5) Keep answer short and useful, not too long. End with 1 practice question if it is Maths/Science. "+
     bookCtx + " Student question: " + q;
-    let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+GEMINI_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-    let j=await r.json();
-    if(j.error) throw new Error(j.error.message||'Gemini error');
+    let models=['gemini-3.8-flash','gemini-2.5-flash','gemini-1.5-flash'];
+    let j=null, lastErr='';
+    for(let m of models){
+      try{
+        let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+GEMINI_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+        j=await r.json();
+        if(!j.error) break;
+        lastErr=j.error.message||'Gemini error';
+      }catch(e){ lastErr=e.message; }
+    }
+    if(!j || j.error) throw new Error(lastErr||'Gemini error - check key in Admin > Settings');
     let txt=(j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0]) ? j.candidates[0].content.parts[0].text : 'AI could not answer. Try again.';
     thinking.innerText='🤖 '+txt;
   }catch(e){ thinking.innerText='❌ AI error: '+e.message+' - Check internet / API key in Admin Settings.'; }
