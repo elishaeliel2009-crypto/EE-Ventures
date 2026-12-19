@@ -19,7 +19,6 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 <div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html" class="active">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="index.html">🔔</a></div>
 <header><h1>EE <span class="gold">VENTURES</span></h1><p>📚 Ole Books - Find by Author, Edition, Publisher</p></header>
-
 <div class="section">
 <h2>🔍 Find Your Book</h2>
 <input id="search" placeholder="🔍 Search title, subject..." oninput="load()">
@@ -31,16 +30,14 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 </div>
 <div class="grid" id="grid">Loading...</div>
 </div>
-
 <div class="section">
 <div id="aiBox"><h3>🤖 AI Study Tutor - Real AI, Study Only</h3><p style="font-size:13px">Ask ANY study question: e.g. "Explain photosynthesis", "Solve 2x + 5 = 15", "Help me revise Maths S.2" — even if it's not in the book. AI will NOT answer non-study questions.</p>
 <p class="small" id="aiCtx" style="background:#e3f2fd;padding:6px;border-radius:6px">📖 Currently: General Study Tutor</p>
-<div id="aiChat"><div class="msg ai">👋 Hi! I am your real EE Study Tutor . Ask me any study question — Maths, Science, English, Luganda, History, Biology, etc.</div></div>
+<div id="aiChat"><div class="msg ai">👋 Hi! I am your real EE Study Tutor (powered by Gemini). Ask me any study question — Maths, Science, English, Luganda, History, Biology, etc.</div></div>
 <input id="aiInput" placeholder="Type your question... e.g. What is photosynthesis?" onkeydown="if(event.key==='Enter')askAI()">
 <button onclick="askAI()">Ask AI →</button>
 <p class="small">Examples: Solve 2x+5=15 • Explain photosynthesis • Write a composition about my village • Ntegeeza fractions</p></div>
 </div>
-
 <div id="detailModal"><div style="background:#fff;max-width:520px;margin:20px auto;border-radius:14px;padding:16px">
 <button onclick="closeDetail()" style="background:#888">✕ Close</button>
 <img id="dImg" style="width:100%;border-radius:10px"><h2 id="dName"></h2>
@@ -87,35 +84,32 @@ function openDetail(id){ cur=allBooks.find(function(p){return p._id===id}); if(!
 function closeDetail(){ document.getElementById('detailModal').style.display='none'; }
 function confirmAdd(){ if(!cur) return; var qty=Number(document.getElementById('dQty').value||1); if(qty<1) qty=1; var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'); var f=c.find(function(i){return i.name===cur.name}); if(f) f.qty+=qty; else c.push({name:cur.name+" ("+(cur.edition||'')+")", price:cur.price, qty:qty}); localStorage.setItem('ee_cart',JSON.stringify(c)); updateCartCount(); closeDetail(); if(confirm("Added "+cur.name+" x "+qty+" copies. View Cart now?")) window.location.href='cart.html'; }
 function askAboutBook(){ if(cur){ closeDetail(); document.getElementById('aiInput').value="Tell me about the book: "+cur.name+" by "+(cur.author||'')+" - summarise it and what I will learn from it"; askAI(); window.scrollTo(0, document.getElementById('aiBox').offsetTop-70); } }
-// ===== REAL AI - GEMINI - STUDY ONLY, ANY STUDY QUESTION =====
 async function askAI(){
   let q=document.getElementById('aiInput').value.trim(); if(!q) return;
   let chat=document.getElementById('aiChat'); chat.innerHTML+=`<div class="msg me">${q}</div>`;
   document.getElementById('aiInput').value="";
-  // Handle greeting without calling AI - instant reply
   let low=q.toLowerCase();
-  if(['hi','hello','hey','hi there','hello there'].includes(low)){
-    chat.innerHTML+=`<div class="msg ai">👋 Hi! I am your Study Tutor. Ask me any study question — e.g. "Solve 2x + 5 = 15" or "Explain photosynthesis".</div>`;
-    chat.scrollTop=chat.scrollHeight; return;
-  }
-  if(!GEMINI_KEY){ chat.innerHTML+=`<div class="msg ai">❌ AI Key not set yet. Sorry, Elie AI is taking long than usual > Settings.</div>`; return; }
-  let thinking=document.createElement('div'); thinking.className='msg ai'; thinking.innerText='⏳ Elie AI is still thinking...'; chat.appendChild(thinking); chat.scrollTop=chat.scrollHeight;
+  if(['hi','hello','hey','hi there','hello there'].includes(low)){ chat.innerHTML+=`<div class="msg ai">👋 Hi! I am your Study Tutor. Ask me any study question — e.g. "Solve 2x + 5 = 15" or "Explain photosynthesis".</div>`; chat.scrollTop=chat.scrollHeight; return; }
+  if(!GEMINI_KEY){ chat.innerHTML+=`<div class="msg ai">❌ AI Key not set yet. Admin must add Gemini Key in Admin > Settings, then refresh this page.</div>`; chat.scrollTop=chat.scrollHeight; return; }
+  let thinking=document.createElement('div'); thinking.className='msg ai'; thinking.innerText='⏳ Real AI is thinking...'; chat.appendChild(thinking); chat.scrollTop=chat.scrollHeight;
+  let startTime=Date.now();
   try{
-    let bookCtx = cur ? ("Student is reading book: "+cur.name+" by "+(cur.author||'')+". Desc: "+(cur.desc||'')) : "No specific book.";
+    let bookCtx = cur ? ("Book: "+cur.name+" by "+(cur.author||'')+". Desc: "+(cur.desc||'')) : "No specific book.";
     let prompt = "You are Ole Books AI Tutor, Uganda. Study only. Answer ANY study question. If not study, refuse politely. Answer short, simple, step-by-step for Maths. Luganda if asked in Luganda. "+bookCtx+" Q: "+q;
     let j=null, lastErr="";
-    let models=['gemini-3.8-flash','gemini-2.5-flash','gemini-1.5-flash'];
+    let models=['gemini-2.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash'];
     for(let mi=0; mi<models.length; mi++){
       try{
-        let models=['gemini-2.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash'];
+        let rr=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+models[mi]+':generateContent?key='+GEMINI_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:{maxOutputTokens:500, temperature:0.7}})});
         let jj=await rr.json();
         if(jj.error){ lastErr=jj.error.message; continue; }
         j=jj; break;
       }catch(e){ lastErr=e.message; }
     }
     if(!j) throw new Error(lastErr||'All models failed');
-    let txt=(j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0]) ? j.candidates[0].content.parts[0].text : 'Try again.';
-    thinking.innerText='🤖 '+txt;
+    let txt=(j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0]) ? j.candidates[0].content.parts[0].text : 'AI could not answer. Try again.';
+    let secs=((Date.now()-startTime)/1000).toFixed(1);
+    thinking.innerText='🤖 '+txt+'\n\n⏱️ Replied in '+secs+'s';
   }catch(e){ thinking.innerText='❌ AI error: '+e.message; }
   chat.scrollTop=chat.scrollHeight;
 }
