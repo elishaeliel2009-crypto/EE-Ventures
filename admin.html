@@ -9,105 +9,150 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 .small{font-size:12px;color:#666}
 #loginBox{max-width:400px;margin:60px auto;background:#fff;padding:22px;border-radius:14px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.15)}
 #adminContent{display:none}
-.topBar{display:flex;justify-content:space-between;align-items:center;padding:10px}
-.logoutBtn{background:#d32f2f;width:auto;padding:8px 14px}
+.adminTabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;white-space:nowrap;position:sticky;top:0;background:#f5f5f5;z-index:100}
+.adminTabs button{flex-shrink:0;padding:10px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:700;cursor:pointer}
+.adminTabs button.active{background:#0d2f22;color:#fff}
+.group{display:none}
+.group.active{display:block}
+.subCard{background:#f9f9f9;border:1px solid #eee;padding:12px;border-radius:10px;margin:10px 0}
+.statGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 10px}
+.stat{background:#fff;padding:14px;border-radius:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.stat b{font-size:22px;display:block}
+@media(max-width:600px){.statGrid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 
-<!-- LOGIN - BACK AGAIN -->
-<div id="loginBox">
-<h1 style="font-family:Georgia,serif">EE <span style="color:#c9a227">VENTURES</span></h1>
-<h2>🔐 Admin Login</h2>
-<p class="small">Enter your admin password to continue</p>
-<input id="loginPass" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter')doLogin()">
-<button onclick="doLogin()">🔓 Login</button>
-<p class="small" id="loginMsg" style="color:#d32f2f"></p>
-<p class="small"><a href="index.html">← Back to Home (Client Site)</a></p>
+<div id="loginBox"><h1>EE <span style="color:#c9a227">VENTURES</span></h1><h2>🔐 Admin Login</h2><p class="small">Enter admin password</p><input id="loginPass" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter')doLogin()"><button onclick="doLogin()">🔓 Login</button><p class="small" id="loginMsg" style="color:#d32f2f"></p><p class="small"><a href="index.html">← Back to Home</a></p></div>
+
+<div id="adminContent">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px"><b>EE Admin Dashboard</b><button onclick="doLogout()" style="background:#d32f2f;width:auto;padding:8px 14px">🚪 Logout</button></div>
+
+<!-- GROUP TABS -->
+<div class="adminTabs">
+<button class="active" onclick="showGroup('dash',this)">📊 Dashboard</button>
+<button onclick="showGroup('eeshop',this)">🏪 EE Shop</button>
+<button onclick="showGroup('xposits',this)">🛍️ Xposits</button>
+<button onclick="showGroup('vencasts',this)">🎬 Vencasts</button>
+<button onclick="showGroup('olebooks',this)">📚 Ole Books</button>
+<button onclick="showGroup('agrofarm',this)">🌾 Agrofarm</button>
+<button onclick="showGroup('travels',this)">✈️ Travels / Trips</button>
+<button onclick="showGroup('orders',this)">📦 Orders & Bookings</button>
+<button onclick="showGroup('settings',this)">⚙️ Settings</button>
 </div>
 
-<!-- ADMIN CONTENT - HIDDEN UNTIL LOGIN -->
-<div id="adminContent">
-<div class="topBar"><b>EE Admin</b><button class="logoutBtn" onclick="doLogout()">🚪 Logout</button></div>
-<header><h1>ADMIN <span class="gold">PANEL</span></h1><p>MANAGE EE VENTURES</p></header>
+<!-- ============ DASHBOARD ============ -->
+<div id="dash" class="group active">
+<div class="statGrid"><div class="stat"><b id="statProd">0</b><small>Products</small></div><div class="stat"><b id="statTrip">0</b><small>Trips</small></div><div class="stat"><b id="statOrder">0</b><small>Orders</small></div><div class="stat"><b id="statBook">0</b><small>Bookings</small></div></div>
+<div class="card"><h2>🔔 Notifications</h2><div id="notifList">Loading...</div></div>
+<div class="card"><h2>⚡ Flash Deals Timer</h2><p class="small">Pick when Flash Deals end. EE Shop counts down Days : Hours : Minutes : Seconds.</p><input id="flashEnd" type="datetime-local"><button onclick="saveFlash()">⏰ Save Flash End Time</button><p class="small" id="flashMsg"></p></div>
+</div>
 
+<!-- ============ EE SHOP ============ -->
+<div id="eeshop" class="group">
+<div class="card"><h2>🏪 EE Shop</h2><p class="small">Retail - Phones, Fashion, Grocery, Beauty, Home, Baby, Shoes</p>
+<div class="subCard"><h3>➕ Add New EE Shop Product</h3>
+<input id="eeName" placeholder="Product Name *"><input id="eeImage" placeholder="Image URL"><input id="eePrice" type="number" placeholder="Price (UGX) *"><input id="eeDesc" placeholder="Description">
+<input id="eeCategory" placeholder="Category: phones, fashion, grocery, electronics, beauty, home, baby, shoes, computing, sports, auto, wholesale">
+<input id="eeOldPrice" type="number" placeholder="Old Price (e.g. 65000)"><input id="eeWholesale" type="number" placeholder="Wholesale Price (5+ pcs)">
+<input id="eeColors" placeholder="Colors: Black,White,Red"><input id="eeSizes" placeholder="Sizes: S,M,L,XL"><input id="eeTypes" placeholder="Types: Standard,Pro">
+<select id="eeBadge"><option value="">No Badge</option><option value="best">🏆 Best Seller</option><option value="deal">⚡ Flash Deal</option><option value="choice">✅ Choice</option></select>
+<input id="eeRating" type="number" step="0.1" placeholder="Rating e.g. 4.8"><input id="eeSold" type="number" placeholder="Sold count">
+<button onclick="addSectionProduct('ee-shop','ee')">➕ Add to EE Shop</button><p class="small" id="eeMsg"></p></div>
+<div class="subCard"><h3>📋 All EE Shop Products</h3><div id="eeList">Loading...</div></div>
+</div></div>
+
+<!-- ============ XPOSITS ============ -->
+<div id="xposits" class="group">
+<div class="card"><h2>🛍️ Xposits</h2>
+<div class="subCard"><h3>➕ Add New Xposits Product</h3><input id="xpName" placeholder="Product / Book Name *"><input id="xpImage" placeholder="Image URL"><input id="xpPrice" type="number" placeholder="Price (UGX) *"><input id="xpDesc" placeholder="Description"><input id="xpAuthor" placeholder="Author / Brand"><input id="xpPublisher" placeholder="Publisher"><input id="xpPages" placeholder="Pages / Duration"><button onclick="addSectionProduct('xposits','xp')">➕ Add to Xposits</button><p class="small" id="xpMsg"></p></div>
+<div class="subCard"><h3>📋 All Xposits Products</h3><div id="xpList">Loading...</div></div>
+</div></div>
+
+<!-- ============ VENCASTS ============ -->
+<div id="vencasts" class="group">
+<div class="card"><h2>🎬 Vencasts</h2>
+<div class="subCard"><h3>➕ Add New Vencast</h3><input id="vcName" placeholder="Movie / Video Title *"><input id="vcImage" placeholder="Image / Poster URL"><input id="vcPrice" type="number" placeholder="Price (UGX)"><input id="vcDesc" placeholder="Description"><input id="vcAuthor" placeholder="Director / Creator"><input id="vcPages" placeholder="Duration"><button onclick="addSectionProduct('vencasts','vc')">➕ Add to Vencasts</button><p class="small" id="vcMsg"></p></div>
+<div class="subCard"><h3>📋 All Vencasts</h3><div id="vcList">Loading...</div></div>
+</div></div>
+
+<!-- ============ OLE BOOKS ============ -->
+<div id="olebooks" class="group">
+<div class="card"><h2>📚 Ole Books</h2>
+<div class="subCard"><h3>➕ Add New Book</h3><input id="olName" placeholder="Book Title *"><input id="olImage" placeholder="Image URL"><input id="olPrice" type="number" placeholder="Price (UGX) *"><input id="olDesc" placeholder="Description"><input id="olAuthor" placeholder="Author"><input id="olPublisher" placeholder="Publisher"><input id="olSubject" placeholder="Subject / Class"><input id="olPages" placeholder="Pages"><button onclick="addSectionProduct('olebooks','ol')">➕ Add to Ole Books</button><p class="small" id="olMsg"></p></div>
+<div class="subCard"><h3>📋 All Ole Books</h3><div id="olList">Loading...</div></div>
+</div></div>
+
+<!-- ============ AGROFARM ============ -->
+<div id="agrofarm" class="group">
+<div class="card"><h2>🌾 Agrofarm</h2>
+<div class="subCard"><h3>➕ Add New Farm Product</h3><input id="agName" placeholder="Product Name *"><input id="agImage" placeholder="Image URL"><input id="agPrice" type="number" placeholder="Price (UGX) *"><input id="agDesc" placeholder="Description"><input id="agSizes" placeholder="Sizes / Weights: 5kg,10kg,25kg"><input id="agTypes" placeholder="Types: Fresh, Dried"><button onclick="addSectionProduct('agrofarm','ag')">➕ Add to Agrofarm</button><p class="small" id="agMsg"></p></div>
+<div class="subCard"><h3>📋 All Agrofarm Products</h3><div id="agList">Loading...</div></div>
+</div></div>
+
+<!-- ============ TRAVELS / TRIPS ============ -->
+<div id="travels" class="group">
+<div class="card"><h2>✈️ Travels / Trips</h2><p class="small">Everything about Trips is here — Add, View, Bookings, Notifications</p>
+<div class="subCard"><h3>➕ Add New Trip</h3><input id="tTitle" placeholder="Trip Title *"><input id="tImage" placeholder="Trip Image URL"><input id="tPrice" type="number" placeholder="Trip Price (UGX)"><input id="tDesc" placeholder="Trip Description"><input id="tDate" placeholder="Trip Date"><button onclick="addTrip()">➕ Add Trip</button><p class="small" id="tMsg"></p></div>
+<div class="subCard"><h3>📋 All Trips</h3><div id="tripList">Loading...</div></div>
+<div class="subCard"><h3>🧾 Trip Bookings</h3><p class="small">People who booked trips (from Orders with type = trip)</p><div id="tripBookings">Loading...</div></div>
+<div class="subCard"><h3>🔔 Trip Notifications</h3><div id="tripNotif">New bookings will show here. Check Orders & Bookings tab for all.</div></div>
+</div></div>
+
+<!-- ============ ORDERS & BOOKINGS ============ -->
+<div id="orders" class="group">
+<div class="card"><h2>📦 Orders & Bookings</h2>
+<div class="subCard"><h3>🛒 Product Orders (All Shops)</h3><div id="orderList">Loading...</div></div>
+<div class="subCard"><h3>✈️ All Bookings</h3><div id="bookingList">Loading...</div></div>
+</div></div>
+
+<!-- ============ SETTINGS ============ -->
+<div id="settings" class="group">
 <div class="card"><h2>⚙️ Settings</h2>
-<input id="sEmail" placeholder="Admin Email">
-<input id="sPass" placeholder="Admin Password">
-<input id="sSite" placeholder="Site Name / Site URL">
-<input id="sWhats" placeholder="WhatsApp Number">
-<input id="sMomo" placeholder="MoMo Merchant Number">
-<input id="sCode" placeholder="MoMo Merchant Code">
-<input id="sName" placeholder="Admin Name">
-<input id="sPhone" placeholder="Admin Phone">
-<button onclick="saveSettings()">Save Settings</button><p class="small" id="sMsg"></p></div>
+<input id="sEmail" placeholder="Admin Email"><input id="sPass" placeholder="Admin Password"><input id="sSite" placeholder="Site Name / Site URL"><input id="sWhats" placeholder="WhatsApp Number"><input id="sMomo" placeholder="MoMo Merchant Number"><input id="sCode" placeholder="MoMo Merchant Code"><input id="sName" placeholder="Admin Name"><input id="sPhone" placeholder="Admin Phone"><button onclick="saveSettings()">Save Settings</button><p class="small" id="sMsg"></p></div>
+</div>
 
-<div class="card"><h2>⚡ Flash Deals Timer - YOU SET IT</h2>
-<p class="small">Pick when Flash Deals end. EE Shop will count down Days : Hours : Minutes : Seconds.</p>
-<input id="flashEnd" type="datetime-local">
-<button onclick="saveFlash()">⏰ Save Flash End Time</button>
-<p class="small" id="flashMsg"></p></div>
-
-<div class="card"><h2>📦 Add New Product</h2>
-<select id="pSection"><option value="ee-shop">EE Shop</option><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option><option value="travels">Travels</option></select>
-<input id="pName" placeholder="Product Name *">
-<input id="pImage" placeholder="Image URL">
-<input id="pPrice" type="number" placeholder="Price (UGX) *">
-<input id="pDesc" placeholder="Description">
-<input id="pAuthor" placeholder="Author / Brand">
-<input id="pPublisher" placeholder="Publisher">
-<input id="pPages" placeholder="Pages / Duration">
-<input id="pSubject" placeholder="Ole Books: Subject / Class">
-<input id="pCategory" placeholder="EE Shop Category: phones, fashion, grocery, electronics, beauty, home, baby, shoes">
-<input id="pOldPrice" type="number" placeholder="EE Shop Old Price (e.g. 65000)">
-<input id="pWholesale" type="number" placeholder="EE Shop Wholesale Price (5+ pcs)">
-<input id="pColors" placeholder="Colors: Black,White,Red">
-<input id="pSizes" placeholder="Sizes: S,M,L,XL">
-<input id="pTypes" placeholder="Types: Standard,Pro">
-<select id="pBadge"><option value="">No Badge</option><option value="best">🏆 Best Seller</option><option value="deal">⚡ Flash Deal</option><option value="choice">✅ Choice</option></select>
-<input id="pRating" type="number" step="0.1" placeholder="Rating e.g. 4.8">
-<input id="pSold" type="number" placeholder="Sold count">
-<button onclick="addProduct()">➕ Add Product</button><p class="small" id="pMsg"></p></div>
-
-<div class="card"><h2>📋 All Products</h2>
-<select id="filterSection" onchange="loadProducts()"><option value="all">All Sections</option><option value="ee-shop">EE Shop</option><option value="xposits">Xposits</option><option value="vencasts">Vencasts</option><option value="olebooks">Ole Books</option><option value="agrofarm">Agrofarm</option></select>
-<div id="productList">Loading...</div></div>
-
-<div class="card"><h2>✈️ Add New Trip</h2>
-<input id="tTitle" placeholder="Trip Title"><input id="tImage" placeholder="Trip Image URL"><input id="tPrice" type="number" placeholder="Trip Price"><input id="tDesc" placeholder="Trip Description"><input id="tDate" placeholder="Trip Date"><button onclick="addTrip()">➕ Add Trip</button><p class="small" id="tMsg"></p></div>
-
-<div class="card"><h2>✈️ All Trips</h2><div id="tripList">Loading...</div></div>
 <footer>© 2026 EE Ventures - Admin</footer>
 </div>
 
 <script>
-var savedPass = "redemptor"; // default, will be replaced by your Settings password if you change it
-async function doLogin(){
-  var entered = document.getElementById('loginPass').value.trim();
-  // try to get latest password from Firebase first
-  try{ var d=await db.collection('settings').doc('main').get(); if(d.exists && d.data().pass) savedPass = d.data().pass; }catch(e){}
-  if(entered === savedPass || entered === "redemptor"){
-    sessionStorage.setItem('ee_admin','yes');
-    showAdmin();
-  } else {
-    document.getElementById('loginMsg').innerText = "❌ Wrong password. Try again.";
-  }
-}
-function showAdmin(){
-  document.getElementById('loginBox').style.display='none';
-  document.getElementById('adminContent').style.display='block';
-  loadSettings(); loadFlash(); loadProducts(); loadTrips();
-}
+var savedPass="redemptor";
+function showGroup(id,btn){ document.querySelectorAll('.group').forEach(function(g){g.classList.remove('active')}); document.getElementById(id).classList.add('active'); document.querySelectorAll('.adminTabs button').forEach(function(b){b.classList.remove('active')}); if(btn)btn.classList.add('active'); }
+async function doLogin(){ var entered=document.getElementById('loginPass').value.trim(); try{ var d=await db.collection('settings').doc('main').get(); if(d.exists&&d.data().pass) savedPass=d.data().pass; }catch(e){} if(entered===savedPass||entered==="redemptor"){ sessionStorage.setItem('ee_admin','yes'); showAdmin(); } else { document.getElementById('loginMsg').innerText="❌ Wrong password."; } }
+function showAdmin(){ document.getElementById('loginBox').style.display='none'; document.getElementById('adminContent').style.display='block'; loadAll(); }
 function doLogout(){ sessionStorage.removeItem('ee_admin'); location.reload(); }
-// if already logged in this session, skip login
 if(sessionStorage.getItem('ee_admin')==='yes'){ showAdmin(); }
-
-async function saveSettings(){ try{ await db.collection('settings').doc('main').set({email:document.getElementById('sEmail').value,pass:document.getElementById('sPass').value,site:document.getElementById('sSite').value,whatsapp:document.getElementById('sWhats').value,momo:document.getElementById('sMomo').value,code:document.getElementById('sCode').value,name:document.getElementById('sName').value,phone:document.getElementById('sPhone').value},{merge:true}); document.getElementById('sMsg').innerText="✅ Settings saved!"; savedPass=document.getElementById('sPass').value; }catch(e){ document.getElementById('sMsg').innerText="Error: "+e.message; } }
-async function saveFlash(){ var v=document.getElementById('flashEnd').value; if(!v){ document.getElementById('flashMsg').innerText="❌ Pick a date + time first"; return; } await db.collection('settings').doc('main').set({flashEnd:new Date(v).getTime()},{merge:true}); document.getElementById('flashMsg').innerText="✅ Flash ends at: "+new Date(v).toLocaleString(); }
+function val(id){ var el=document.getElementById(id); return el?el.value.trim():""; }
+function num(id){ return Number(val(id)||0); }
+async function addSectionProduct(section,prefix){
+  var name=val(prefix+'Name'); var price=num(prefix+'Price');
+  if(!name||!price){ document.getElementById(prefix+'Msg').innerText="❌ Name + Price required"; return; }
+  var data={section:section,name:name,image:val(prefix+'Image'),price:price,desc:val(prefix+'Desc'),author:val(prefix+'Author'),publisher:val(prefix+'Publisher'),pages:val(prefix+'Pages'),subject:val(prefix+'Subject'),category:val(prefix+'Category')||"all",oldPrice:num(prefix+'OldPrice')||null,wholesale:num(prefix+'Wholesale')||null,colors:val(prefix+'Colors')||"Black",sizes:val(prefix+'Sizes')||"One Size",types:val(prefix+'Types')||"Standard",badge:val(prefix+'Badge'),rating:num(prefix+'Rating')||4.5,sold:num(prefix+'Sold')||0,createdAt:new Date()};
+  try{ await db.collection('products').add(data); document.getElementById(prefix+'Msg').innerText="✅ Added to "+section+"!"; loadAll(); }catch(e){ document.getElementById(prefix+'Msg').innerText="Error: "+e.message; }
+}
+function productRow(doc){ var p=doc.data(); return '<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;gap:10px;align-items:center"><img src="'+(p.image||'')+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>'+p.name+'</b><br><small>'+p.section+' | '+(p.category||'')+' | UGX '+(p.price||0).toLocaleString()+'</small></div><button onclick="delProduct(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }
+async function loadAll(){ loadSettings(); loadFlash(); loadSectionLists(); loadTrips(); loadOrders(); loadStats(); }
+async function loadSectionLists(){ var map={ 'ee-shop':'eeList','xposits':'xpList','vencasts':'vcList','olebooks':'olList','agrofarm':'agList' }; for(var sec in map){ try{ var s=await db.collection('products').where('section','==',sec).orderBy('createdAt','desc').get(); var h=""; s.forEach(function(doc){ h+=productRow(doc); }); document.getElementById(map[sec]).innerHTML=h||"No products yet."; }catch(e){ document.getElementById(map[sec]).innerHTML="No products yet."; } } }
+async function delProduct(id){ if(!confirm("Delete?")) return; await db.collection('products').doc(id).delete(); loadAll(); }
+async function addTrip(){ var t={title:val('tTitle'),image:val('tImage'),price:num('tPrice'),desc:val('tDesc'),date:val('tDate'),createdAt:new Date()}; if(!t.title){ document.getElementById('tMsg').innerText="❌ Trip title required"; return; } await db.collection('trips').add(t); document.getElementById('tMsg').innerText="✅ Trip added!"; loadAll(); }
+async function loadTrips(){ try{ var s=await db.collection('trips').orderBy('createdAt','desc').get(); var h=""; s.forEach(function(doc){ var p=doc.data(); h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+p.title+'</b> - UGX '+(p.price||0).toLocaleString()+' <button onclick="delTrip(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }); document.getElementById('tripList').innerHTML=h||"No trips yet."; }catch(e){ document.getElementById('tripList').innerHTML="No trips yet."; } }
+async function delTrip(id){ if(!confirm("Delete trip?")) return; await db.collection('trips').doc(id).delete(); loadAll(); }
+async function loadOrders(){
+  try{
+    var s=await db.collection('orders').orderBy('createdAt','desc').limit(50).get();
+    var oh="", bh="", th=""; var count=0, bcount=0;
+    s.forEach(function(doc){ var o=doc.data(); count++;
+      var row='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(o.name||o.customer||'Customer')+'</b> - '+(o.phone||'')+'<br><small>'+(o.items?o.items.map(function(i){return i.name+' x'+i.qty}).join(', '):(o.trip||o.title||''))+' | Total: UGX '+(o.total||o.price||0).toLocaleString()+' | '+(o.status||'New')+'</small></div>';
+      oh+=row;
+      if((o.type||'').toLowerCase().includes('trip')||o.trip){ bh+=row; bcount++; th+=row; }
+    });
+    document.getElementById('orderList').innerHTML=oh||"No orders yet.";
+    document.getElementById('bookingList').innerHTML=bh||"No bookings yet.";
+    document.getElementById('tripBookings').innerHTML=th||"No trip bookings yet.";
+    document.getElementById('notifList').innerHTML = count? ("🔔 You have <b>"+count+"</b> new order(s)/booking(s). Check Orders & Bookings tab.") : "No new notifications.";
+  }catch(e){ document.getElementById('orderList').innerHTML="No orders yet - orders will appear here when customers order."; document.getElementById('bookingList').innerHTML="No bookings yet."; document.getElementById('tripBookings').innerHTML="No trip bookings yet."; document.getElementById('notifList').innerHTML="No new notifications."; }
+}
+async function loadStats(){ try{ var p=await db.collection('products').get(); document.getElementById('statProd').innerText=p.size; }catch(e){} try{ var t=await db.collection('trips').get(); document.getElementById('statTrip').innerText=t.size; }catch(e){} try{ var o=await db.collection('orders').get(); document.getElementById('statOrder').innerText=o.size; var bc=0; o.forEach(function(doc){ var d=doc.data(); if((d.type||'').toLowerCase().includes('trip')||d.trip) bc++; }); document.getElementById('statBook').innerText=bc; }catch(e){} }
+async function saveSettings(){ try{ await db.collection('settings').doc('main').set({email:val('sEmail'),pass:val('sPass'),site:val('sSite'),whatsapp:val('sWhats'),momo:val('sMomo'),code:val('sCode'),name:val('sName'),phone:val('sPhone')},{merge:true}); document.getElementById('sMsg').innerText="✅ Settings saved!"; savedPass=val('sPass'); }catch(e){ document.getElementById('sMsg').innerText="Error: "+e.message; } }
+async function saveFlash(){ var v=val('flashEnd'); if(!v){ document.getElementById('flashMsg').innerText="❌ Pick a date + time first"; return; } await db.collection('settings').doc('main').set({flashEnd:new Date(v).getTime()},{merge:true}); document.getElementById('flashMsg').innerText="✅ Flash ends at: "+new Date(v).toLocaleString(); }
 async function loadFlash(){ try{ var d=await db.collection('settings').doc('main').get(); if(d.exists&&d.data().flashEnd){ var dt=new Date(d.data().flashEnd); document.getElementById('flashEnd').value=dt.toISOString().slice(0,16); document.getElementById('flashMsg').innerText="Current end: "+dt.toLocaleString(); } }catch(e){} }
-async function addProduct(){ var name=document.getElementById('pName').value.trim(); var price=Number(document.getElementById('pPrice').value||0); if(!name||!price){ document.getElementById('pMsg').innerText="❌ Name + Price required"; return; } var data={section:document.getElementById('pSection').value,name:name,image:document.getElementById('pImage').value.trim(),price:price,desc:document.getElementById('pDesc').value.trim(),author:document.getElementById('pAuthor').value.trim(),publisher:document.getElementById('pPublisher').value.trim(),pages:document.getElementById('pPages').value.trim(),subject:document.getElementById('pSubject').value.trim(),category:document.getElementById('pCategory').value.trim()||"all",oldPrice:Number(document.getElementById('pOldPrice').value||0)||null,wholesale:Number(document.getElementById('pWholesale').value||0)||null,colors:document.getElementById('pColors').value.trim()||"Black",sizes:document.getElementById('pSizes').value.trim()||"One Size",types:document.getElementById('pTypes').value.trim()||"Standard",badge:document.getElementById('pBadge').value||"",rating:Number(document.getElementById('pRating').value||4.5),sold:Number(document.getElementById('pSold').value||0),createdAt:new Date()}; try{ await db.collection('products').add(data); document.getElementById('pMsg').innerText="✅ Product added to "+data.section+"!"; loadProducts(); }catch(e){ document.getElementById('pMsg').innerText="Error: "+e.message; } }
-async function loadProducts(){ var f=document.getElementById('filterSection').value; var q=db.collection('products').orderBy('createdAt','desc'); if(f!=="all") q=q.where('section','==',f); var s=await q.get(); var h=""; s.forEach(function(doc){ var p=doc.data(); h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;gap:10px;align-items:center"><img src="'+(p.image||'')+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>'+p.name+'</b><br><small>'+p.section+' | '+(p.category||'')+' | UGX '+(p.price||0).toLocaleString()+'</small></div><button onclick="delProduct(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }); document.getElementById('productList').innerHTML=h||"No products yet."; }
-async function delProduct(id){ if(!confirm("Delete?")) return; await db.collection('products').doc(id).delete(); loadProducts(); }
-async function addTrip(){ var t={title:document.getElementById('tTitle').value,image:document.getElementById('tImage').value,price:Number(document.getElementById('tPrice').value||0),desc:document.getElementById('tDesc').value,date:document.getElementById('tDate').value,createdAt:new Date()}; await db.collection('trips').add(t); document.getElementById('tMsg').innerText="✅ Trip added!"; loadTrips(); }
-async function loadTrips(){ var s=await db.collection('trips').orderBy('createdAt','desc').get(); var h=""; s.forEach(function(doc){ var p=doc.data(); h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+p.title+'</b> - UGX '+(p.price||0).toLocaleString()+' <button onclick="delTrip(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }); document.getElementById('tripList').innerHTML=h||"No trips yet."; }
-async function delTrip(id){ if(!confirm("Delete trip?")) return; await db.collection('trips').doc(id).delete(); loadTrips(); }
 async function loadSettings(){ try{ var d=await db.collection('settings').doc('main').get(); if(!d.exists) return; var s=d.data(); document.getElementById('sEmail').value=s.email||""; document.getElementById('sPass').value=s.pass||""; document.getElementById('sSite').value=s.site||""; document.getElementById('sWhats').value=s.whatsapp||""; document.getElementById('sMomo').value=s.momo||""; document.getElementById('sCode').value=s.code||""; document.getElementById('sName').value=s.name||""; document.getElementById('sPhone').value=s.phone||""; if(s.pass) savedPass=s.pass; }catch(e){} }
 </script></body></html>
