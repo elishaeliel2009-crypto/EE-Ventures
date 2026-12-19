@@ -19,7 +19,7 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 .stat b{font-size:22px;display:block}
 @media(max-width:600px){.statGrid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
-<div id="loginBox"><h1>EE <span style="color:#c9a227">VENTURES</span></h1><h2>🔐 Admin Login</h2><input id="loginPass" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter')doLogin()"><button onclick="doLogin()">🔓 Login</button><p class="small" id="loginMsg" style="color:#d32f2f"></p><p class="small"><a href="index.html">← Back to Home</a></p></div>
+<div id="loginBox"><h1>EE <span style="color:#c9a227">VENTURES</span></h1><h2>🔐 Admin Login</h2><input id="loginPass" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter')doLogin()"><button onclick="doLogin()">🔓 Login</button><p class="small" id="loginMsg" style="color:#d32f2f"></p><button onclick="resetAdminPass()" style="background:#ff9800;width:auto;padding:8px 14px">🔄 Forgot? Reset Password to redemptor</button><p class="small"><a href="index.html">← Back to Home</a></p></div>
 <div id="adminContent">
 <div style="display:flex;justify-content:space-between;align-items:center;padding:10px"><b>EE Admin Dashboard</b><button onclick="doLogout()" style="background:#d32f2f;width:auto;padding:8px 14px">🚪 Logout</button></div>
 <div class="adminTabs">
@@ -47,7 +47,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <div id="xposits" class="group"><div class="card"><h2>🛍️ Xposits</h2>
 <div class="subCard"><h3>➕ Add New Xposits Product</h3><input id="xpName" placeholder="Product / Book Name *"><input id="xpImage" placeholder="📸 Image 1 *"><input id="xpImage2" placeholder="📸 Image 2"><input id="xpImage3" placeholder="📸 Image 3"><input id="xpImage4" placeholder="📸 Image 4"><input id="xpVideo" placeholder="🎬 Video URL"><input id="xpPrice" type="number" placeholder="Price (UGX) *"><input id="xpDesc" placeholder="Description"><input id="xpAuthor" placeholder="Author / Brand"><input id="xpPublisher" placeholder="Publisher"><input id="xpPages" placeholder="Pages / Duration"><button onclick="addSectionProduct('xposits','xp')">➕ Add to Xposits</button><p class="small" id="xpMsg"></p></div>
 <div class="subCard"><h3>📋 All Xposits Products</h3><div id="xpList">Loading...</div></div></div></div>
-
 <div id="vencasts" class="group"><div class="card"><h2>🎬 Vencasts</h2>
 <div class="subCard" style="background:#e3f2fd;border-color:#90caf9">
 <h3>☁️ Upload New Movie to Cloudinary</h3>
@@ -64,14 +63,12 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <div class="subCard" style="background:#fff3e0;border-color:#ffcc80">
 <h3>💰 Payment Requests</h3><button onclick="loadVencastPayments()">🔄 Refresh Payments</button><div id="vcPaymentsList">Loading...</div>
 </div>
-<div class="subCard"><h3>➕ Add New Vencast - Old Link Method (Still Works - For Old Movies)</h3><input id="vcName" placeholder="Movie Title *"><input id="vcImage" placeholder="📸 Image 1 *"><input id="vcImage2" placeholder="📸 Image 2"><input id="vcImage3" placeholder="📸 Image 3"><input id="vcImage4" placeholder="📸 Image 4"><input id="vcVideo" placeholder="🎬 Video URL"><input id="vcPrice" type="number" placeholder="Price (UGX)"><input id="vcDesc" placeholder="Description"><input id="vcAuthor" placeholder="Director"><input id="vcPages" placeholder="Duration"><button onclick="addSectionProduct('vencasts','vc')">➕ Add to Vencasts</button><p class="small" id="vcMsg"></p></div>
-<div class="subCard"><h3>📋 All Vencasts - Edit Subscription / Delete Movie</h3><p class="small">Old movies are here too. Use ✏️ Update to set Premium/Family prices for old movies. 🗑️ Delete removes movie from clients instantly.</p><div id="vcList">Loading...</div></div></div></div>
-
+<div class="subCard"><h3>➕ Add New Vencast - Old Link Method</h3><input id="vcName" placeholder="Movie Title *"><input id="vcImage" placeholder="📸 Image 1 *"><input id="vcImage2" placeholder="📸 Image 2"><input id="vcImage3" placeholder="📸 Image 3"><input id="vcImage4" placeholder="📸 Image 4"><input id="vcVideo" placeholder="🎬 Video URL"><input id="vcPrice" type="number" placeholder="Price (UGX)"><input id="vcDesc" placeholder="Description"><input id="vcAuthor" placeholder="Director"><input id="vcPages" placeholder="Duration"><button onclick="addSectionProduct('vencasts','vc')">➕ Add to Vencasts</button><p class="small" id="vcMsg"></p></div>
+<div class="subCard"><h3>📋 All Vencasts - Edit / Delete</h3><div id="vcList">Loading...</div></div></div></div>
 <div id="vcClients" class="group"><div class="card"><h2>👥 Vencasts Clients - All Subscriptions</h2>
 <p class="small">Countdown live. Expired = no access. Extend / Revoke / Delete here.</p>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><select id="vcFilterPackage" onchange="loadVencastClients()"><option value="">All Packages</option><option value="premium">💎 Premium</option><option value="family">👨‍👩‍👧 Family</option></select><select id="vcFilterStatus" onchange="loadVencastClients()"><option value="">All Status</option><option value="approved">✅ Active</option><option value="pending">⏳ Pending</option><option value="expired">❌ Expired</option><option value="rejected">🚫 Rejected</option></select><input id="vcSearchPhone" placeholder="Search phone / name / movie" oninput="loadVencastClients()"></div>
 <button onclick="loadVencastClients()">🔄 Refresh Clients</button><button onclick="autoExpireVencasts()" style="background:#ff9800;width:auto">⏰ Check & Expire Now</button><div id="vcClientsList">Loading...</div></div></div>
-
 <div id="olebooks" class="group"><div class="card"><h2>📚 Ole Books</h2>
 <div class="subCard"><h3>➕ Add New Book</h3><input id="olName" placeholder="Book Title *"><input id="olImage" placeholder="📸 Image 1 *"><input id="olImage2" placeholder="📸 Image 2"><input id="olImage3" placeholder="📸 Image 3"><input id="olImage4" placeholder="📸 Image 4"><input id="olVideo" placeholder="🎬 Video URL"><input id="olPrice" type="number" placeholder="Price (UGX) *"><input id="olDesc" placeholder="Description"><input id="olAuthor" placeholder="Author"><input id="olPublisher" placeholder="Publisher"><input id="olSubject" placeholder="Subject"><input id="olPages" placeholder="Pages"><button onclick="addSectionProduct('olebooks','ol')">➕ Add to Ole Books</button><p class="small" id="olMsg"></p></div>
 <div class="subCard"><h3>📋 All Ole Books</h3><div id="olList">Loading...</div></div></div></div>
@@ -87,8 +84,21 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <footer>© 2026 EE Ventures - Admin</footer></div>
 <script>
 var savedPass="redemptor";
+var ADMIN_PASS="redemptor";
 function showGroup(id,btn){ document.querySelectorAll('.group').forEach(function(g){g.classList.remove('active')}); document.getElementById(id).classList.add('active'); document.querySelectorAll('.adminTabs button').forEach(function(b){b.classList.remove('active')}); if(btn)btn.classList.add('active'); }
-async function doLogin(){ var entered=document.getElementById('loginPass').value.trim(); try{ var d=await db.collection('settings').doc('main').get(); if(d.exists&&d.data().pass) savedPass=d.data().pass; }catch(e){} if(entered===savedPass||entered==="redemptor"){ sessionStorage.setItem('ee_admin','yes'); showAdmin(); } else { document.getElementById('loginMsg').innerText="❌ Wrong password."; } }
+async function doLogin(){
+  var entered=document.getElementById('loginPass').value.trim();
+  // MASTER PASSWORD: redemptor always works, and resets Firestore back to redemptor
+  if(entered===ADMIN_PASS){
+    try{ await db.collection('settings').doc('main').set({pass:ADMIN_PASS},{merge:true}); savedPass=ADMIN_PASS; }catch(e){}
+    sessionStorage.setItem('ee_admin','yes'); showAdmin(); return;
+  }
+  try{ var d=await db.collection('settings').doc('main').get(); if(d.exists&&d.data().pass) savedPass=d.data().pass; }catch(e){}
+  if(entered===savedPass){ sessionStorage.setItem('ee_admin','yes'); showAdmin(); } else { document.getElementById('loginMsg').innerText="❌ Wrong password. Try redemptor or click Reset below."; }
+}
+async function resetAdminPass(){
+  try{ await db.collection('settings').doc('main').set({pass:ADMIN_PASS},{merge:true}); savedPass=ADMIN_PASS; document.getElementById('loginMsg').innerText="✅ Password reset to redemptor. Now type redemptor and Login."; document.getElementById('loginPass').value=ADMIN_PASS; }catch(e){ document.getElementById('loginMsg').innerText="Error: "+e.message; }
+}
 function showAdmin(){ document.getElementById('loginBox').style.display='none'; document.getElementById('adminContent').style.display='block'; loadAll(); }
 function doLogout(){ sessionStorage.removeItem('ee_admin'); location.reload(); }
 if(sessionStorage.getItem('ee_admin')==='yes'){ showAdmin(); }
@@ -99,7 +109,6 @@ async function addSectionProduct(section,prefix){
   var name=val(prefix+'Name'); var price=num(prefix+'Price'); var imgs=getImages(prefix);
   if(!name||!price){ document.getElementById(prefix+'Msg').innerText="❌ Name + Price required"; return; }
   if(!imgs.length){ document.getElementById(prefix+'Msg').innerText="❌ Add at least Image 1"; return; }
-  // For vencasts old method: set premium+family = same price so old movies show in new system
   var data={section:section,name:name,image:imgs[0],images:imgs,video:val(prefix+'Video'),price:price,desc:val(prefix+'Desc'),author:val(prefix+'Author'),publisher:val(prefix+'Publisher'),pages:val(prefix+'Pages'),subject:val(prefix+'Subject'),category:val(prefix+'Category')||"all",oldPrice:num(prefix+'OldPrice')||null,wholesale:num(prefix+'Wholesale')||null,colors:val(prefix+'Colors')||"Black",sizes:val(prefix+'Sizes')||"One Size",types:val(prefix+'Types')||"Standard",badge:val(prefix+'Badge'),rating:num(prefix+'Rating')||4.5,sold:num(prefix+'Sold')||0,createdAt:new Date()};
   if(section==='vencasts'){ data.pricePremium=price; data.priceFamily=price; data.daysPremium=30; data.daysFamily=7; data.trailer=val(prefix+'Video'); data.fullVideo=val(prefix+'Video'); }
   try{ await db.collection('products').add(data); document.getElementById(prefix+'Msg').innerText="✅ Added!"; loadAll(); }catch(e){ document.getElementById(prefix+'Msg').innerText="Error: "+e.message; }
@@ -108,17 +117,16 @@ function productRow(doc){ var p=doc.data(); var c=(p.images||[p.image]).length; 
 async function loadAll(){ loadSettings(); loadFlash(); loadSectionLists(); loadTrips(); loadOrders(); loadStats(); loadVencastPayments(); loadVencastClients(); }
 async function loadSectionLists(){ var map={ 'ee-shop':'eeList','xposits':'xpList','vencasts':'vcList','olebooks':'olList','agrofarm':'agList' }; for(var sec in map){ try{ var s=await db.collection('products').where('section','==',sec).orderBy('createdAt','desc').get(); var h=""; s.forEach(function(doc){ h+=productRow(doc); }); document.getElementById(map[sec]).innerHTML=h||"No products yet."; }catch(e){ document.getElementById(map[sec]).innerHTML="No products yet."; } } }
 async function delProduct(id,isVc){ if(!confirm("Delete this product?"+(isVc?"\n\n⚠️ This will DELETE the movie + ALL its subscriptions. Clients will NOT see it anymore.":""))) return; await db.collection('products').doc(id).delete(); if(isVc){ try{ var s=await db.collection('vencasts_access').where('movieId','==',id).get(); for(var d of s.docs){ await db.collection('vencasts_access').doc(d.id).delete(); } }catch(e){} alert('✅ Deleted. Clients will no longer see this movie.'); loadAll(); }
-// ===== EDIT / UPDATE SUBSCRIPTION FOR ANY MOVIE (OLD + NEW) =====
 async function editVcMovie(id){
   var d=await db.collection('products').doc(id).get(); if(!d.exists){ alert('Movie not found'); return; } var p=d.data();
-  var pp=prompt('💎 Premium Price UGX (Watch + Download) - current: '+(p.pricePremium||p.price), p.pricePremium||p.price); if(pp===null) return;
-  var pf=prompt('👨‍👩‍👧 Family Price UGX (Watch Only) - current: '+(p.priceFamily||p.price), p.priceFamily||p.price); if(pf===null) return;
+  var pp=prompt('💎 Premium Price UGX - current: '+(p.pricePremium||p.price), p.pricePremium||p.price); if(pp===null) return;
+  var pf=prompt('👨‍👩‍👧 Family Price UGX - current: '+(p.priceFamily||p.price), p.priceFamily||p.price); if(pf===null) return;
   var dp=prompt('Premium Days - current: '+(p.daysPremium||30), p.daysPremium||30); if(dp===null) return;
   var df=prompt('Family Days - current: '+(p.daysFamily||7), p.daysFamily||7); if(df===null) return;
   var nm=prompt('Movie Name - current: '+p.name, p.name); if(nm===null) return;
   var ds=prompt('Description - current: '+(p.desc||''), p.desc||''); if(ds===null) return;
   await db.collection('products').doc(id).update({name:nm,desc:ds,price:Number(pp),pricePremium:Number(pp),priceFamily:Number(pf),daysPremium:Number(dp),daysFamily:Number(df)});
-  alert('✅ Subscription updated! Clients will see new prices on next refresh.'); loadAll();
+  alert('✅ Subscription updated!'); loadAll();
 }
 async function addTrip(){ var imgs=[val('tImage'),val('tImage2'),val('tImage3'),val('tImage4')].filter(function(x){return x!=""}); var t={title:val('tTitle'),image:imgs[0]||"",images:imgs,video:val('tVideo'),price:num('tPrice'),desc:val('tDesc'),date:val('tDate'),createdAt:new Date()}; if(!t.title||!imgs.length){ document.getElementById('tMsg').innerText="❌ Trip title + at least Image 1 required"; return; } await db.collection('trips').add(t); document.getElementById('tMsg').innerText="✅ Trip added!"; loadAll(); }
 async function loadTrips(){ try{ var s=await db.collection('trips').orderBy('createdAt','desc').get(); var h=""; s.forEach(function(doc){ var p=doc.data(); var c=(p.images||[p.image]).length; h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;gap:10px;align-items:center"><img src="'+(p.image||'')+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>'+p.title+'</b><br><small>📸 '+c+' pics | UGX '+(p.price||0).toLocaleString()+'</small></div><button onclick="delTrip(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }); document.getElementById('tripList').innerHTML=h||"No trips yet."; }catch(e){ document.getElementById('tripList').innerHTML="No trips yet."; } }
