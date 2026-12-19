@@ -1,37 +1,29 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Ventures</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EE Ventures - Shop, Learn, Travel</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <style>
-/* === PROFESSIONAL TOOLBAR === */
-#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px 8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-#toolbar::-webkit-scrollbar{display:none}
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 #toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
 #toolbar a.active{background:#c9a227;color:#000}
-#toolbar .logo{font-family:Georgia,serif;font-weight:700;font-size:16px;background:none;padding:8px 4px}
 #cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
 body{padding-top:54px}
-#partnerBtn{position:fixed;right:14px;bottom:90px;z-index:999;width:62px;height:62px;border-radius:50%;background:#0d4a2e;color:#fff;font-size:30px;border:3px solid #c9a227;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer}
-#partnerPanel{position:fixed;right:0;top:0;bottom:0;width:88%;max-width:360px;background:#fff;z-index:1000;transform:translateX(100%);transition:.35s;border-top-left-radius:50%;border-bottom-left-radius:50%;box-shadow:-10px 0 30px rgba(0,0,0,.3);overflow-y:auto;padding:22px 18px 22px 42px}
-#partnerPanel.open{transform:translateX(0)}
-#partnerOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;display:none}
-#partnerOverlay.show{display:block}
-.partnerCard{border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0;background:#f9fff9}
-.trackBox{background:#fff8e1;border:2px solid #c9a227;border-radius:12px;padding:14px;margin:12px 0}
-.step{display:flex;gap:10px;align-items:center;font-family:Arial;font-size:14px;padding:8px;border-left:4px solid #ddd;margin:6px 0}
-.step.done{border-color:#0d4a2e;background:#e6f7e6}.step.now{border-color:#c9a227;background:#fff8e1}
-#bellDot{position:absolute;top:-2px;right:-2px;width:12px;height:12px;background:#ff0000;border-radius:50%;border:2px solid #fff;display:none}
-#notifPage{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2100;overflow-y:auto;padding:12px}
-/* Minimized sections */
-details.mini{border:1px solid #ddd;border-radius:12px;background:#fff;margin:12px;padding:0;overflow:hidden}
-details.mini summary{padding:14px;font-family:Arial;font-weight:700;cursor:pointer;list-style:none}
-details.mini summary::-webkit-details-marker{display:none}
-details.mini .inner{padding:0 12px 12px}
+.hero{background:linear-gradient(135deg,#0d2f22,#0d4a2e);color:#fff;margin:10px;border-radius:14px;padding:20px;text-align:center}
+.hero h1{margin:4px 0;font-family:Georgia,serif}
+.hero p{margin:4px 0;opacity:.9}
+.btn{display:inline-block;background:#c9a227;color:#000;font-weight:700;padding:12px 18px;border-radius:25px;text-decoration:none;margin:6px 4px}
+.btn2{background:#fff;color:#0d2f22}
+.shopBanner{background:#ff5722;color:#fff;margin:10px;border-radius:14px;padding:16px;text-align:center}
+.catGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px}
+.catCard{background:#fff;border-radius:12px;padding:14px 6px;text-align:center;text-decoration:none;color:#222;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.catCard span{font-size:28px;display:block}
+.catCard b{font-size:12px}
+.sectionTitle{padding:0 10px;font-size:17px;font-weight:800}
+input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+@media(max-width:600px){ .catGrid{grid-template-columns:repeat(3,1fr)} }
 </style></head><body>
-<!-- TOOLBAR -->
-<div id="toolbar">
-<span class="logo">EE</span>
+<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
 <a href="index.html" class="active">🏠 Home</a>
 <a href="ee-shop.html">🏪 EE Shop</a>
 <a href="xposits.html">🛍️ Xposits</a>
@@ -40,137 +32,58 @@ details.mini .inner{padding:0 12px 12px}
 <a href="agrofarm.html">🌾 Agrofarm</a>
 <a href="travels.html">✈️ Travels</a>
 <a href="cart.html">🛒 Cart <span id="cartCount">0</span></a>
-<a href="#" onclick="openNotif();return false;" style="position:relative">🔔 <span id="bellDot"></span></a>
+<a href="my-orders.html">📦 My Orders</a></div>
+
+<div class="hero"><h1>EE <span style="color:#c9a227">VENTURES</span></h1><p>Shop • Learn • Watch • Farm • Travel — All In One Place</p><p style="font-size:13px">✅ Pay Half Now, Half on Delivery • Same Day Delivery in Kampala</p><a class="btn" href="ee-shop.html">🏪 Shop Now</a><a class="btn btn2" href="travels.html">✈️ See Trips</a></div>
+
+<!-- EE SHOP BIG BANNER -->
+<div class="shopBanner"><b>🏪 NEW! EE SHOP - RETAIL STORE IS LIVE!</b><br><small>Phones • Fashion • Grocery • Beauty • Home • Baby • Like Jumia, But For You</small><br><b>⚡ Flash Deals Up To 50% OFF Today</b><br><a class="btn" href="ee-shop.html" style="background:#fff;color:#e65100">🛒 Open EE Shop →</a></div>
+
+<p class="sectionTitle">🛍️ Shop By Department</p>
+<div class="catGrid">
+<a class="catCard" href="ee-shop.html"><span>🏪</span><b>EE Shop<br>All Retail</b></a>
+<a class="catCard" href="xposits.html"><span>🛍️</span><b>Xposits<br>Books & More</b></a>
+<a class="catCard" href="vencasts.html"><span>🎬</span><b>Vencasts<br>Movies</b></a>
+<a class="catCard" href="olebooks.html"><span>📚</span><b>Ole Books<br>Study</b></a>
+<a class="catCard" href="agrofarm.html"><span>🌾</span><b>Agrofarm<br>Fresh Food</b></a>
+<a class="catCard" href="travels.html"><span>✈️</span><b>Travels<br>Trips</b></a>
+<a class="catCard" href="ee-shop.html"><span>📱</span><b>Phones</b></a>
+<a class="catCard" href="ee-shop.html"><span>👗</span><b>Fashion</b></a>
+<a class="catCard" href="ee-shop.html"><span>🛒</span><b>Grocery</b></a>
+<a class="catCard" href="ee-shop.html"><span>💄</span><b>Beauty</b></a>
+<a class="catCard" href="ee-shop.html"><span>🏠</span><b>Home</b></a>
+<a class="catCard" href="ee-shop.html"><span>👶</span><b>Baby</b></a>
 </div>
 
-<div id="splash" style="position:fixed;inset:0;z-index:9999;background:#0d2f22;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-<div style="text-align:center;">
-<div style="font-family:Georgia,serif;font-size:42px;font-weight:700;color:#fff;letter-spacing:2px;animation:bounce 0.8s infinite alternate;">EE <span style="color:#c9a227;">VENTURES</span></div>
-<div style="color:#d4c98a;letter-spacing:5px;font-size:11px;margin-top:8px;">INNOVATE • INVEST • GROW</div>
+<p class="sectionTitle">🔥 Trending in EE Shop</p>
+<div class="grid" id="trending">Loading...</div>
+<div style="text-align:center"><a class="btn" href="ee-shop.html">See All Products in EE Shop →</a></div>
+
+<p class="sectionTitle">⭐ Why EE Ventures?</p>
+<div style="background:#fff;margin:10px;border-radius:12px;padding:14px;font-size:13px;line-height:1.8">
+✅ <b>Pay Half Now</b> - Pay half on MoMo 27554906, half on delivery<br>
+✅ <b>Same Day Delivery</b> - Kampala same day, Upcountry 1-2 days<br>
+✅ <b>Genuine Products</b> - Checked before delivery<br>
+✅ <b>7-Day Return</b> - If faulty, we replace<br>
+✅ <b>WhatsApp Support</b> - 0789698042 - Fast reply
 </div>
-<div style="width:180px;height:5px;background:#ffffff22;border-radius:10px;margin-top:22px;overflow:hidden;"><div id="bar" style="height:100%;width:0%;background:#c9a227;"></div></div>
-<p style="color:#c9a227;letter-spacing:4px;font-size:11px;margin-top:10px;">LOADING...</p>
+
+<div style="background:#0d2f22;color:#fff;margin:10px;border-radius:12px;padding:16px;text-align:center">
+<h3 style="margin:4px">📞 Need Help? Order on WhatsApp</h3>
+<p style="font-size:13px">Send us product name + your location, we deliver!</p>
+<a class="btn" href="https://wa.me/256789698042?text=Hi%20EE%20Ventures!%20I%20want%20to%20order">💬 WhatsApp Us</a>
 </div>
-<style>@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-14px)}}</style>
+
+<footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906 • WhatsApp 0789698042</footer>
 <script>
-let w=0;let t=setInterval(()=>{w+=10;document.getElementById('bar').style.width=w+'%';if(w>=100){clearInterval(t);document.getElementById('splash').style.display='none';}},1500);
-setTimeout(()=>{document.getElementById('splash').style.display='none';},15000);
-</script>
-<div id="notifPage"><div style="background:#fff;max-width:500px;margin:20px auto;border-radius:14px;padding:16px"><button onclick="closeNotif()" style="background:#888">✕ Close</button><h2 style="font-family:Arial">🔔 Notifications</h2><p style="font-family:Arial;font-size:13px">Enter phone you used to book a trip. Only your confirmed trip updates will show.</p><input id="notifPhone" placeholder="Enter phone e.g. 0789698042"><button onclick="loadNotif()">View My Notifications →</button><div id="notifList"></div></div></div>
-<div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-<div class="snow">❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️ &nbsp; ❄️</div>
-<header><div class="xmas-top"><span>🎄</span><span>🧦</span><span>🍬</span><span>🎁</span><span>⭐</span></div><h1>EE <span class="gold">VENTURES</span></h1><p>Xposits • Vencasts • Ole Books • Agrofarm • Travels</p><p class="xmas-sub">🎄 <b>Merry Christmas!</b> 🎁 Shop & Travel With Us 🎄</p></header>
-<style>
-#advertMarquee{overflow:hidden;white-space:nowrap;background:#000;padding:6px 0;border-top:3px solid #c9a227;border-bottom:3px solid #c9a227}
-#advertMarqueeInner{display:inline-block;white-space:nowrap;animation:advertScroll 35s linear infinite;vertical-align:middle}
-@keyframes advertScroll{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
-#advertMarquee img{height:110px;width:380px;object-fit:cover;display:inline-block;vertical-align:middle;border-radius:8px}
-#advertMarquee video{height:110px;width:380px;object-fit:cover;display:inline-block;vertical-align:middle;border-radius:8px}
-#advertMarquee .advText{display:inline-block;color:#fff;font-family:Arial;font-weight:700;font-size:16px;padding:0 14px;vertical-align:middle}
-</style>
-<div id="advertMarquee"><div id="advertMarqueeInner">
-<span class="advText" id="annText">🎄 Christmas Deals - Order Today - Track Your Order Live! 🎄</span>
-<span id="eeAdvertSlot"></span>
-<span class="advText">🎄 Christmas Deals - Order Today - Track Your Order Live! 🎄</span>
-</div></div>
-<script>
-async function loadAdvert(){
+function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
+async function loadTrending(){
   try{
-    let d=await db.collection('settings').doc('advert').get();
-    if(!d.exists||!d.data().url) return;
-    let slot=document.getElementById("eeAdvertSlot");
-    if(d.data().type==="video"){slot.innerHTML=`<video src="${d.data().url}" autoplay muted loop playsinline></video>`;}
-    else{slot.innerHTML=`<img src="${d.data().url}">`;}
-  }catch(e){}
+    var s=await db.collection('products').where('section','==','ee-shop').limit(8).get();
+    var h=""; s.forEach(function(doc){ var p=doc.data(); h+='<div class="card"><img src="'+(p.image||'https://via.placeholder.com/300x200?text=EE')+'"><h3>'+p.name+'</h3><p><b style="color:#e65100">UGX '+(p.price||0).toLocaleString()+'</b> '+(p.oldPrice?'<span style="text-decoration:line-through;color:#999;font-size:12px">UGX '+p.oldPrice.toLocaleString()+'</span>':'')+'</p><button onclick="window.location.href=\'ee-shop.html\'">👀 View in EE Shop</button></div>'; });
+    if(!h) h='<div class="card"><img src="https://via.placeholder.com/300x200?text=Earphones"><h3>Wireless Earphones</h3><p><b style="color:#e65100">UGX 35,000</b> <span style="text-decoration:line-through;color:#999;font-size:12px">UGX 65,000</span></p><button onclick="window.location.href=\'ee-shop.html\'">👀 View in EE Shop</button></div><div class="card"><img src="https://via.placeholder.com/300x200?text=Dress"><h3>Ladies Summer Dress</h3><p><b style="color:#e65100">UGX 45,000</b></p><button onclick="window.location.href=\'ee-shop.html\'">👀 View in EE Shop</button></div><div class="card"><img src="https://via.placeholder.com/300x200?text=Rice"><h3>Rice 25kg Premium</h3><p><b style="color:#e65100">UGX 95,000</b></p><button onclick="window.location.href=\'ee-shop.html\'">👀 View in EE Shop</button></div>';
+    document.getElementById('trending').innerHTML=h;
+  }catch(e){ document.getElementById('trending').innerHTML="<p>Open EE Shop to see products</p>"; }
 }
-loadAdvert();
-</script>
-
-<!-- PRODUCTS OPEN BY DEFAULT -->
-<div class="section"><h2>🔥 Featured Products</h2><div class="grid" id="featuredGrid">Loading...</div></div>
-
-<!-- REST MINIMIZED TO TAP-TO-OPEN -->
-<details class="mini"><summary>📦 Track Your Order today ▾</summary><div class="inner"><div class="trackBox"><p style="font-family:Arial;font-size:13px">For PHYSICAL items only. Enter phone you used to order.</p><input id="trackPhone" placeholder="Enter phone e.g. 0789698042"><button onclick="trackOrder()">Track My Order →</button><div id="trackResult"></div></div></div></details>
-
-<details class="mini"><summary>✈️ Upcoming Trips ▾</summary><div class="inner"><div class="grid" id="tripGrid">Loading...</div></div></details>
-
-<details class="mini"><summary>⭐ Reviews ▾</summary><div class="inner"><div id="homeReviews">Loading...</div></div></details>
-
-<footer>© 2026 EE Ventures • 🎄 Merry Christmas 🎄 • Pay: MTN MoMo Merchant 27554906</footer>
-<button id="partnerBtn" onclick="openPartners()">🤝</button>
-<div id="partnerOverlay" onclick="closePartners()"></div>
-<div id="partnerPanel"><button onclick="closePartners()" style="background:#888">✕ Close</button><h2 style="font-family:Arial">🤝 Our Partners</h2><p style="font-family:Arial;font-size:13px">Trusted businesses working with EE Ventures</p><div id="partnerList">Loading partners...</div></div>
-<div id="partnerDetail" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:1100;overflow-y:auto;padding:12px"><div style="background:#fff;max-width:500px;margin:20px auto;border-radius:14px;padding:16px"><button onclick="document.getElementById('partnerDetail').style.display='none'" style="background:#888">✕ Close</button><h2 id="pdName" style="font-family:Arial"></h2><p id="pdDesc" style="font-family:Arial;font-size:14px"></p><p id="pdContact" style="font-family:Arial"></p><p id="pdAddress" style="font-family:Arial"></p><div id="pdMap"></div><div id="pdLinks"></div></div></div>
-<script>
-function updateCartCount(){
-  var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');
-  var total=c.reduce(function(a,i){return a+i.qty},0);
-  var el=document.getElementById('cartCount');
-  if(total>0){ el.style.display='inline'; el.innerText=total; } else el.style.display='none';
-}
-async function checkBell(){
-  try{
-    let lastSeen = localStorage.getItem('ee_last_seen_update') || '';
-    let s = await db.collection('trip_updates').orderBy('createdAt','desc').limit(1).get();
-    if(s.empty) return;
-    let newest = '';
-    s.forEach(doc=>{ newest = doc.id + (doc.data().createdAt ? doc.data().createdAt.toMillis() : ''); });
-    if(newest && newest !== lastSeen){ document.getElementById('bellDot').style.display='block'; }
-  }catch(e){}
-}
-function openNotif(){ document.getElementById('notifPage').style.display='block'; document.getElementById('bellDot').style.display='none'; }
-function closeNotif(){ document.getElementById('notifPage').style.display='none'; }
-async function loadNotif(){
-  let phone=document.getElementById('notifPhone').value.trim();
-  if(!phone) return alert("Enter phone");
-  let box=document.getElementById('notifList'); box.innerHTML="Checking...";
-  try{
-    let b=await db.collection('bookings').where('phone','==',phone).limit(10).get();
-    if(b.empty){ box.innerHTML="<p style='font-family:Arial;color:red'>❌ No booking found for this phone.</p>"; return; }
-    let myTrips=[]; b.forEach(doc=>{ let d=doc.data(); if(d.confirmed) myTrips.push(d.trip); });
-    if(!myTrips.length){ box.innerHTML="<p style='font-family:Arial;color:#c21807'>⏳ Your payment is still PENDING. Updates will appear after Admin confirms you.</p>"; return; }
-    let ups=await db.collection('trip_updates').limit(20).get();
-    let html="";
-    ups.forEach(u=>{ let d=u.data(); if(myTrips.includes(d.trip)){ html+=`<div style="background:#fff8e1;border-left:4px solid #c9a227;padding:12px;margin:10px 0;border-radius:8px"><b>✈️ ${d.trip}</b><br><b>${d.title}</b><br><span style="font-family:Arial;font-size:13px">${d.message}</span></div>`; }});
-    box.innerHTML = html || "<p style='font-family:Arial'>No updates yet for your trips. Check back later.</p>";
-    let s2=await db.collection('trip_updates').orderBy('createdAt','desc').limit(1).get();
-    s2.forEach(doc=>{ localStorage.setItem('ee_last_seen_update', doc.id + (doc.data().createdAt ? doc.data().createdAt.toMillis() : '')); });
-    document.getElementById('bellDot').style.display='none';
-  }catch(e){ box.innerHTML="<p style='font-family:Arial;color:red'>❌ Error: "+e.message+"</p>"; }
-}
-async function loadAnn(){try{let d=await db.collection('settings').doc('announcement').get();if(d.exists&&d.data().text)document.getElementById('annText').innerText=d.data().text;}catch(e){}}
-async function loadFeatured(){try{let s=await db.collection('products').limit(12).get();let h="";s.forEach(doc=>{let p=doc.data();let img=p.image||'https://via.placeholder.com/300x200?text=EE';h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p>${p.section}</p><p><b>UGX ${p.price}</b></p><button onclick="addToCart('${(p.name||'').replace(/'/g,"\\'")}', ${p.price||0})">🛒 Add to Cart</button> <button onclick="window.location.href='${p.section}.html'">View →</button></div>`});document.getElementById('featuredGrid').innerHTML=h||"No products yet";}catch(e){document.getElementById('featuredGrid').innerHTML="Could not load products.";}}
-async function loadTripsHome(){try{let s=await db.collection('trips').limit(3).get();let h="";s.forEach(doc=>{let t=doc.data();h+=`<div class="card"><img src="${t.image||'https://via.placeholder.com/300x200?text=EE+Travels'}"><h3>${t.destination}</h3><p>${t.journey||''}</p><p><b>UGX ${t.price}</b></p><button onclick="window.location.href='travels.html'">Book Trip →</button></div>`});document.getElementById('tripGrid').innerHTML=h||"No trips yet";}catch(e){document.getElementById('tripGrid').innerHTML="Could not load trips.";}}
-async function loadHomeReviews(){try{let s=await db.collection('reviews').limit(5).get();let h="";s.forEach(doc=>{let r=doc.data();h+=`<div class="review"><b>${r.product}</b> - ${r.name} - ${r.rating} stars<br>${r.text}</div>`});document.getElementById('homeReviews').innerHTML=h||"No reviews yet";}catch(e){document.getElementById('homeReviews').innerHTML="No reviews yet";}}
-const STEPS=["Order Received","Preparing / Packing","Shipped","Out for Delivery","Ready for Pickup","Delivered"];
-async function trackOrder(){
-let phone=document.getElementById('trackPhone').value.trim();
-if(!phone) return alert("Enter phone");
-let box=document.getElementById('trackResult'); box.innerHTML="Checking...";
-try{
-let o=await db.collection('orders').where('phone','==',phone).limit(10).get();
-if(o.empty){box.innerHTML="<p style='font-family:Arial;color:red'><b>❌ No order found for this phone.</b></p>";return;}
-let html="";
-o.forEach(doc=>{
-let d=doc.data();
-if(d.isDigital){html+=`<div style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><b>${d.product}</b> - Digital Item - No shipping needed ✅</div>`;return;}
-let cur=d.status||"Order Received"; let idx=STEPS.indexOf(cur); if(idx<0) idx=0;
-html+=`<div style="background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0"><b>${d.product}</b> - Qty: ${d.qty} - UGX ${d.price}<br>Delivery: ${d.deliveryType||'Delivery'} - ${d.address||''}<br><b>Status: ${cur}</b><br>${STEPS.map((s,i)=>`<div class="step ${i<idx?'done':i===idx?'now':''}">${i<idx?'✅':i===idx?'📦':'⏳'} ${s}</div>`).join('')}${d.locationLat?`<br><a href="https://www.google.com/maps/search/?api=1&query=${d.locationLat},${d.locationLng}" target="_blank" style="font-family:Arial;font-size:13px">🗺️ View My Delivery Location</a>`:''}</div>`;
-});
-box.innerHTML=html;
-}catch(e){ box.innerHTML="<p style='font-family:Arial;color:red'><b>❌ Error:</b> "+e.message+"</p>"; }
-}
-function openPartners(){document.getElementById('partnerPanel').classList.add('open');document.getElementById('partnerOverlay').classList.add('show');loadPartners();}
-function closePartners(){document.getElementById('partnerPanel').classList.remove('open');document.getElementById('partnerOverlay').classList.remove('show');}
-async function loadPartners(){try{let s=await db.collection('partners').get();let h="";if(s.empty) h="<p style='font-family:Arial'>No partners yet.</p>";s.forEach(doc=>{let p=doc.data();h+=`<div class="partnerCard"><b style="font-family:Arial">${p.name}</b><p style="font-family:Arial;font-size:13px">${p.address||''}</p><button onclick="openPartner('${doc.id}')">View Partner →</button></div>`});document.getElementById('partnerList').innerHTML=h;}catch(e){document.getElementById('partnerList').innerHTML="Could not load partners.";}}
-async function openPartner(id){try{let d=await db.collection('partners').doc(id).get();let p=d.data();document.getElementById('pdName').innerText="🤝 "+p.name;document.getElementById('pdDesc').innerText=p.desc||"";document.getElementById('pdContact').innerHTML=`📞 <b>Contact:</b> ${p.contact||''} <br><a href="tel:${p.contact}">Call Now</a> | <a href="https://wa.me/${(p.contact||'').replace(/^0/,'256').replace(/[^0-9]/g,'')}" target="_blank">WhatsApp</a>`;document.getElementById('pdAddress').innerHTML=`📍 <b>Address:</b> ${p.address||''}`;document.getElementById('pdMap').innerHTML=p.locationLat?`<iframe src="https://www.google.com/maps?q=${p.locationLat},${p.locationLng}&output=embed" width="100%" height="220" style="border:0;border-radius:10px"></iframe><br><a href="https://www.google.com/maps/search/?api=1&query=${p.locationLat},${p.locationLng}" target="_blank">Open in Google Maps →</a>`:"<p style='font-family:Arial;font-size:13px'>Map not added.</p>";document.getElementById('pdLinks').innerHTML=p.website?`<br><a href="${p.website}" target="_blank" style="display:inline-block;background:#0d4a2e;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-family:Arial">🌐 Visit Website →</a>`:"";document.getElementById('partnerDetail').style.display='block';}catch(e){alert("Could not open partner");}}
-function addToCart(name, price){
-  var c = JSON.parse(localStorage.getItem('ee_cart')||'[]');
-  var found = c.find(function(i){return i.name===name});
-  if(found) found.qty++; else c.push({name:name, price:price, qty:1});
-  localStorage.setItem('ee_cart', JSON.stringify(c));
-  updateCartCount();
-  if(confirm("Added "+name+" to cart. View Cart now?")) window.location.href='cart.html';
-}
-updateCartCount(); loadAnn();loadFeatured();loadTripsHome();loadHomeReviews();checkBell();
+updateCartCount(); loadTrending();
 </script></body></html>
