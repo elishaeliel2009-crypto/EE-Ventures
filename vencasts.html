@@ -8,9 +8,12 @@
 #toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
 #toolbar a.active{background:#c9a227;color:#000}
 #cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
-body{padding-top:54px}
-input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-#detailModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:4000;overflow-y:auto;padding:12px}
+#subToolbar{position:fixed;top:54px;left:0;right:0;z-index:2999;background:#fff;display:flex;gap:6px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#subToolbar button{border:0;background:#f0f0f0;padding:9px 14px;border-radius:20px;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}
+#subToolbar button.active{background:#0d2f22;color:#fff}
+body{padding-top:104px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+#detailModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:4000;overflow-y:auto;padding:12px}
 .loginBox{background:#fff;margin:10px;padding:14px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .badge{font-size:11px;padding:3px 8px;border-radius:12px;font-weight:700}
 .pkgBox{border:2px solid #ddd;border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}
@@ -18,29 +21,78 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 .videoWrap{position:relative}
 .watermark{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;pointer-events:none;z-index:5}
 video{width:100%;border-radius:10px}
+.adBox{border:2px dashed #c9a227;border-radius:12px;padding:10px;margin:10px 0;background:#fffbe6}
+.adBox img,.adBox video{width:100%;border-radius:10px}
+#clipsFeed{display:block}
+.clipCard{background:#000;color:#fff;border-radius:14px;overflow:hidden;margin:12px 0;position:relative}
+.clipCard video{width:100%;max-height:520px;object-fit:cover;border-radius:0;background:#000}
+.clipActions{position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:10px;z-index:5}
+.clipActions button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:20px;cursor:pointer}
+.clipInfo{padding:10px}
+.clipComments{background:#fff;color:#000;padding:10px;border-radius:10px;margin:8px}
+.tabPage{display:none}.tabPage.active{display:block}
 </style></head><body>
 <div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html" class="active">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="index.html">🔔</a></div>
+<div id="subToolbar">
+<button id="tabBtn-free" class="active" onclick="showTab('free')">🎬 Free Movies</button>
+<button id="tabBtn-new" onclick="showTab('new')">🆕 New Movies - Buy / Rent</button>
+<button id="tabBtn-clips" onclick="showTab('clips')">🎞️ Short Clips</button>
+<button id="tabBtn-adverts" onclick="showTab('adverts')">📢 Adverts</button>
+<button onclick="openAuth()">👤 Account</button>
+</div>
 <header><h1>EE <span class="gold">VENTURES</span></h1><p>🎬 Vencasts - Watch, Learn, Buy Access</p></header>
-
 <div class="loginBox" id="loginBox">
   <div id="loggedOut">
-    <b>🔐 Login to Vencasts with Your Phone</b><p style="font-size:12px;color:#666;margin:4px 0">First time? Enter phone + set your own password = account created. Next time use same phone + password.</p>
-    <input id="vcPhone" placeholder="📱 Phone Number e.g. 0789698042">
+    <b>🔐 Login to Vencasts</b><p style="font-size:12px;color:#666;margin:4px 0">First time? Enter Email OR Phone + set password = account created. Next time same = login.</p>
+    <input id="vcLoginId" placeholder="📧 Email OR 📱 Phone e.g. you@gmail.com / 0789698042">
     <input id="vcPass" type="password" placeholder="🔑 Set / Enter Your Password">
     <input id="vcName" placeholder="Your Name (first time only)">
     <button onclick="vcLogin()">🔓 Login / Create Account</button>
     <p id="vcLoginMsg" style="font-size:12px;color:#d32f2f"></p>
   </div>
   <div id="loggedIn" style="display:none">
-    <b>👋 Welcome, <span id="vcUserName"></span></b><br><span style="font-size:13px">📱 <span id="vcUserPhone"></span> • <span style="color:green">Logged In</span></span><br>
+    <b>👋 Welcome, <span id="vcUserName"></span></b><br><span style="font-size:13px">👤 <span id="vcUserPhone"></span> • <span style="color:green">Logged In</span></span><br>
     <button onclick="vcLogout()" style="background:#888;width:auto;padding:8px 14px;margin-top:6px">🚪 Logout</button>
     <button onclick="showMyMovies()" style="background:#0d2f22;width:auto;padding:8px 14px;margin-top:6px">🎬 My Movies</button>
+    <button onclick="showTab('clips');document.getElementById('uploadClipBox').scrollIntoView()" style="background:#c9a227;color:#000;width:auto;padding:8px 14px;margin-top:6px">➕ Upload Clip</button>
   </div>
 </div>
-
-<div class="section"><h2>🎬 Vencasts</h2><div id="myMoviesBox" style="display:none;background:#e8f5e9;padding:12px;border-radius:10px;margin-bottom:10px"><b>🎬 My Unlocked Movies</b><div id="myMoviesList"></div></div><div class="grid" id="grid">Loading...</div></div>
-
+<div class="section tabPage active" id="tab-free">
+<h2>🎬 Free Movies</h2>
+<div id="myMoviesBox" style="display:none;background:#e8f5e9;padding:12px;border-radius:10px;margin-bottom:10px"><b>🎬 My Unlocked Movies</b><div id="myMoviesList"></div></div>
+<div id="advertsTop"></div>
+<div class="grid" id="gridFree">Loading free movies...</div>
+</div>
+<div class="section tabPage" id="tab-new">
+<h2>🆕 New Movies - Buy / Rent</h2>
+<p style="font-size:13px">💎 Buy = Watch + Download • 🎟️ Rent = Watch Only • Days set by Admin per movie</p>
+<div class="grid" id="gridNew">Loading new movies...</div>
+</div>
+<div class="section tabPage" id="tab-clips">
+<h2>🎞️ Short Clips</h2>
+<div id="uploadClipBox" style="background:#fff;padding:12px;border-radius:12px;margin-bottom:10px">
+<b>➕ Upload Short Clip</b>
+<input id="clipTitle" placeholder="Clip title / caption...">
+<input id="clipFile" type="file" accept="video/*">
+<button onclick="uploadClip()">📤 Upload Clip to Cloudinary</button>
+<p id="clipMsg" style="font-size:12px"></p>
+</div>
+<div id="clipsFeed">Loading clips...</div>
+</div>
+<div class="section tabPage" id="tab-adverts">
+<h2>📢 Adverts</h2>
+<p style="font-size:13px">Sponsored videos & images from EE Ventures partners.</p>
+<div id="advertsList">Loading adverts...</div>
+<div style="background:#fff;padding:12px;border-radius:12px;margin-top:10px">
+<b>➕ Upload Advert (Admin / Partner)</b>
+<input id="adTitle" placeholder="Advert title">
+<input id="adLink" placeholder="Link when clicked e.g. https://...">
+<input id="adFile" type="file" accept="image/*,video/*">
+<button onclick="uploadAdvert()">📤 Upload Advert</button>
+<p id="adMsg" style="font-size:12px"></p>
+</div>
+</div>
 <div id="detailModal"><div style="background:#fff;max-width:520px;margin:20px auto;border-radius:14px;padding:16px" oncontextmenu="return false">
 <button onclick="closeDetail()" style="background:#888">✕ Close</button>
 <img id="dImg" style="width:100%;border-radius:10px">
@@ -50,118 +102,211 @@ video{width:100%;border-radius:10px}
 <label>Access Type</label><select id="dType"><option>Single Video</option><option>Full Course / Series</option><option>Monthly Access</option></select>
 <label>Quantity</label><input id="dQty" type="number" value="1" min="1">
 <button onclick="confirmAdd()">🛒 Add to Cart</button></div></div>
-
 <footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906</footer>
 <script>
-var allProducts=[], cur=null, selectedPkg='premium';
+var allProducts=[], cur=null, selectedPkg='buy';
 var vcUser = JSON.parse(localStorage.getItem('vc_user')||'null');
+var CLOUD="raof0tgy", PRESET="ee_vencasts";
 function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
+function showTab(tab){
+  ['free','new','clips','adverts'].forEach(function(t){
+    var p=document.getElementById('tab-'+t); if(p) p.classList.remove('active');
+    var b=document.getElementById('tabBtn-'+t); if(b) b.classList.remove('active');
+  });
+  document.getElementById('tab-'+tab).classList.add('active');
+  var b=document.getElementById('tabBtn-'+tab); if(b) b.classList.add('active');
+  if(tab==='clips') loadClips();
+  if(tab==='adverts') loadAdverts();
+  window.scrollTo(0,0);
+}
+function openAuth(){ window.scrollTo(0,0); document.getElementById('vcLoginId').focus(); }
 function refreshLoginUI(){
-  if(vcUser){ document.getElementById('loggedOut').style.display='none'; document.getElementById('loggedIn').style.display='block'; document.getElementById('vcUserName').innerText=vcUser.name||vcUser.phone; document.getElementById('vcUserPhone').innerText=vcUser.phone; }
+  if(vcUser){ document.getElementById('loggedOut').style.display='none'; document.getElementById('loggedIn').style.display='block'; document.getElementById('vcUserName').innerText=vcUser.name||vcUser.loginId; document.getElementById('vcUserPhone').innerText=vcUser.loginId; }
   else { document.getElementById('loggedOut').style.display='block'; document.getElementById('loggedIn').style.display='none'; }
 }
-function normPhone(p){ p=(p||'').replace(/\D/g,''); if(p.startsWith('256')) p='0'+p.slice(3); return p; }
+function normId(v){ v=(v||'').trim().toLowerCase(); if(v.includes('@')) return v; v=v.replace(/\D/g,''); if(v.startsWith('256')) v='0'+v.slice(3); return v; }
 function vcToMs(t){ if(!t) return 0; if(t.toMillis) return t.toMillis(); if(t.seconds) return t.seconds*1000; return new Date(t).getTime(); }
-function vcTimeLeft(expMs){ if(!expMs) return '—'; var diff=expMs-Date.now(); if(diff<=0) return '❌ EXPIRED'; var d=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); var s=Math.floor(diff%60000/1000); return '⏳ '+d+'d '+h+'h '+m+'m '+s+'s left'; }
+function vcTimeLeft(expMs){ if(!expMs) return '—'; var diff=expMs-Date.now(); if(diff<=0) return '❌ EXPIRED'; var d=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); return '⏳ '+d+'d '+h+'h '+m+'m left'; }
 function isActive(acc){ if(!acc) return false; if(acc.data.status!=='approved') return false; var exp=vcToMs(acc.data.expiresAt); if(exp && exp<=Date.now()) return false; return true; }
-// NORMALIZE OLD MOVIES: old price/video -> new premium/family/trailer/full
 function normMovie(p){
-  if(!p.pricePremium) p.pricePremium=p.price||0;
-  if(!p.priceFamily) p.priceFamily=p.price||0;
-  if(!p.daysPremium) p.daysPremium=30;
-  if(!p.daysFamily) p.daysFamily=7;
+  p.isFree = (p.isFree===true || p.price===0 || p.type==='free');
+  p.priceBuy = p.priceBuy ?? p.pricePremium ?? p.price ?? 0;
+  p.priceRent = p.priceRent ?? p.priceFamily ?? p.price ?? 0;
+  p.daysBuy = p.daysBuy ?? p.daysPremium ?? 30;
+  p.daysRent = p.daysRent ?? p.daysFamily ?? 2;
   if(!p.trailer) p.trailer=p.video||'';
   if(!p.fullVideo) p.fullVideo=p.video||'';
   return p;
 }
 async function vcLogin(){
-  var phone=normPhone(document.getElementById('vcPhone').value); var pass=document.getElementById('vcPass').value.trim(); var name=document.getElementById('vcName').value.trim();
-  if(phone.length<10||!pass){ document.getElementById('vcLoginMsg').innerText='❌ Enter phone (10 digits) + password'; return; }
-  try{ var docRef=db.collection('vencasts_users').doc(phone); var d=await docRef.get();
-    if(!d.exists){ await docRef.set({phone:phone,pass:pass,name:name||phone,createdAt:new Date()}); vcUser={phone:phone,pass:pass,name:name||phone}; localStorage.setItem('vc_user',JSON.stringify(vcUser)); document.getElementById('vcLoginMsg').innerText=''; alert('✅ Account created! Welcome '+vcUser.name); }
-    else { if(d.data().pass!==pass){ document.getElementById('vcLoginMsg').innerText='❌ Wrong password for this number. Try again.'; return; } vcUser={phone:phone,pass:pass,name:d.data().name||phone}; localStorage.setItem('vc_user',JSON.stringify(vcUser)); alert('✅ Welcome back '+vcUser.name); }
-    refreshLoginUI(); load();
+  var loginId=normId(document.getElementById('vcLoginId').value);
+  var pass=document.getElementById('vcPass').value.trim();
+  var name=document.getElementById('vcName').value.trim();
+  if(loginId.length<5||!pass){ document.getElementById('vcLoginMsg').innerText='❌ Enter Email or Phone (10 digits) + password'; return; }
+  try{
+    var docRef=db.collection('vencasts_users').doc(loginId);
+    var d=await docRef.get();
+    if(!d.exists){ await docRef.set({loginId:loginId,phone:loginId,pass:pass,name:name||loginId,createdAt:new Date()}); vcUser={loginId:loginId,phone:loginId,pass:pass,name:name||loginId}; localStorage.setItem('vc_user',JSON.stringify(vcUser)); alert('✅ Account created! Welcome '+vcUser.name); }
+    else { if(d.data().pass!==pass){ document.getElementById('vcLoginMsg').innerText='❌ Wrong password for this account.'; return; } vcUser={loginId:loginId,phone:loginId,pass:pass,name:d.data().name||loginId}; localStorage.setItem('vc_user',JSON.stringify(vcUser)); alert('✅ Welcome back '+vcUser.name); }
+    document.getElementById('vcLoginMsg').innerText=''; refreshLoginUI(); load();
   }catch(e){ document.getElementById('vcLoginMsg').innerText='Error: '+e.message; }
 }
 function vcLogout(){ localStorage.removeItem('vc_user'); vcUser=null; refreshLoginUI(); load(); alert('Logged out'); }
 async function getAccess(movieId){
   if(!vcUser) return null;
-  try{ var s=await db.collection('vencasts_access').where('phone','==',vcUser.phone).where('movieId','==',movieId).get(); if(s.empty) return null; var best=null;
-    s.forEach(function(doc){ var a=doc.data(); var cand={id:doc.id,data:a}; if(isActive(cand)) best=cand; else if(!best && a.status==='pending') best=cand; else if(!best) best=cand; });
-    var active=null; s.forEach(function(doc){ var c={id:doc.id,data:doc.data()}; if(isActive(c)) active=c; }); return active||best;
+  try{ var s=await db.collection('vencasts_access').where('phone','==',vcUser.loginId).where('movieId','==',movieId).get();
+    if(s.empty) return null;
+    var active=null, best=null;
+    s.forEach(function(doc){ var c={id:doc.id,data:[STRIPPED] if(isActive(c)) active=c; else if(!best && c.data.status==='pending') best=c; else if(!best) best=c; });
+    return active||best;
   }catch(e){ return null; }
 }
 async function showMyMovies(){
   if(!vcUser){ alert('Login first'); return; }
   var box=document.getElementById('myMoviesBox'); box.style.display='block';
   try{
-    var s=await db.collection('vencasts_access').where('phone','==',vcUser.phone).get(); var h='';
-    for(var doc of s.docs){ var a=doc.data();
-      // DELETED MOVIE = HIDE IT - if admin deleted movie, client won't see it
-      var m=await db.collection('products').doc(a.movieId).get(); if(!m.exists) continue;
+    var s=await db.collection('vencasts_access').where('phone','==',vcUser.loginId).get(); var h='';
+    for(var doc of s.docs){ var a=doc.data(); var m=await db.collection('products').doc(a.movieId).get(); if(!m.exists) continue;
       var exp=vcToMs(a.expiresAt); var act=a.status==='approved'&&exp>Date.now();
-      var pkgTxt=a.package==='premium'?'💎 Premium - Watch + Download':a.package==='family'?'👨‍👩‍👧 Family - Watch Only':(a.package||'');
-      if(a.status==='approved') h+='<div style="padding:8px;border-bottom:1px solid #ccc">'+(act?'✅ ':'❌ EXPIRED ')+a.movieName+' • '+pkgTxt+'<br><span data-exp="'+exp+'">'+vcTimeLeft(exp)+'</span> <button onclick="openDetail(\''+a.movieId+'\')" style="width:auto;padding:6px 10px">'+(act?'▶️ Watch':'🔒 Renew')+'</button></div>';
+      if(a.status==='approved') h+='<div style="padding:8px;border-bottom:1px solid #ccc">'+(act?'✅ ':'❌ EXPIRED ')+a.movieName+' • '+(a.package||'')+'<br><span data-exp="'+exp+'">'+vcTimeLeft(exp)+'</span> <button onclick="openDetail(\''+a.movieId+'\')" style="width:auto;padding:6px 10px">'+(act?'▶️ Watch':'🔒 Renew')+'</button></div>';
     }
-    document.getElementById('myMoviesList').innerHTML=h||'No unlocked movies yet. Pay for a movie and wait for admin to confirm.';
+    document.getElementById('myMoviesList').innerHTML=h||'No unlocked movies yet.';
   }catch(e){ document.getElementById('myMoviesList').innerHTML='Error: '+e.message; }
 }
 async function load(){
   try{
     let s=await db.collection('products').where('section','==','vencasts').get(); allProducts=[];
     s.forEach(function(doc){ let p=doc.data(); p._id=doc.id; allProducts.push(normMovie(p)); });
-    let h=""; for(let p of allProducts){ let img=p.image||'https://via.placeholder.com/300x200?text=EE'; let acc=await getAccess(p._id); let exp=acc?vcToMs(acc.data.expiresAt):0; let lock=isActive(acc)?'<span class="badge" style="background:#4caf50;color:#fff">✅ UNLOCKED • '+(acc.data.package||'')+'</span><br><span data-exp="'+exp+'" style="font-size:12px">'+vcTimeLeft(exp)+'</span>':acc&&acc.data.status==='pending'?'<span class="badge" style="background:#ff9800;color:#fff">⏳ WAITING APPROVAL</span>':acc&&acc.data.status==='approved'?'<span class="badge" style="background:#d32f2f;color:#fff">❌ EXPIRED - RENEW</span>':'<span class="badge" style="background:#333;color:#fff">🔒 RENT</span>'; let pp=p.pricePremium||p.price; let pf=p.priceFamily||p.price; h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p style="font-size:13px">${(p.desc||'Vencast content').slice(0,90)}...</p><p>${lock}</p><p style="font-size:13px">💎 Premium: <b>UGX ${pp}</b> • Watch + Download<br>👨‍👩‍👧 Family: <b>UGX ${pf}</b> • Watch Only</p>${p.trailer?'<span style="font-size:12px">🎬 Free Trailer</span>':''}<br><button onclick="openDetail('${p._id}')">👀 View Details</button></div>`}
-    document.getElementById('grid').innerHTML=h||"No Vencasts yet";
-  }catch(e){ document.getElementById('grid').innerHTML="Error: "+e.message; }
+    let freeH="", newH="";
+    for(let p of allProducts){
+      let img=p.image||'https://via.placeholder.com/300x200?text=EE';
+      let acc=await getAccess(p._id); let exp=acc?vcToMs(acc.data.expiresAt):0;
+      let lock=isActive(acc)?'<span class="badge" style="background:#4caf50;color:#fff">✅ UNLOCKED • '+(acc.data.package||'')+'</span><br><span data-exp="'+exp+'" style="font-size:12px">'+vcTimeLeft(exp)+'</span>':acc&&acc.data.status==='pending'?'<span class="badge" style="background:#ff9800;color:#fff">⏳ WAITING APPROVAL</span>':acc&&acc.data.status==='approved'?'<span class="badge" style="background:#d32f2f;color:#fff">❌ EXPIRED - RENEW</span>':'<span class="badge" style="background:#333;color:#fff">🔒 '+(p.isFree?'FREE':'BUY / RENT')+'</span>';
+      let card=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p style="font-size:13px">${(p.desc||'Vencast content').slice(0,90)}...</p><p>${lock}</p>` + (p.isFree?`<p style="font-size:13px">🎬 <b>FREE</b> - Watch Now</p>`:`<p style="font-size:13px">💎 Buy: <b>UGX ${p.priceBuy}</b> • ${p.daysBuy} days<br>🎟️ Rent: <b>UGX ${p.priceRent}</b> • ${p.daysRent} days</p>`) + `<button onclick="openDetail('${p._id}')">👀 View Details</button></div>`;
+      if(p.isFree) freeH+=card; else newH+=card;
+    }
+    document.getElementById('gridFree').innerHTML=freeH||"No Free Movies yet";
+    document.getElementById('gridNew').innerHTML=newH||"No New Movies yet - Admin will add soon";
+    loadAdvertsTop();
+  }catch(e){ document.getElementById('gridFree').innerHTML="Error: "+e.message; }
 }
-function selectPkg(pkg){ selectedPkg=pkg; document.querySelectorAll('.pkgBox').forEach(function(el){ el.classList.remove('selected'); }); var el=document.getElementById('pkg_'+pkg); if(el) el.classList.add('selected'); var priceEl=document.getElementById('payPriceTxt'); if(priceEl&&cur){ var pr=pkg==='premium'?(cur.pricePremium||cur.price):(cur.priceFamily||cur.price); priceEl.innerHTML='Pay <b>UGX '+pr+'</b> to MoMo 27554906'; } }
+function selectPkg(pkg){ selectedPkg=pkg; document.querySelectorAll('.pkgBox').forEach(function(el){ el.classList.remove('selected'); }); var el=document.getElementById('pkg_'+pkg); if(el) el.classList.add('selected'); var priceEl=document.getElementById('payPriceTxt'); if(priceEl&&cur){ var pr=pkg==='buy'?cur.priceBuy:cur.priceRent; var dy=pkg==='buy'?cur.daysBuy:cur.daysRent; priceEl.innerHTML='Pay <b>UGX '+pr+'</b> for <b>'+pkg.toUpperCase()+' • '+dy+' days</b> to MoMo 27554906'; } }
 async function openDetail(id){
-  cur=allProducts.find(function(p){return p._id===id}); if(!cur) return; selectedPkg='premium';
+  cur=allProducts.find(function(p){return p._id===id}); if(!cur) return; selectedPkg='buy';
   document.getElementById('dImg').src=cur.image||'https://via.placeholder.com/300x200?text=EE';
   document.getElementById('dName').innerText=cur.name;
   document.getElementById('dDesc').innerText=cur.desc||"Vencast content from EE Ventures.";
-  var pp=cur.pricePremium||cur.price; var pf=cur.priceFamily||cur.price;
-  document.getElementById('dPrice').innerText="💎 Premium UGX "+pp+"  •  👨‍👩‍👧 Family UGX "+pf;
+  document.getElementById('dPrice').innerText=cur.isFree?"🎬 FREE MOVIE":("💎 Buy UGX "+cur.priceBuy+" ("+cur.daysBuy+" days)  •  🎟️ Rent UGX "+cur.priceRent+" ("+cur.daysRent+" days)");
   document.getElementById('dQty').value=1;
   var tb=document.getElementById('trailerBox');
-  if(cur.trailer){ tb.innerHTML='<b>🎬 FREE Trailer - Watch Before You Pay</b><br><video src="'+cur.trailer+'" controls style="width:100%;border-radius:10px;margin-top:6px"></video>'; }
-  else { tb.innerHTML='<b>🎬 Trailer</b><br><span style="font-size:13px;color:#666">No trailer yet - coming soon.</span>'; }
+  if(cur.trailer){ tb.innerHTML='<b>🎬 FREE Trailer</b><br><video src="'+cur.trailer+'" controls style="width:100%;border-radius:10px;margin-top:6px"></video>'; }
+  else { tb.innerHTML='<b>🎬 Trailer</b><br><span style="font-size:13px;color:#666">No trailer yet.</span>'; }
   var fb=document.getElementById('fullBox');
-  if(!vcUser){
-    fb.innerHTML='<b>🔒 Full Movie - Login to Rent</b><p style="font-size:13px">Login with your phone number + password above, then choose Premium or Family.</p><button onclick="closeDetail();window.scrollTo(0,0);document.getElementById(\'vcPhone\').focus()">🔐 Login First</button>';
+  if(cur.isFree){
+    fb.innerHTML='<b>🎬 Free Movie - Watch Now</b><div class="videoWrap"><video src="'+cur.fullVideo+'" controls style="width:100%;border-radius:10px;margin-top:6px"></video></div>';
+  } else if(!vcUser){
+    fb.innerHTML='<b>🔒 Full Movie - Login to Buy / Rent</b><p style="font-size:13px">Login with Email or Phone + password above.</p><button onclick="closeDetail();window.scrollTo(0,0);document.getElementById(\'vcLoginId\').focus()">🔐 Login First</button>';
   } else {
     var acc=await getAccess(cur._id);
     if(isActive(acc)){
-      var exp=vcToMs(acc.data.expiresAt); var pkg=acc.data.package||'premium'; var canDl=acc.data.canDownload===true||pkg==='premium';
-      var pkgTxt=pkg==='premium'?'💎 Premium - Watch + Download':'👨‍👩‍👧 Family - Watch Only (No Download)';
-      fb.innerHTML='<b>✅ Unlocked - '+pkgTxt+'</b><br><span data-exp="'+exp+'" style="font-size:13px;font-weight:700">'+vcTimeLeft(exp)+'</span><br><small>Expires: '+new Date(exp).toLocaleString()+'</small><div class="videoWrap" oncontextmenu="return false"><div class="watermark">📱 '+vcUser.phone+' • EE Ventures • Do Not Share</div><video src="'+cur.fullVideo+'" controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" style="width:100%;border-radius:10px;margin-top:6px"></video></div>'+(canDl?'<a href="'+cur.fullVideo+'" download target="_blank"><button style="background:#4caf50">⬇️ Download Movie (Premium)</button></a><p style="font-size:12px">Download is for you only. Do not share - your phone is watermarked on the video.</p>':'<p style="font-size:12px;color:#666">🔒 Family Package: Watch only on this website. Download is disabled.</p>')+'<p style="font-size:12px;color:#666">Unlocked for: '+vcUser.phone+'</p>';
+      var exp=vcToMs(acc.data.expiresAt); var pkg=acc.data.package||'buy'; var canDl=(pkg==='buy');
+      fb.innerHTML='<b>✅ Unlocked - '+pkg.toUpperCase()+'</b><br><span data-exp="'+exp+'" style="font-size:13px;font-weight:700">'+vcTimeLeft(exp)+'</span><br><small>Expires: '+new Date(exp).toLocaleString()+'</small><div class="videoWrap" oncontextmenu="return false"><div class="watermark">👤 '+vcUser.loginId+' • EE Ventures</div><video src="'+cur.fullVideo+'" controls controlsList="nodownload" disablepictureinpicture oncontextmenu="return false" style="width:100%;border-radius:10px;margin-top:6px"></video></div>'+(canDl?'<a href="'+cur.fullVideo+'" download target="_blank"><button style="background:#4caf50">⬇️ Download (Buy Only)</button></a>':'<p style="font-size:12px;color:#666">🎟️ Rent: Watch only, no download.</p>');
     } else if(acc && acc.data.status==='pending'){
-      fb.innerHTML='<b>⏳ Payment Sent - Waiting for Admin</b><p style="font-size:13px">Package: '+(acc.data.package||'')+' • Txn: '+(acc.data.txnId||'')+'<br>Admin will confirm shortly.</p><button onclick="openDetail(\''+cur._id+'\')">🔄 Check Again</button>';
-    } else if(acc && acc.data.status==='approved'){
-      fb.innerHTML='<b>❌ Subscription Expired</b><p style="font-size:13px">Your '+ (acc.data.package||'') +' access ended. Please rent again below.</p>'+pkgSelectorHTML(pp,pf)+'<input id="payTxn" placeholder="Enter MoMo Transaction ID"><button onclick="requestAccess()" style="background:#ff5722">💰 I Have Paid - Request Access</button>';
+      fb.innerHTML='<b>⏳ Waiting for Admin</b><p style="font-size:13px">Package: '+(acc.data.package||'')+' • Txn: '+(acc.data.txnId||'')+'</p><button onclick="openDetail(\''+cur._id+'\')">🔄 Check Again</button>';
     } else {
-      fb.innerHTML='<b>🔒 Full Movie - Choose Package</b>'+pkgSelectorHTML(pp,pf)+'<p style="font-size:13px" id="payPriceTxt">Pay <b>UGX '+pp+'</b> to <b>MoMo 27554906</b> from <b>'+vcUser.phone+'</b><br>Then enter Transaction ID below.</p><input id="payTxn" placeholder="Enter MoMo Transaction ID e.g. 1234567890"><button onclick="requestAccess()" style="background:#ff5722">💰 I Have Paid - Request Access</button>';
+      fb.innerHTML='<b>🔒 Full Movie - Choose Buy or Rent</b>'+pkgSelectorHTML()+'<p style="font-size:13px" id="payPriceTxt">Pay <b>UGX '+cur.priceBuy+'</b> for <b>BUY • '+cur.daysBuy+' days</b> to <b>MoMo 27554906</b> from <b>'+vcUser.loginId+'</b></p><input id="payTxn" placeholder="Enter MoMo Transaction ID"><button onclick="requestAccess()" style="background:#ff5722">💰 I Have Paid - Request Access</button>';
     }
   }
   document.getElementById('detailModal').style.display='block';
 }
-function pkgSelectorHTML(pp,pf){
-  return '<div class="pkgBox selected" id="pkg_premium" onclick="selectPkg(\'premium\')"><b>💎 Premium - UGX '+pp+'</b><br><small>✅ Watch Full Movie + ⬇️ Download • '+(cur.daysPremium||30)+' days</small></div><div class="pkgBox" id="pkg_family" onclick="selectPkg(\'family\')"><b>👨‍👩‍👧 Family - UGX '+pf+'</b><br><small>✅ Watch Full Movie on website • ❌ No Download • '+(cur.daysFamily||7)+' days</small></div>';
+function pkgSelectorHTML(){
+  return '<div class="pkgBox selected" id="pkg_buy" onclick="selectPkg(\'buy\')"><b>💎 BUY - UGX '+cur.priceBuy+'</b><br><small>✅ Watch + ⬇️ Download • '+cur.daysBuy+' days (set by Admin)</small></div><div class="pkgBox" id="pkg_rent" onclick="selectPkg(\'rent\')"><b>🎟️ RENT - UGX '+cur.priceRent+'</b><br><small>✅ Watch on website • ❌ No Download • '+cur.daysRent+' days (set by Admin)</small></div>';
 }
 async function requestAccess(){
   if(!vcUser){ alert('Login first'); return; }
   var txn=document.getElementById('payTxn').value.trim();
-  if(!txn){ alert('❌ Enter Transaction ID from MoMo message'); return; }
-  var price=selectedPkg==='premium'?(cur.pricePremium||cur.price):(cur.priceFamily||cur.price);
+  if(!txn){ alert('❌ Enter Transaction ID'); return; }
+  var price=selectedPkg==='buy'?cur.priceBuy:cur.priceRent;
+  var days=selectedPkg==='buy'?cur.daysBuy:cur.daysRent;
   try{
-    await db.collection('vencasts_access').add({phone:vcUser.phone,name:vcUser.name,movieId:cur._id,movieName:cur.name,price:price,package:selectedPkg,canDownload:(selectedPkg==='premium'),txnId:txn,status:'pending',createdAt:new Date()});
-    alert('✅ Request sent as '+selectedPkg.toUpperCase()+'! Admin will confirm soon.');
+    await db.collection('vencasts_access').add({phone:vcUser.loginId,loginId:vcUser.loginId,name:vcUser.name,movieId:cur._id,movieName:cur.name,price:price,package:selectedPkg,days:days,canDownload:(selectedPkg==='buy'),txnId:txn,status:'pending',createdAt:new Date()});
+    alert('✅ Request sent as '+selectedPkg.toUpperCase()+' ('+days+' days)! Admin will confirm soon.');
     openDetail(cur._id);
   }catch(e){ alert('Error: '+e.message); }
 }
 function closeDetail(){document.getElementById('detailModal').style.display='none';}
 function confirmAdd(){if(!cur)return;var qty=Number(document.getElementById('dQty').value||1);var type=document.getElementById('dType').value;var label=cur.name+" - "+type;var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var f=c.find(function(i){return i.name===label});if(f)f.qty+=qty;else c.push({name:label,price:cur.price,qty:qty});localStorage.setItem('ee_cart',JSON.stringify(c));updateCartCount();closeDetail();if(confirm("Added "+label+" x "+qty+". View Cart now?"))window.location.href='cart.html';}
+async function uploadAdvert(){
+  var file=document.getElementById('adFile').files[0]; var title=document.getElementById('adTitle').value.trim(); var link=document.getElementById('adLink').value.trim();
+  if(!file){ document.getElementById('adMsg').innerText='❌ Choose image or video first'; return; }
+  document.getElementById('adMsg').innerText='⏳ Uploading to Cloudinary...';
+  try{
+    var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',PRESET);
+    var isVid=file.type.startsWith('video');
+    var r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/'+(isVid?'video':'image')+'/upload',{method:'POST',body:fd});
+    var j=await r.json(); if(j.error) throw new Error(j.error.message);
+    await db.collection('vencasts_adverts').add({title:title||'Advert',link:link||'',url:j.secure_url,type:isVid?'video':'image',createdAt:new Date(),active:true});
+    document.getElementById('adMsg').innerText='✅ Advert uploaded!'; loadAdverts(); loadAdvertsTop();
+  }catch(e){ document.getElementById('adMsg').innerText='❌ '+e.message; }
+}
+async function loadAdverts(){
+  try{ var s=await db.collection('vencasts_adverts').orderBy('createdAt','desc').limit(20).get(); var h='';
+    s.forEach(function(doc){ var a=doc.data(); var media=a.type==='video'?'<video src="'+a.url+'" controls></video>':'<img src="'+a.url+'">'; h+='<div class="adBox"><b>📢 '+a.title+'</b><br>'+media+(a.link?'<br><a href="'+a.link+'" target="_blank"><button style="background:#c9a227;color:#000">👉 Visit Link</button></a>':'')+'</div>'; });
+    var el=document.getElementById('advertsList'); if(el) el.innerHTML=h||'No adverts yet';
+  }catch(e){}
+}
+async function loadAdvertsTop(){
+  try{ var s=await db.collection('vencasts_adverts').orderBy('createdAt','desc').limit(2).get(); var h='';
+    s.forEach(function(doc){ var a=doc.data(); var media=a.type==='video'?'<video src="'+a.url+'" controls muted></video>':'<img src="'+a.url+'">'; h+='<div class="adBox"><b>📢 Sponsored: '+a.title+'</b>'+media+'</div>'; });
+    var el=document.getElementById('advertsTop'); if(el) el.innerHTML=h;
+  }catch(e){}
+}
+async function uploadClip(){
+  if(!vcUser){ alert('Login first to upload clip'); return; }
+  var file=document.getElementById('clipFile').files[0]; var title=document.getElementById('clipTitle').value.trim();
+  if(!file){ document.getElementById('clipMsg').innerText='❌ Choose a video first'; return; }
+  document.getElementById('clipMsg').innerText='⏳ Uploading clip...';
+  try{
+    var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',PRESET);
+    var r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/video/upload',{method:'POST',body:fd});
+    var j=await r.json(); if(j.error) throw new Error(j.error.message);
+    await db.collection('vencasts_clips').add({title:title||'Clip',url:j.secure_url,author:vcUser.name||vcUser.loginId,authorId:vcUser.loginId,likes:0,createdAt:new Date()});
+    document.getElementById('clipMsg').innerText='✅ Clip uploaded!'; document.getElementById('clipTitle').value=''; loadClips();
+  }catch(e){ document.getElementById('clipMsg').innerText='❌ '+e.message; }
+}
+async function loadClips(){
+  try{
+    var s=await db.collection('vencasts_clips').orderBy('createdAt','desc').limit(30).get(); var h='';
+    for(var doc of s.docs){ var c=doc.data(); var id=doc.id;
+      var cm=await db.collection('vencasts_comments').where('clipId','==',id).orderBy('createdAt','asc').limit(10).get(); var cmH='';
+      cm.forEach(function(cd){ var x=cd.data(); cmH+='<div style="font-size:13px;padding:4px 0;border-bottom:1px solid #eee"><b>'+x.author+':</b> '+x.text+'</div>'; });
+      h+='<div class="clipCard"><video src="'+c.url+'" controls loop playsinline></video><div class="clipActions"><button onclick="likeClip(\''+id+'\','+(c.likes||0)+')">❤️<br><span style="font-size:11px" id="like-'+id+'">'+(c.likes||0)+'</span></button><button onclick="document.getElementById(\'cm-'+id+'\').focus()">💬</button><button onclick="shareClip(\''+id+'\')">🔗</button><button onclick="followUser(\''+(c.authorId||'')+'\',\''+(c.author||'')+'\')">➕</button></div><div class="clipInfo"><b>@'+(c.author||'EE')+'</b> • '+ (c.title||'') +'<div class="clipComments">'+(cmH||'<span style="font-size:12px;color:#666">No comments yet - be first!</span>')+'<input id="cm-'+id+'" placeholder="Add a comment..."><button onclick="addComment(\''+id+'\')" style="background:#0d2f22">💬 Post Comment</button></div></div></div>';
+    }
+    document.getElementById('clipsFeed').innerHTML=h||'No clips yet - upload the first one!';
+  }catch(e){ document.getElementById('clipsFeed').innerHTML='Error: '+e.message; }
+}
+async function likeClip(id,curLikes){
+  try{ await db.collection('vencasts_clips').doc(id).update({likes:(curLikes||0)+1}); var el=document.getElementById('like-'+id); if(el) el.innerText=(curLikes||0)+1; }catch(e){ alert(e.message); }
+}
+async function addComment(clipId){
+  if(!vcUser){ alert('Login first to comment'); return; }
+  var inp=document.getElementById('cm-'+clipId); var txt=inp.value.trim(); if(!txt) return;
+  await db.collection('vencasts_comments').add({clipId:clipId,author:vcUser.name||vcUser.loginId,text:txt,createdAt:new Date()});
+  inp.value=''; loadClips();
+}
+function shareClip(id){
+  var url=location.href.split('#')[0]+'#clip-'+id;
+  if(navigator.share){ navigator.share({title:'EE Vencasts Clip',url:url}); }
+  else { prompt('Copy this clip link:',url); }
+}
+async function followUser(authorId,authorName){
+  if(!vcUser){ alert('Login first to follow'); return; }
+  if(!authorId||authorId===vcUser.loginId){ alert('This is you'); return; }
+  await db.collection('vencasts_follows').add({follower:vcUser.loginId,following:authorId,followingName:authorName,createdAt:new Date()});
+  alert('✅ Now following @'+authorName);
+}
 setInterval(function(){ document.querySelectorAll('[data-exp]').forEach(function(el){ var ms=Number(el.getAttribute('data-exp')); if(ms) el.innerText=vcTimeLeft(ms); }); },1000);
 document.addEventListener('contextmenu',function(e){ if(e.target.tagName==='VIDEO') e.preventDefault(); });
 refreshLoginUI(); updateCartCount(); load();
-</script></body></html>
+</script>
+</body></html>
