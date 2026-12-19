@@ -40,8 +40,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <div class="card"><h2>⚡ Flash Deals Timer</h2><p class="small">Pick when Flash Deals end.</p><input id="flashEnd" type="datetime-local"><button onclick="saveFlash()">⏰ Save Flash End Time</button><p class="small" id="flashMsg"></p></div>
 <div class="card"><h2>🎬 Vencasts Payments Waiting</h2><div id="vcPendingCount">Loading...</div><button onclick="showGroup('vencasts',document.querySelectorAll('.adminTabs button')[3])">Go to Vencasts Payments →</button></div>
 </div>
-
-<!-- EE SHOP - DIRECT UPLOAD -->
 <div id="eeshop" class="group"><div class="card"><h2>🏪 EE Shop</h2>
 <div class="subCard"><h3>➕ Add New EE Shop Product - Pick Files, No Links</h3>
 <input id="eeName" placeholder="Product Name *"><input id="eePrice" type="number" placeholder="Price (UGX) *"><input id="eeDesc" placeholder="Description"><input id="eeCategory" placeholder="Category"><input id="eeOldPrice" type="number" placeholder="Old Price"><input id="eeWholesale" type="number" placeholder="Wholesale Price"><input id="eeColors" placeholder="Colors"><input id="eeSizes" placeholder="Sizes"><input id="eeTypes" placeholder="Types"><select id="eeBadge"><option value="">No Badge</option><option value="best">🏆 Best Seller</option><option value="deal">⚡ Flash Deal</option><option value="choice">✅ Choice</option></select><input id="eeRating" type="number" step="0.1" placeholder="Rating"><input id="eeSold" type="number" placeholder="Sold count">
@@ -51,8 +49,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <p class="small">Or paste links if you already have them (optional):</p><input id="eeImage" placeholder="📸 Image 1 link (optional)"><input id="eeImage2" placeholder="📸 Image 2 link"><input id="eeImage3" placeholder="📸 Image 3 link"><input id="eeImage4" placeholder="📸 Image 4 link"><input id="eeVideo" placeholder="🎬 Video link (optional)">
 <button onclick="addProductWithUpload('ee-shop','ee')">☁️ Upload All + Add to EE Shop</button><p class="small" id="eeMsg"></p></div>
 <div class="subCard"><h3>📋 All EE Shop Products</h3><div id="eeList">Loading...</div></div></div></div>
-
-<!-- XPOSITS - DIRECT UPLOAD -->
 <div id="xposits" class="group"><div class="card"><h2>🛍️ Xposits</h2>
 <div class="subCard"><h3>➕ Add New Xposits Product - Pick Files, No Links</h3>
 <input id="xpName" placeholder="Product Name *"><input id="xpPrice" type="number" placeholder="Price (UGX) *"><input id="xpDesc" placeholder="Description"><input id="xpAuthor" placeholder="Author"><input id="xpPublisher" placeholder="Publisher"><input id="xpPages" placeholder="Pages">
@@ -62,7 +58,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <p class="small">Or paste links (optional):</p><input id="xpImage" placeholder="📸 Image 1 link"><input id="xpImage2" placeholder="📸 Image 2 link"><input id="xpImage3" placeholder="📸 Image 3 link"><input id="xpImage4" placeholder="📸 Image 4 link"><input id="xpVideo" placeholder="🎬 Video link">
 <button onclick="addProductWithUpload('xposits','xp')">☁️ Upload All + Add to Xposits</button><p class="small" id="xpMsg"></p></div>
 <div class="subCard"><h3>📋 All Xposits Products</h3><div id="xpList">Loading...</div></div></div></div>
-
 <div id="vencasts" class="group"><div class="card"><h2>🎬 Vencasts</h2>
 <div class="subCard" style="background:#e3f2fd;border-color:#90caf9">
 <h3>☁️ Upload New Movie to Cloudinary</h3>
@@ -81,12 +76,9 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 </div>
 <div class="subCard"><h3>➕ Add New Vencast - Old Link Method</h3><input id="vcName" placeholder="Movie Title *"><input id="vcImage" placeholder="📸 Image 1 *"><input id="vcImage2" placeholder="📸 Image 2"><input id="vcImage3" placeholder="📸 Image 3"><input id="vcImage4" placeholder="📸 Image 4"><input id="vcVideo" placeholder="🎬 Video URL"><input id="vcPrice" type="number" placeholder="Price (UGX)"><input id="vcDesc" placeholder="Description"><input id="vcAuthor" placeholder="Director"><input id="vcPages" placeholder="Duration"><button onclick="addSectionProduct('vencasts','vc')">➕ Add to Vencasts</button><p class="small" id="vcMsg"></p></div>
 <div class="subCard"><h3>📋 All Vencasts - Edit / Delete FROM ADMIN</h3><p class="small">Search to find the duplicate Promise movie fast.</p><input id="vcSearchAdmin" placeholder="🔍 Search movies in Admin e.g. Promise" oninput="renderVcAdminList()"><button onclick="loadSectionLists()" style="background:#0d2f22">🔄 Refresh Vencasts List</button><div id="vcList">Loading...</div></div></div></div>
-
 <div id="vcClients" class="group"><div class="card"><h2>👥 Vencasts Clients</h2>
 <div style="display:flex;gap:6px;flex-wrap:wrap"><select id="vcFilterPackage" onchange="loadVencastClients()"><option value="">All Packages</option><option value="premium">💎 Premium</option><option value="family">👨‍👩‍👧 Family</option></select><select id="vcFilterStatus" onchange="loadVencastClients()"><option value="">All Status</option><option value="approved">✅ Active</option><option value="pending">⏳ Pending</option><option value="expired">❌ Expired</option><option value="rejected">🚫 Rejected</option></select><input id="vcSearchPhone" placeholder="Search phone / name / movie" oninput="loadVencastClients()"></div>
 <button onclick="loadVencastClients()">🔄 Refresh Clients</button><button onclick="autoExpireVencasts()" style="background:#ff9800;width:auto">⏰ Check & Expire Now</button><div id="vcClientsList">Loading...</div></div></div>
-
-<!-- OLE BOOKS - DIRECT UPLOAD -->
 <div id="olebooks" class="group"><div class="card"><h2>📚 Ole Books</h2>
 <div class="subCard"><h3>➕ Add New Book - Pick Files, No Links</h3>
 <input id="olName" placeholder="Book Title *"><input id="olPrice" type="number" placeholder="Price (UGX) *"><input id="olDesc" placeholder="Description"><input id="olAuthor" placeholder="Author"><input id="olPublisher" placeholder="Publisher"><input id="olSubject" placeholder="Subject"><input id="olPages" placeholder="Pages">
@@ -96,8 +88,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <p class="small">Or paste links (optional):</p><input id="olImage" placeholder="📸 Image 1 link"><input id="olImage2" placeholder="📸 Image 2 link"><input id="olImage3" placeholder="📸 Image 3 link"><input id="olImage4" placeholder="📸 Image 4 link"><input id="olVideo" placeholder="🎬 Video link">
 <button onclick="addProductWithUpload('olebooks','ol')">☁️ Upload All + Add to Ole Books</button><p class="small" id="olMsg"></p></div>
 <div class="subCard"><h3>📋 All Ole Books</h3><div id="olList">Loading...</div></div></div></div>
-
-<!-- AGROFARM - DIRECT UPLOAD -->
 <div id="agrofarm" class="group"><div class="card"><h2>🌾 Agrofarm</h2>
 <div class="subCard"><h3>➕ Add New Farm Product - Pick Files, No Links</h3>
 <input id="agName" placeholder="Product Name *"><input id="agPrice" type="number" placeholder="Price (UGX) *"><input id="agDesc" placeholder="Description"><input id="agSizes" placeholder="Sizes"><input id="agTypes" placeholder="Types">
@@ -107,8 +97,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <p class="small">Or paste links (optional):</p><input id="agImage" placeholder="📸 Image 1 link"><input id="agImage2" placeholder="📸 Image 2 link"><input id="agImage3" placeholder="📸 Image 3 link"><input id="agImage4" placeholder="📸 Image 4 link"><input id="agVideo" placeholder="🎬 Video link">
 <button onclick="addProductWithUpload('agrofarm','ag')">☁️ Upload All + Add to Agrofarm</button><p class="small" id="agMsg"></p></div>
 <div class="subCard"><h3>📋 All Agrofarm Products</h3><div id="agList">Loading...</div></div></div></div>
-
-<!-- TRAVELS - DIRECT UPLOAD -->
 <div id="travels" class="group"><div class="card"><h2>✈️ Travels / Trips</h2>
 <div class="subCard"><h3>➕ Add New Trip - Pick Files, No Links</h3>
 <input id="tTitle" placeholder="Trip Title *"><input id="tPrice" type="number" placeholder="Trip Price"><input id="tDesc" placeholder="Description"><input id="tDate" placeholder="Trip Date">
@@ -119,7 +107,6 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <button onclick="addTripWithUpload()">☁️ Upload All + Add Trip</button><p class="small" id="tMsg"></p></div>
 <div class="subCard"><h3>📋 All Trips</h3><div id="tripList">Loading...</div></div>
 <div class="subCard"><h3>🧾 Trip Bookings</h3><div id="tripBookings">Loading...</div></div></div></div>
-
 <div id="orders" class="group"><div class="card"><h2>📦 Orders & Bookings - With Delivery Pins + Double Notification</h2><p class="small">⚠️ Refund Policy: If client rejects, refund ONLY product price. Delivery NOT refunded. Client agreed at checkout.</p><button onclick="loadOrders()" style="background:#0d2f22">🔄 Refresh Orders</button><div class="subCard"><h3>🛒 Product Orders</h3><div id="orderList">Loading...</div></div><div class="subCard"><h3>✈️ All Bookings</h3><div id="bookingList">Loading...</div></div></div></div>
 <div id="settings" class="group"><div class="card"><h2>⚙️ Settings</h2><input id="sEmail" placeholder="Admin Email"><input id="sPass" placeholder="Admin Password"><input id="sSite" placeholder="Site Name"><input id="sWhats" placeholder="WhatsApp Number - Admin receives WhatsApp orders here"><input id="sMomo" placeholder="MoMo Merchant Number"><input id="sCode" placeholder="MoMo Merchant Code"><input id="sName" placeholder="Admin Name"><input id="sPhone" placeholder="Admin Phone"><button onclick="saveSettings()">Save Settings</button><p class="small" id="sMsg"></p></div></div>
 <footer>© 2026 EE Ventures - Admin</footer></div>
@@ -146,7 +133,6 @@ async function addSectionProduct(section,prefix){
   if(section==='vencasts'){ data.pricePremium=price; data.priceFamily=price; data.daysPremium=30; data.daysFamily=7; data.trailer=val(prefix+'Video'); data.fullVideo=val(prefix+'Video'); }
   try{ await db.collection('products').add(data); document.getElementById(prefix+'Msg').innerText="✅ Added!"; loadAll(); }catch(e){ document.getElementById(prefix+'Msg').innerText="Error: "+e.message; }
 }
-// ===== DIRECT UPLOAD FOR ALL SECTIONS - SAME AS VENCASTS =====
 async function addProductWithUpload(section,prefix){
   var name=val(prefix+'Name'); var price=num(prefix+'Price');
   if(!name||!price){ document.getElementById(prefix+'Msg').innerText="❌ Name + Price required"; return; }
@@ -203,7 +189,6 @@ async function editVcMovie(id){ var d=await db.collection('products').doc(id).ge
 async function addTrip(){ return addTripWithUpload(); }
 async function loadTrips(){ try{ var s=await db.collection('trips').get(); var h=""; s.forEach(function(doc){ var p=doc.data(); var c=(p.images||[p.image]).length; h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0;display:flex;gap:10px;align-items:center"><img src="'+(p.image||'')+'" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>'+p.title+'</b><br><small>📸 '+c+' pics | UGX '+(p.price||0).toLocaleString()+'</small></div><button onclick="delTrip(\''+doc.id+'\')" style="background:#d32f2f;width:auto">Delete</button></div>'; }); document.getElementById('tripList').innerHTML=h||"No trips yet."; }catch(e){ document.getElementById('tripList').innerHTML="❌ Error: "+e.message; } }
 async function delTrip(id){ if(!confirm("Delete trip?")) return; await db.collection('trips').doc(id).delete(); loadAll(); }
-// ===== ORDERS - WITH DELIVERY PINS + DOUBLE NOTIFICATION + REFUND RULE =====
 function mapsBtn(lat,lng,label){ if(!lat||!lng) return '<span style="color:#999">No pin</span>'; var link="https://www.google.com/maps/search/?api=1&query="+lat+","+lng; var nav="https://www.google.com/maps/dir/?api=1&destination="+lat+","+lng; return '<a href="'+link+'" target="_blank" style="background:#4285F4;color:#fff;padding:6px 10px;border-radius:15px;text-decoration:none;font-size:12px;display:inline-block;margin:2px">🗺️ '+label+' Open</a> <a href="'+nav+'" target="_blank" style="background:#0d2f22;color:#fff;padding:6px 10px;border-radius:15px;text-decoration:none;font-size:12px;display:inline-block;margin:2px">🧭 Navigate</a>'; }
 function orderCard(id,o){
   var code=id.slice(-6).toUpperCase();
@@ -226,7 +211,25 @@ var CLOUD_NAME='raof0tgy'; var CLOUD_PRESET='ee_vencasts';
 var vcClientsCache=[];
 function vcTimeLeft(expMs){ if(!expMs) return '—'; var diff=expMs-Date.now(); if(diff<=0) return '❌ EXPIRED'; var d=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); var s=Math.floor(diff%60000/1000); return '⏳ '+d+'d '+h+'h '+m+'m '+s+'s left'; }
 function vcToMs(t){ if(!t) return 0; if(t.toMillis) return t.toMillis(); if(t.seconds) return t.seconds*1000; return new Date(t).getTime(); }
-async function uploadToCloudinary(file, type){ var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',CLOUD_PRESET); var url='https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/'+(type==='image'?'image':'video')+'/upload'; var r=await fetch(url,{method:'POST',body:fd}); var j=await r.json(); if(!j.secure_url) throw new Error(j.error?j.error.message:'Upload failed'); return j.secure_url; }
+// ===== FIXED UPLOAD - AUTO + RETRY - FIXES Failed to fetch =====
+async function uploadToCloudinary(file, type){
+  async function tryUpload(url){
+    var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',CLOUD_PRESET);
+    var r=await fetch(url,{method:'POST',body:fd});
+    var j={}; try{ j=await r.json(); }catch(e){}
+    if(j.secure_url) return j.secure_url;
+    throw new Error((j.error&&j.error.message)||('Cloudinary status '+r.status));
+  }
+  try{
+    return await tryUpload('https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/auto/upload');
+  }catch(e1){
+    try{
+      return await tryUpload('https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/'+(type==='image'?'image':'video')+'/upload');
+    }catch(e2){
+      throw new Error('Failed to fetch / '+e1.message+' | Retry: '+e2.message+' - Check: 1) Internet, 2) Preset ee_vencasts is Unsigned, 3) Turn off AdBlock / VPN');
+    }
+  }
+}
 async function uploadVencastMovie(){ var name=val('vcAdminName'); var pp=num('vcAdminPricePremium'); var pf=num('vcAdminPriceFamily'); var desc=val('vcAdminDesc'); var poster=document.getElementById('vcPosterFile').files[0]; var trailer=document.getElementById('vcTrailerFile').files[0]; var full=document.getElementById('vcFullFile').files[0]; if(!name||!pp||!pf||!poster||!trailer||!full){ alert('❌ Fill Title + Premium + Family + Poster + Trailer + Full'); return; } try{ document.getElementById('vcUploadMsg').innerText='⏳ Uploading Poster...'; var posterUrl=await uploadToCloudinary(poster,'image'); document.getElementById('vcUploadMsg').innerText='⏳ Uploading Trailer...'; var trailerUrl=await uploadToCloudinary(trailer,'video'); document.getElementById('vcUploadMsg').innerText='⏳ Uploading Full Movie... keep page open...'; var fullUrl=await uploadToCloudinary(full,'video'); await db.collection('products').add({section:'vencasts',name:name,price:pp,pricePremium:pp,priceFamily:pf,daysPremium:num('vcAdminDaysPremium')||30,daysFamily:num('vcAdminDaysFamily')||7,desc:desc,author:val('vcAdminAuthor'),pages:val('vcAdminPages'),image:posterUrl,images:[posterUrl],trailer:trailerUrl,fullVideo:fullUrl,video:trailerUrl,createdAt:new Date()}); document.getElementById('vcUploadMsg').innerText='✅ Movie Saved!'; alert('✅ Movie uploaded!'); loadAll(); }catch(e){ document.getElementById('vcUploadMsg').innerText='❌ '+e.message; } }
 async function loadVencastPayments(){ try{ var s=await db.collection('vencasts_access').limit(50).get(); var h=''; var pending=0; s.forEach(function(doc){ var a=doc.data(); if(a.status==='pending') pending++; h+='<div style="border:1px solid #eee;padding:10px;border-radius:10px;margin:6px 0"><b>'+(a.movieName||'')+'</b> - UGX '+(a.price||0).toLocaleString()+'<br>📱 '+a.phone+' ('+(a.name||'')+')<br>Package: <b>'+(a.package||'—')+'</b> • Txn: <b>'+(a.txnId||'')+'</b> • Status: <b>'+a.status+'</b><br>'+(a.status==='pending'?'<select id="pkg_'+doc.id+'" style="width:auto;display:inline-block"><option value="premium">💎 Premium</option><option value="family">👨‍👩‍👧 Family</option></select> <button onclick="confirmVencastPay(\''+doc.id+'\')" style="background:green;width:auto">✅ Confirm</button> <button onclick="rejectVencastPay(\''+doc.id+'\')" style="background:#d32f2f;width:auto">❌ Reject</button>':'')+'</div>'; }); var el=document.getElementById('vcPaymentsList'); if(el) el.innerHTML=h||'No payment requests yet.'; var pc=document.getElementById('vcPendingCount'); if(pc) pc.innerHTML=pending?('🔔 <b>'+pending+'</b> waiting'):'No pending payments.'; }catch(e){} }
 async function confirmVencastPay(id){ var sel=document.getElementById('pkg_'+id); var pkg=sel?sel.value:'premium'; try{ var d=await db.collection('vencasts_access').doc(id).get(); var a=d.data(); var days=pkg==='premium'?30:7; try{ var m=await db.collection('products').doc(a.movieId).get(); if(m.exists){ days=pkg==='premium'?(m.data().daysPremium||30):(m.data().daysFamily||7); } }catch(e){} var exp=new Date(Date.now()+days*86400000); await db.collection('vencasts_access').doc(id).update({status:'approved',package:pkg,canDownload:(pkg==='premium'),approvedAt:new Date(),expiresAt:exp,days:days}); alert('✅ Unlocked as '+pkg.toUpperCase()+' for '+days+' days.'); loadVencastPayments(); loadVencastClients(); }catch(e){ alert(e.message); } }
