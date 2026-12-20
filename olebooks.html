@@ -1,117 +1,145 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ole Books - EE Ventures</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ole Books - EE Ventures AI</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <style>
-#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap}
 #toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
 #toolbar a.active{background:#c9a227;color:#000}
-#cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
 body{padding-top:54px}
-input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-#detailModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:4000;overflow-y:auto;padding:12px}
-#aiBox{background:#fff;border:2px solid #0d4a2e;border-radius:12px;padding:12px;margin:12px 0}
-#aiChat{max-height:260px;overflow-y:auto;background:#f9f9f9;padding:8px;border-radius:8px}
-.msg{padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px;white-space:pre-wrap}.me{background:#0d4a2e;color:#fff;text-align:right}.ai{background:#fff3cd}
-.filterRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+.aiBox{background:#fff;margin:10px;padding:14px;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+#chatBox{height:380px;overflow-y:auto;background:#f7f7f7;border-radius:12px;padding:10px;margin:8px 0}
+.msg{padding:9px 11px;border-radius:12px;margin:6px 0;max-width:88%;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.msg.user{background:#0d2f22;color:#fff;margin-left:auto}
+.msg.ai{background:#fff;border:1px solid #ddd;color:#111}
+.msg.ai b{color:#0d2f22}
+.chip{border:0;background:#eef6f0;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:700;margin:3px;cursor:pointer}
+.chip:hover{background:#c9a227}
+#typing{display:none;font-size:13px;color:#666;padding:4px}
+.bookCard{background:#fff;padding:12px;border-radius:12px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.07)}
 </style></head><body>
 <div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
-<a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html" class="active">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="index.html">🔔</a></div>
-<header><h1>EE <span class="gold">VENTURES</span></h1><p>📚 Ole Books - Find by Author, Edition, Publisher</p></header>
+<a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html" class="active">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart</a></div>
+<header><h1>EE <span class="gold">VENTURES</span></h1><p>📚 Ole Books - Read, Learn, Ask AI Anything</p></header>
+
+<div class="aiBox">
+<h2 style="margin:0">🤖 EE AI Assistant - Ask Anything</h2>
+<p style="font-size:13px;color:#666;margin:4px 0">Books, News, Homework, Farming, Business, Health info, Translation, Anything. Ask again and again - AI remembers.</p>
+<div>
+<button class="chip" onclick="quickAsk('What is trending in Uganda today? Give latest news with sources.')">📰 Trending in Uganda Today</button>
+<button class="chip" onclick="quickAsk('Top 5 world news today, short summary each.')">🌍 World News Today</button>
+<button class="chip" onclick="quickAsk('Explain in simple English like I am 12 years old: ')">💡 Explain Simply</button>
+<button class="chip" onclick="quickAsk('Translate this to Luganda: ')">🌍 Translate to Luganda</button>
+<button class="chip" onclick="quickAsk('Give me 5 quiz questions with answers about: ')">📝 Quiz Me</button>
+<button class="chip" onclick="clearChat()">🗑️ Clear Chat</button>
+</div>
+<div id="chatBox"><div class="msg ai">👋 Hi! I'm <b>EE AI</b>. Ask me <b>ANYTHING</b> — books, current affairs, trending news, homework, farming, business, anything.<br><br>Try: <i>"What is happening in Kampala today?"</i> or <i>"Explain photosynthesis simply"</i></div></div>
+<div id="typing">🤖 EE AI is thinking...</div>
+<div style="display:flex;gap:6px"><input id="aiInput" placeholder="Ask anything... e.g. What is trending in Uganda today?" style="flex:1;margin:0" onkeydown="if(event.key==='Enter') askAI()"><button onclick="askAI()" style="width:auto;padding:11px 18px;background:#0d2f22">➤ Send</button></div>
+<p style="font-size:11px;color:#999;margin:4px 0">AI can make mistakes. Check important facts. For current news, AI searches Google.</p>
+</div>
+
 <div class="section">
-<h2>🔍 Find Your Book</h2>
-<input id="search" placeholder="🔍 Search title, subject..." oninput="load()">
-<div class="filterRow">
-<select id="fAuthor" onchange="load()"><option value="">All Authors</option></select>
-<select id="fEdition" onchange="load()"><option value="">All Editions</option></select>
-<select id="fPublisher" onchange="load()"><option value="">All Publishers</option></select>
-<select id="fSubject" onchange="load()"><option value="">All Subjects / Classes</option></select>
+<h2>📚 Our Books</h2>
+<p style="font-size:13px">Tap a book to ask AI about it.</p>
+<div id="booksList">Loading books...</div>
 </div>
-<div class="grid" id="grid">Loading...</div>
-</div>
-<div class="section">
-<div id="aiBox"><h3>🤖 AI Study Tutor - Real AI, Study Only</h3><p style="font-size:13px">Ask ANY study question: e.g. "Explain photosynthesis", "Solve 2x + 5 = 15", "Help me revise Maths S.2" — even if it's not in the book. AI will NOT answer non-study questions.</p>
-<p class="small" id="aiCtx" style="background:#e3f2fd;padding:6px;border-radius:6px">📖 Currently: General Study Tutor</p>
-<div id="aiChat"><div class="msg ai">👋 Hi! I am your real EE Study Tutor (powered by Gemini). Ask me any study question — Maths, Science, English, Luganda, History, Biology, etc.</div></div>
-<input id="aiInput" placeholder="Type your question... e.g. What is photosynthesis?" onkeydown="if(event.key==='Enter')askAI()">
-<button onclick="askAI()">Ask AI →</button>
-<p class="small">Examples: Solve 2x+5=15 • Explain photosynthesis • Write a composition about my village • Ntegeeza fractions</p></div>
-</div>
-<div id="detailModal"><div style="background:#fff;max-width:520px;margin:20px auto;border-radius:14px;padding:16px">
-<button onclick="closeDetail()" style="background:#888">✕ Close</button>
-<img id="dImg" style="width:100%;border-radius:10px"><h2 id="dName"></h2>
-<p id="dMeta" style="font-size:13px;color:#555"></p><p id="dDesc"></p><p><b id="dPrice"></b></p>
-<label>How many copies?</label><input id="dQty" type="number" value="1" min="1">
-<button onclick="confirmAdd()">🛒 Add to Cart</button>
-<button onclick="askAboutBook()" style="background:#c9a227;color:#000">🤖 Ask AI About This Book</button>
-</div></div>
+
 <footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906</footer>
 <script>
-var allBooks=[], cur=null;
-var GEMINI_KEY="";
-async function loadGeminiKey(){
-  try{ var d=await db.collection('settings').doc('main').get(); if(d.exists) GEMINI_KEY=d.data().gemini||""; }catch(e){}
+var GEMINI_KEY = "PASTE_YOUR_GEMINI_KEY_HERE";
+var chatHistory = [];
+var currentBook = "";
+var allBooks = [];
+
+function addMsg(text, who){
+  var box=document.getElementById('chatBox');
+  var d=document.createElement('div');
+  d.className='msg '+(who==='user'?'user':'ai');
+  d.innerHTML = who==='ai' ? formatAI(text) : escapeHtml(text);
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  return d;
 }
-loadGeminiKey();
-function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
-function fillFilters(){
-  let authors=[...new Set(allBooks.map(function(b){return b.author||"Unknown Author"}))];
-  let editions=[...new Set(allBooks.map(function(b){return b.edition||"1st Edition"}))];
-  let pubs=[...new Set(allBooks.map(function(b){return b.publisher||"EE Press"}))];
-  let subs=[...new Set(allBooks.map(function(b){return b.subject||b.category||"General"}))];
-  function fill(id, arr){ let sel=document.getElementById(id); let curVal=sel.value; sel.innerHTML='<option value="">All</option>'+arr.map(function(v){return `<option value="${v}">${v}</option>`}).join(''); sel.value=curVal; }
-  fill('fAuthor',authors); fill('fEdition',editions); fill('fPublisher',pubs); fill('fSubject',subs);
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function formatAI(s){
+  s=escapeHtml(s||'');
+  s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  s=s.replace(/\n/g,'<br>');
+  s=s.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:#0d6efd">$1</a>');
+  return s;
 }
-async function load(){
-  try{
-    if(!allBooks.length){ let s=await db.collection('products').where('section','==','olebooks').get(); s.forEach(function(doc){ let p=doc.data(); p._id=doc.id; allBooks.push(p); }); fillFilters(); }
-    let q=(document.getElementById('search').value||'').toLowerCase();
-    let a=document.getElementById('fAuthor').value, e=document.getElementById('fEdition').value, pub=document.getElementById('fPublisher').value, sub=document.getElementById('fSubject').value;
-    let list=allBooks.filter(function(p){
-      if(q && !((p.name||'').toLowerCase().includes(q) || (p.desc||'').toLowerCase().includes(q) || (p.author||'').toLowerCase().includes(q))) return false;
-      if(a && (p.author||"Unknown Author")!==a) return false;
-      if(e && (p.edition||"1st Edition")!==e) return false;
-      if(pub && (p.publisher||"EE Press")!==pub) return false;
-      if(sub && (p.subject||p.category||"General")!==sub) return false;
-      return true;
-    });
-    let h=""; list.forEach(function(p){ let img=p.image||'https://via.placeholder.com/300x200?text=EE+Book'; h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p style="font-size:13px">✍️ ${p.author||'Unknown Author'} • 📖 ${p.edition||'1st Edition'}<br>🏢 ${p.publisher||'EE Press'} • 📚 ${p.subject||p.category||'General'}</p><p><b>UGX ${p.price}</b></p><button onclick="openDetail('${p._id}')">👀 View Details & Copies</button></div>`; });
-    document.getElementById('grid').innerHTML=h||"No books match your filter. Try clearing filters.";
-  }catch(e){ document.getElementById('grid').innerHTML="Error: "+e.message; }
-}
-function openDetail(id){ cur=allBooks.find(function(p){return p._id===id}); if(!cur) return; document.getElementById('dImg').src=cur.image||'https://via.placeholder.com/300x200?text=EE+Book'; document.getElementById('dName').innerText=cur.name; document.getElementById('dMeta').innerHTML=`✍️ Author: <b>${cur.author||'Unknown'}</b><br>📖 Edition: <b>${cur.edition||'1st'}</b><br>🏢 Publisher: <b>${cur.publisher||'EE Press'}</b><br>📚 Subject: <b>${cur.subject||cur.category||'General'}</b><br>📄 Pages: <b>${cur.pages||'—'}</b>`; document.getElementById('dDesc').innerText=cur.desc||"A great book for learning and revision. Add copies to cart below."; document.getElementById('dPrice').innerText="UGX "+cur.price; document.getElementById('dQty').value=1; document.getElementById('detailModal').style.display='block'; var ctx=document.getElementById('aiCtx'); if(ctx) ctx.innerText="📖 Currently reading: "+cur.name+" by "+(cur.author||'')+" - AI will use this book if relevant, but can answer any study question."; }
-function closeDetail(){ document.getElementById('detailModal').style.display='none'; }
-function confirmAdd(){ if(!cur) return; var qty=Number(document.getElementById('dQty').value||1); if(qty<1) qty=1; var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'); var f=c.find(function(i){return i.name===cur.name}); if(f) f.qty+=qty; else c.push({name:cur.name+" ("+(cur.edition||'')+")", price:cur.price, qty:qty}); localStorage.setItem('ee_cart',JSON.stringify(c)); updateCartCount(); closeDetail(); if(confirm("Added "+cur.name+" x "+qty+" copies. View Cart now?")) window.location.href='cart.html'; }
-function askAboutBook(){ if(cur){ closeDetail(); document.getElementById('aiInput').value="Tell me about the book: "+cur.name+" by "+(cur.author||'')+" - summarise it and what I will learn from it"; askAI(); window.scrollTo(0, document.getElementById('aiBox').offsetTop-70); } }
+function quickAsk(q){ document.getElementById('aiInput').value=q; document.getElementById('aiInput').focus(); }
+function clearChat(){ chatHistory=[]; document.getElementById('chatBox').innerHTML='<div class="msg ai">👋 Chat cleared. Ask me anything new!</div>'; }
+
 async function askAI(){
-  let q=document.getElementById('aiInput').value.trim(); if(!q) return;
-  let chat=document.getElementById('aiChat'); chat.innerHTML+=`<div class="msg me">${q}</div>`;
-  document.getElementById('aiInput').value="";
-  let low=q.toLowerCase();
-  if(['hi','hello','hey','hi there','hello there'].includes(low)){ chat.innerHTML+=`<div class="msg ai">👋 Hi! I am your Study Tutor. Ask me any study question — e.g. "Solve 2x + 5 = 15" or "Explain photosynthesis".</div>`; chat.scrollTop=chat.scrollHeight; return; }
-  if(!GEMINI_KEY){ chat.innerHTML+=`<div class="msg ai">❌ AI Key not set yet. Admin must add Gemini Key in Admin > Settings, then refresh this page.</div>`; chat.scrollTop=chat.scrollHeight; return; }
-  let thinking=document.createElement('div'); thinking.className='msg ai'; thinking.innerText='⏳ Real AI is thinking...'; chat.appendChild(thinking); chat.scrollTop=chat.scrollHeight;
-  let startTime=Date.now();
+  var inp=document.getElementById('aiInput');
+  var q=inp.value.trim();
+  if(!q) return;
+  if(GEMINI_KEY==="PASTE_YOUR_GEMINI_KEY_HERE" || GEMINI_KEY.length<10){
+    addMsg('❌ AI Key not set yet. Admin: Open olebooks.html, paste Gemini API Key in GEMINI_KEY at top, Commit, refresh.', 'ai');
+    return;
+  }
+  addMsg(q,'user');
+  inp.value='';
+  chatHistory.push({role:'user', parts:[{text:q}]});
+  if(chatHistory.length>20) chatHistory=chatHistory.slice(-20);
+  document.getElementById('typing').style.display='block';
+  var thinking=addMsg('...','ai');
   try{
-    let bookCtx = cur ? ("Book: "+cur.name+" by "+(cur.author||'')+". Desc: "+(cur.desc||'')) : "No specific book.";
-    let prompt = "You are Ole Books AI Tutor, Uganda. Study only. Answer ANY study question. If not study, refuse politely. Answer short, simple, step-by-step for Maths. Luganda if asked in Luganda. "+bookCtx+" Q: "+q;
-    let j=null, lastErr="";
-    let models=['gemini-2.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash'];
-    for(let mi=0; mi<models.length; mi++){
-      try{
-        let rr=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+models[mi]+':generateContent?key='+GEMINI_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}], generationConfig:{maxOutputTokens:500, temperature:0.7}})});
-        let jj=await rr.json();
-        if(jj.error){ lastErr=jj.error.message; continue; }
-        j=jj; break;
-      }catch(e){ lastErr=e.message; }
-    }
-    if(!j) throw new Error(lastErr||'All models failed');
-    let txt=(j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0]) ? j.candidates[0].content.parts[0].text : 'AI could not answer. Try again.';
-    let secs=((Date.now()-startTime)/1000).toFixed(1);
-    thinking.innerText='🤖 '+txt+'\n\n⏱️ Replied in '+secs+'s';
-  }catch(e){ thinking.innerText='❌ AI error: '+e.message; }
-  chat.scrollTop=chat.scrollHeight;
+    var systemText="You are EE Ventures AI, a smart, friendly, helpful AI assistant for Uganda and the world. Answer ANY question the user asks - books, current affairs, trending news, homework, science, farming, business, health information, translation, writing, anything. Be clear, simple, accurate, fast. If the user asks about current/trending news or anything that needs today info, use Google Search results. Always give date for news. If user asks in Luganda, answer in Luganda. If user mentions a book, use this book context: "+currentBook+". Never say you can only answer about books. Never refuse a general question. Keep answers well formatted with headings and short paragraphs. End with 1 follow-up suggestion if helpful.";
+    var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+GEMINI_KEY;
+    var body={
+      systemInstruction:{parts:[{text:systemText}]},
+      contents:chatHistory,
+      tools:[{google_search:{}}],
+      generationConfig:{temperature:0.7, maxOutputTokens:2000}
+    };
+    var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    var j=await r.json();
+    document.getElementById('typing').style.display='none';
+    if(j.error){ thinking.innerHTML=formatAI('❌ AI Error: '+j.error.message+'\n\nTip: In AI Studio, enable Generative Language API, and check key.'); return; }
+    var ans="";
+    try{ ans=j.candidates[0].content.parts.map(function(p){return p.text||''}).join(''); }catch(e){ ans=""; }
+    if(!ans) ans="Sorry, I didn't get an answer. Try asking again.";
+    thinking.innerHTML=formatAI(ans);
+    chatHistory.push({role:'model', parts:[{text:ans}]});
+    document.getElementById('chatBox').scrollTop=document.getElementById('chatBox').scrollHeight;
+  }catch(e){
+    document.getElementById('typing').style.display='none';
+    thinking.innerHTML=formatAI('❌ Connection error: '+e.message+'. Check internet and try again.');
+  }
 }
-updateCartCount();load();
-</script></body></html>
+async function loadBooks(){
+  try{
+    var s=await db.collection('products').get();
+    var h="";
+    s.forEach(function(doc){
+      var p=doc.data(); p._id=doc.id;
+      if((p.section||'').toLowerCase().trim()!=='olebooks' && (p.section||'').toLowerCase().trim()!=='ole books') return;
+      allBooks.push(p);
+      var img=p.image||'https://via.placeholder.com/300x200?text=EE+Book';
+      h+='<div class="bookCard"><img src="'+img+'" style="width:100%;border-radius:10px;max-height:220px;object-fit:cover"><h3>'+(p.name||'Book')+'</h3><p style="font-size:13px">'+((p.desc||'').slice(0,120))+'</p><p><b>UGX '+(p.price||p.priceBuy||0)+'</b></p><button onclick="askAboutBook(\''+p._id+'\')" style="background:#0d2f22">🤖 Ask AI About This Book</button> <button onclick="viewBook(\''+p._id+'\')" style="background:#c9a227;color:#000">👀 View</button></div>';
+    });
+    document.getElementById('booksList').innerHTML=h||'No books yet - Admin will add soon.';
+  }catch(e){ document.getElementById('booksList').innerHTML='Error: '+e.message; }
+}
+function askAboutBook(id){
+  var b=allBooks.find(function(x){return x._id===id});
+  if(!b) return;
+  currentBook="Book: "+b.name+" - Description: "+(b.desc||'');
+  document.getElementById('aiInput').value='Tell me about the book: '+b.name+' - summary, main lessons, and who should read it.';
+  document.getElementById('chatBox').scrollIntoView();
+  addMsg('📚 Selected book: <b>'+escapeHtml(b.name)+'</b>. Ask me anything about it!', 'ai');
+  document.getElementById('aiInput').focus();
+}
+function viewBook(id){
+  var b=allBooks.find(function(x){return x._id===id});
+  if(!b) return;
+  alert(b.name+'\n\n'+(b.desc||'')+'\n\nPrice: UGX '+(b.price||0));
+}
+loadBooks();
+</script>
+</body></html>
