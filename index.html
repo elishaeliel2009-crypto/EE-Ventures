@@ -1,100 +1,182 @@
-<!DOCTYPE html><html><head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EE Ventures Uganda - Shop, Books, Farm, Travels & Movies</title>
-<meta name="description" content="EE Ventures Uganda - Buy products, Ole Books, Agrofarm produce, Travels and Vencasts movies in Kampala. Order online, pay with MTN MoMo / Airtel Money, we deliver to your pin.">
-<meta name="keywords" content="EE Ventures, EE Shop Uganda, Ole Books Kampala, Buy books Kampala, Agrofarm Uganda, Travels Uganda, Vencasts">
-<meta property="og:title" content="EE Ventures Uganda">
-<meta property="og:description" content="Shop, Books, Farm, Travels & Movies in Uganda. Pay with MoMo, we deliver.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://www.eeventures.com/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EE Ventures - Shop, Watch, Read, Farm, Travel</title>
+<meta name="description" content="EE Ventures - Xposits, Vencasts, Ole Books, Agrofarm, Travels. Shop in Uganda.">
+
+<!-- ===== PWA / APP ===== -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d2f22">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EE Ventures">
+<link rel="icon" href="icon-192.png">
+
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+
 <style>
-#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-#toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
+*{box-sizing:border-box}
+body{font-size:14px!important;line-height:1.5;padding-top:54px;max-width:560px;margin:0 auto;background:#f2f2f2;font-family:Arial,sans-serif}
+header{padding:14px!important;text-align:center;background:#0d2f22;color:#fff}
+header h1{font-size:24px!important;margin:0}
+header h1 .gold{color:#c9a227}
+header p{font-size:13px!important;margin:4px 0 0;opacity:.9}
+h2{font-size:18px!important;margin:14px 10px 6px}
+h3{font-size:15px!important;margin:6px 0}
+p,div,button,input{font-size:13px!important}
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;max-width:560px;margin:0 auto}
+#toolbar a{color:#fff;text-decoration:none;font-size:12px!important;font-weight:700;padding:7px 9px;border-radius:20px;background:#ffffff15;flex-shrink:0}
 #toolbar a.active{background:#c9a227;color:#000}
-#cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
-body{padding-top:54px}
-.hero{background:linear-gradient(135deg,#0d2f22,#0d4a2e);color:#fff;margin:10px;border-radius:14px;padding:20px;text-align:center}
-.hero h1{margin:4px 0;font-family:Georgia,serif}
-.hero p{margin:4px 0;opacity:.9}
-.btn{display:inline-block;background:#c9a227;color:#000;font-weight:700;padding:12px 18px;border-radius:25px;text-decoration:none;margin:6px 4px}
-.btn2{background:#fff;color:#0d2f22}
-.shopBanner{background:#ff5722;color:#fff;margin:10px;border-radius:14px;padding:16px;text-align:center}
-.catGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px}
-.catCard{background:#fff;border-radius:12px;padding:14px 6px;text-align:center;text-decoration:none;color:#222;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.hero{background:#fff;margin:10px;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.hero img{width:100%;height:180px;object-fit:cover;display:block}
+.hero-text{padding:12px}
+.hero-text h2{margin:0 0 4px;font-size:19px!important}
+.hero-text p{color:#555;margin:0 0 10px}
+.btn{display:inline-block;background:#0d2f22;color:#fff;padding:10px 16px;border-radius:20px;text-decoration:none;font-weight:700;border:0;cursor:pointer}
+.btn.gold{background:#c9a227;color:#000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px}
+.catCard{background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07);text-decoration:none;color:#111}
 .catCard span{font-size:28px;display:block}
-.catCard b{font-size:12px}
-.sectionTitle{padding:0 10px;font-size:17px;font-weight:800}
-input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-@media(max-width:600px){ .catGrid{grid-template-columns:repeat(3,1fr)} }
-</style></head><body>
-<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
+.catCard b{font-size:14px!important;display:block;margin:4px 0 2px}
+.catCard small{color:#666;font-size:11px!important}
+.prodCard{background:#fff;padding:12px;border-radius:12px;margin:10px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.prodCard img{width:100%;height:160px;object-fit:cover;border-radius:10px}
+.prodCard h3{margin:8px 0 4px}
+.prodCard p{color:#555;margin:0 0 8px}
+.price{font-weight:800;color:#0d2f22;font-size:15px!important}
+#installBar{display:none;background:#c9a227;color:#000;padding:10px;margin:10px;border-radius:12px;text-align:center;font-weight:700}
+#installBar button{background:#0d2f22;color:#fff;border:0;padding:8px 14px;border-radius:20px;font-weight:700;margin-left:6px}
+.section{background:#fff;margin:10px;padding:12px;border-radius:14px}
+input{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px}
+footer{text-align:center;padding:16px;color:#777;font-size:12px!important}
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+<span style="font-family:Georgia,serif;font-weight:700;font-size:15px;padding:8px 4px">EE</span>
 <a href="index.html" class="active">🏠 Home</a>
-<a href="ee-shop.html">🏪 EE Shop</a>
 <a href="xposits.html">🛍️ Xposits</a>
 <a href="vencasts.html">🎬 Vencasts</a>
 <a href="olebooks.html">📚 Ole Books</a>
 <a href="agrofarm.html">🌾 Agrofarm</a>
 <a href="travels.html">✈️ Travels</a>
-<a href="cart.html">🛒 Cart <span id="cartCount">0</span></a>
-<a href="my-orders.html">📦 My Orders</a></div>
-
-<div class="hero"><h1>EE <span style="color:#c9a227">VENTURES</span></h1><p>Shop • Learn • Watch • Farm • Travel — All In One Place</p><p style="font-size:13px">✅ Pay Half Now or Full Now • No Pay on Delivery • Same Day Delivery in Kampala • Delivery Pin on Google Maps</p><a class="btn" href="ee-shop.html">🏪 Shop Now</a><a class="btn btn2" href="travels.html">✈️ See Trips</a></div>
-
-<!-- EE SHOP BIG BANNER -->
-<div class="shopBanner"><b>🏪 NEW! EE SHOP - RETAIL STORE IS LIVE!</b><br><small>Phones • Fashion • Grocery • Beauty • Home • Baby • For You</small><br><b>⚡ Flash Deals Up To 30% OFF Today</b><br><a class="btn" href="ee-shop.html" style="background:#fff;color:#e65100">🛒 Open EE Shop →</a></div>
-
-<p class="sectionTitle">🛍️ Shop By Department</p>
-<div class="catGrid">
-<a class="catCard" href="ee-shop.html"><span>🏪</span><b>EE Shop<br>All Retail</b></a>
-<a class="catCard" href="xposits.html"><span>🛍️</span><b>Xposits<br>Books & More</b></a>
-<a class="catCard" href="vencasts.html"><span>🎬</span><b>Vencasts<br>Movies</b></a>
-<a class="catCard" href="olebooks.html"><span>📚</span><b>Ole Books<br>Study</b></a>
-<a class="catCard" href="agrofarm.html"><span>🌾</span><b>Agrofarm<br>Fresh Food</b></a>
-<a class="catCard" href="travels.html"><span>✈️</span><b>Travels<br>Trips</b></a>
-<a class="catCard" href="ee-shop.html"><span>📱</span><b>Phones</b></a>
-<a class="catCard" href="ee-shop.html"><span>👗</span><b>Fashion</b></a>
-<a class="catCard" href="ee-shop.html"><span>🛒</span><b>Grocery</b></a>
-<a class="catCard" href="ee-shop.html"><span>💄</span><b>Beauty</b></a>
-<a class="catCard" href="ee-shop.html"><span>🏠</span><b>Home</b></a>
-<a class="catCard" href="ee-shop.html"><span>👶</span><b>Baby</b></a>
+<a href="cart.html">🛒 Cart <span id="cartCount"></span></a>
 </div>
 
-<p class="sectionTitle">🔥 Trending in EE Shop</p>
-<div class="grid" id="trending">Loading...</div>
-<div style="text-align:center"><a class="btn" href="ee-shop.html">See All Products in EE Shop →</a></div>
+<header>
+<h1>EE <span class="gold">VENTURES</span></h1>
+<p>Shop • Watch • Read • Farm • Travel — All in One App</p>
+</header>
 
-<p class="sectionTitle">⭐ Why EE Ventures?</p>
-<div style="background:#fff;margin:10px;border-radius:12px;padding:14px;font-size:13px;line-height:1.8">
-✅ <b>Pay Half Now or Full Now</b> - No Pay on Delivery. Pay half on MoMo 27554906, half on delivery<br>
-✅ <b>Delivery Pin</b> - Drop your delivery pin on Google Maps, we navigate straight to you<br>
-✅ <b>Refund Policy</b> - If you reject, refund = product price only. Delivery NOT refunded<br>
-✅ <b>Same Day Delivery</b> - Kampala same day, Upcountry 1-2 days<br>
-✅ <b>Genuine Products</b> - Checked before delivery<br>
-✅ <b>7-Day Return</b> - If faulty, we replace<br>
-✅ <b>WhatsApp Support</b> - 0789698042 - Fast reply
+<div id="installBar">📱 Install EE Ventures App <button id="installBtn">Install Now</button> <button onclick="document.getElementById('installBar').style.display='none'" style="background:transparent;color:#000">✕</button></div>
+
+<div class="hero">
+<img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80" alt="EE Ventures">
+<div class="hero-text">
+<h2>Welcome to EE Ventures 🇺🇬</h2>
+<p>Uganda's all-in-one super app. Shop products, watch Vencasts, read Ole Books, order farm produce & book travels.</p>
+<a class="btn" href="xposits.html">🛍️ Shop Now</a>
+<a class="btn gold" href="olebooks.html">📚 Ask AI</a>
+</div>
 </div>
 
-<div style="background:#0d2f22;color:#fff;margin:10px;border-radius:12px;padding:16px;text-align:center">
-<h3 style="margin:4px">📞 Need Help? Order on WhatsApp</h3>
-<p style="font-size:13px">Send us product name + your location, we deliver!</p>
-<a class="btn" href="https://wa.me/256789698042?text=Hi%20EE%20Ventures!%20I%20want%20to%20order">💬 WhatsApp Us</a>
+<h2>Explore EE Ventures</h2>
+<div class="grid">
+<a class="catCard" href="xposits.html"><span>🛍️</span><b>Xposits</b><small>Shop Products</small></a>
+<a class="catCard" href="vencasts.html"><span>🎬</span><b>Vencasts</b><small>Watch Videos</small></a>
+<a class="catCard" href="olebooks.html"><span>📚</span><b>Ole Books</b><small>Read & Ask AI</small></a>
+<a class="catCard" href="agrofarm.html"><span>🌾</span><b>Agrofarm</b><small>Fresh Farm Produce</small></a>
+<a class="catCard" href="travels.html"><span>✈️</span><b>Travels</b><small>Trips & Tours</small></a>
+<a class="catCard" href="cart.html"><span>🛒</span><b>Cart</b><small>Your Orders</small></a>
 </div>
 
-<footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906 • WhatsApp 0789698042</footer>
+<div class="section">
+<h2 style="margin:0">🤖 Ask EE AI Anything</h2>
+<p style="color:#666;margin:4px 0">Trending news, homework, farming, business, translation...</p>
+<input id="homeAI" placeholder="Ask anything... e.g. What is trending in Uganda today?">
+<button class="btn" onclick="goAskAI()" style="width:100%">Ask EE AI ➤</button>
+</div>
+
+<h2>🔥 Trending Products</h2>
+<div id="productsList">Loading products...</div>
+<div style="text-align:center;padding:10px"><a class="btn" href="xposits.html">View All Products →</a></div>
+
+<div class="section">
+<h2 style="margin:0">📞 Contact & Payment</h2>
+<p>📱 WhatsApp: <a href="https://wa.me/256700000000">+256 700 000 000</a><br>
+💳 Pay: MTN MoMo Merchant <b>27554906</b><br>
+📍 Kampala, Uganda</p>
+</div>
+
+<footer>© 2026 EE Ventures • Made in Uganda 🇺🇬<br>Pay: MTN MoMo Merchant 27554906</footer>
+
 <script>
-function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
-async function loadTrending(){
-  try{
-    var s=await db.collection('products').where('section','==','ee-shop').limit(8).get();
-    var h=""; s.forEach(function(doc){ var p=doc.data(); h+='<div class="card"><img src="'+(p.image||'https://via.placeholder.com/300x200?text=EE')+'"><h3>'+p.name+'</h3><p><b style="color:#e65100">UGX '+(p.price||0).toLocaleString()+'</b> '+(p.oldPrice?'<span style="text-decoration:line-through;color:#999;font-size:12px">UGX '+p.oldPrice.toLocaleString()+'</span>':'')+'</p><button onclick="window.location.href=\'ee-shop.html\'">👀 View in EE Shop</button></div>'; });
-    if(!h) h='<div class="card"><img src="https://via.placeholder.com/300x200?text=Earphones"><h3>Wireless Earphones</h3><p><b style="color:#e65100">UGX 35,000</b> <span style="text-decoration:line-through;color:#999;font-size:12px">UGX 65,000</span></p><button onclick="window.location.href=\'ee-shop.html\'">👀 View in EE Shop</button></div><div class="card"><img src="https://via.placeholder.com/300x200?text=Dress"><h3>Ladies Summer Dress</h3><p><b style="color:#e65100">UGX 45,000</b></p><button onclick="window.location.href=\'ee-shop.html\'">👀 View in EE Shop</button></div><div class="card"><img src="https://via.placeholder.com/300x200?text=Rice"><h3>Rice 25kg Premium</h3><p><b style="color:#e65100">UGX 95,000</b></p><button onclick="window.location.href=\'ee-shop.html\'">👀 View in EE Shop</button></div>';
-    document.getElementById('trending').innerHTML=h;
-  }catch(e){ document.getElementById('trending').innerHTML="<p>Open EE Shop to see products</p>"; }
+// ===== PWA Install =====
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBar').style.display = 'block';
+});
+document.getElementById('installBtn').onclick = async () => {
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBar').style.display = 'none';
+  } else {
+    alert('To install:\n\nAndroid Chrome: Tap ⋮ menu → Add to Home screen / Install app\n\niPhone Safari: Tap Share ⬆️ → Add to Home Screen');
+  }
+};
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
 }
-updateCartCount(); loadTrending();
-</script></body></html>
+
+// ===== Cart Count =====
+try{
+  var cart = JSON.parse(localStorage.getItem('ee_cart')||'[]');
+  if(cart.length) document.getElementById('cartCount').textContent = '('+cart.length+')';
+}catch(e){}
+
+// ===== AI Quick =====
+function goAskAI(){
+  var q = document.getElementById('homeAI').value.trim();
+  if(!q) q = 'What is trending in Uganda today?';
+  localStorage.setItem('ee_ai_question', q);
+  window.location.href = 'olebooks.html';
+}
+
+// ===== Load Products =====
+async function loadProducts(){
+  try{
+    var s = await db.collection('products').limit(6).get();
+    var h = '';
+    s.forEach(function(doc){
+      var p = doc.data();
+      var img = p.image || 'https://via.placeholder.com/300x200?text=EE+Ventures';
+      h += '<div class="prodCard"><img src="'+img+'"><h3>'+(p.name||'Product')+'</h3><p>'+((p.desc||'').slice(0,80))+'</p><p><span class="price">UGX '+(p.price||p.priceBuy||0)+'</span></p><button class="btn" onclick="addToCart(\''+doc.id+'\',\''+(p.name||'Product').replace(/'/g,'')+'\','+(p.price||0)+')">🛒 Add to Cart</button></div>';
+    });
+    document.getElementById('productsList').innerHTML = h || 'No products yet - Check Xposits.';
+  }catch(e){
+    document.getElementById('productsList').innerHTML = 'Products loading... Open Xposits to shop.';
+  }
+}
+function addToCart(id, name, price){
+  var cart = JSON.parse(localStorage.getItem('ee_cart')||'[]');
+  cart.push({id:id, name:name, price:price, qty:1});
+  localStorage.setItem('ee_cart', JSON.stringify(cart));
+  alert(name + ' added to cart 🛒');
+  var c = document.getElementById('cartCount');
+  if(c) c.textContent = '('+cart.length+')';
+}
+loadProducts();
+</script>
+</body>
+</html>
