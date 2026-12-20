@@ -4,29 +4,38 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <style>
-#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap}
-#toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
+*{box-sizing:border-box}
+body{font-size:14px!important;line-height:1.5;padding-top:54px;max-width:560px;margin:0 auto;background:#f2f2f2}
+header{padding:12px!important}
+header h1{font-size:22px!important;margin:0}
+header p{font-size:13px!important;margin:2px 0}
+h2{font-size:18px!important}
+h3{font-size:15px!important}
+p,div,button,input{font-size:13px!important}
+#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;max-width:560px;margin:0 auto}
+#toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:12px!important;font-weight:700;padding:7px 9px;border-radius:20px;background:#ffffff15;flex-shrink:0}
 #toolbar a.active{background:#c9a227;color:#000}
-body{padding-top:54px}
-input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-.aiBox{background:#fff;margin:10px;padding:14px;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.1)}
-#chatBox{height:380px;overflow-y:auto;background:#f7f7f7;border-radius:12px;padding:10px;margin:8px 0}
-.msg{padding:9px 11px;border-radius:12px;margin:6px 0;max-width:88%;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px}
+.aiBox{background:#fff;margin:10px;padding:12px;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.1)}
+#chatBox{height:360px;overflow-y:auto;background:#f7f7f7;border-radius:12px;padding:10px;margin:8px 0}
+.msg{padding:8px 10px;border-radius:12px;margin:6px 0;max-width:88%;font-size:13px!important;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
 .msg.user{background:#0d2f22;color:#fff;margin-left:auto}
 .msg.ai{background:#fff;border:1px solid #ddd;color:#111}
 .msg.ai b{color:#0d2f22}
-.chip{border:0;background:#eef6f0;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:700;margin:3px;cursor:pointer}
+.chip{border:0;background:#eef6f0;padding:7px 10px;border-radius:20px;font-size:11px!important;font-weight:700;margin:3px;cursor:pointer}
 .chip:hover{background:#c9a227}
-#typing{display:none;font-size:13px;color:#666;padding:4px}
+#typing{display:none;font-size:12px;color:#666;padding:4px}
 .bookCard{background:#fff;padding:12px;border-radius:12px;margin:10px 0;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.bookCard img{max-height:180px!important}
+button{padding:9px 12px!important}
 </style></head><body>
-<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
+<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:15px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html" class="active">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart</a></div>
 <header><h1>EE <span class="gold">VENTURES</span></h1><p>📚 Ole Books - Read, Learn, Ask AI Anything</p></header>
 
 <div class="aiBox">
 <h2 style="margin:0">🤖 EE AI Assistant - Ask Anything</h2>
-<p style="font-size:13px;color:#666;margin:4px 0">Books, News, Homework, Farming, Business, Health info, Translation, Anything. Ask again and again - AI remembers.</p>
+<p style="font-size:12px;color:#666;margin:4px 0">Books, News, Homework, Farming, Business, Health info, Translation, Anything.</p>
 <div>
 <button class="chip" onclick="quickAsk('What is trending in Uganda today? Give latest news with sources.')">📰 Trending in Uganda Today</button>
 <button class="chip" onclick="quickAsk('Top 5 world news today, short summary each.')">🌍 World News Today</button>
@@ -35,15 +44,15 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 <button class="chip" onclick="quickAsk('Give me 5 quiz questions with answers about: ')">📝 Quiz Me</button>
 <button class="chip" onclick="clearChat()">🗑️ Clear Chat</button>
 </div>
-<div id="chatBox"><div class="msg ai">👋 Hi! I'm <b>EE AI</b>. Ask me <b>ANYTHING</b> — books, current affairs, trending news, homework, farming, business, anything.<br><br>Try: <i>"What is happening in Kampala today?"</i> or <i>"Explain photosynthesis simply"</i></div></div>
+<div id="chatBox"><div class="msg ai">👋 Hi! I'm <b>EE AI</b>. Ask me <b>ANYTHING</b> — books, current affairs, trending news, homework, farming, business, anything.<br><br>Try: <i>"What is happening in Kampala today?"</i></div></div>
 <div id="typing">🤖 EE AI is thinking...</div>
-<div style="display:flex;gap:6px"><input id="aiInput" placeholder="Ask anything... e.g. What is trending in Uganda today?" style="flex:1;margin:0" onkeydown="if(event.key==='Enter') askAI()"><button onclick="askAI()" style="width:auto;padding:11px 18px;background:#0d2f22">➤ Send</button></div>
-<p style="font-size:11px;color:#999;margin:4px 0">AI can make mistakes. Check important facts. For current news, AI searches Google.</p>
+<div style="display:flex;gap:6px"><input id="aiInput" placeholder="Ask anything... e.g. What is trending in Uganda today?" style="flex:1;margin:0" onkeydown="if(event.key==='Enter') askAI()"><button onclick="askAI()" style="width:auto;background:#0d2f22">➤ Send</button></div>
+<p style="font-size:11px;color:#999;margin:4px 0">AI can make mistakes. Check important facts.</p>
 </div>
 
 <div class="section">
 <h2>📚 Our Books</h2>
-<p style="font-size:13px">Tap a book to ask AI about it.</p>
+<p style="font-size:12px">Tap a book to ask AI about it.</p>
 <div id="booksList">Loading books...</div>
 </div>
 
@@ -88,7 +97,7 @@ async function askAI(){
   if(!q) return;
   if(!GEMINI_KEY) await loadAIKey();
   if(!GEMINI_KEY || GEMINI_KEY.length<10){
-    addMsg('❌ AI Key not loaded yet. Wait 3 seconds, refresh page, and try again. Make sure Firestore has config/ai/geminiKey.','ai');
+    addMsg('❌ AI Key not loaded yet. Wait 3 seconds, refresh page, and try again.','ai');
     return;
   }
   addMsg(q,'user');
@@ -98,8 +107,8 @@ async function askAI(){
   document.getElementById('typing').style.display='block';
   var thinking=addMsg('...','ai');
   try{
-    var systemText="You are EE Ventures AI, a smart, friendly, helpful AI assistant for Uganda and the world. Answer ANY question the user asks - books, current affairs, trending news, homework, science, farming, business, health information, translation, writing, anything. Be clear, simple, accurate, fast. If the user asks about current/trending news or anything that needs today info, use Google Search results. Always give date for news. If user asks in Luganda, answer in Luganda. If user mentions a book, use this book context: "+currentBook+". Never say you can only answer about books. Never refuse a general question. Keep answers well formatted with headings and short paragraphs. End with 1 follow-up suggestion if helpful.";
-    var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+GEMINI_KEY;
+    var systemText="You are EE Ventures AI, a smart, friendly, helpful AI assistant for Uganda and the world. Answer ANY question the user asks - books, current affairs, trending news, homework, science, farming, business, health information, translation, writing, anything. Be clear, simple, accurate, fast. If the user asks about current/trending news, use Google Search results. Always give date for news. If user asks in Luganda, answer in Luganda. If user mentions a book, use this book context: "+currentBook+". Never say you can only answer about books. Never refuse a general question. Keep answers short and well formatted.";
+    var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key="+GEMINI_KEY;
     var body={
       systemInstruction:{parts:[{text:systemText}]},
       contents:chatHistory,
@@ -109,7 +118,7 @@ async function askAI(){
     var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     var j=await r.json();
     document.getElementById('typing').style.display='none';
-    if(j.error){ thinking.innerHTML=formatAI('❌ AI Error: '+j.error.message+'\n\nTip: In AI Studio, enable Generative Language API, and check key in Firestore config/ai.'); return; }
+    if(j.error){ thinking.innerHTML=formatAI('❌ AI Error: '+j.error.message); return; }
     var ans="";
     try{ ans=j.candidates[0].content.parts.map(function(p){return p.text||''}).join(''); }catch(e){ ans=""; }
     if(!ans) ans="Sorry, I didn't get an answer. Try asking again.";
@@ -118,7 +127,7 @@ async function askAI(){
     document.getElementById('chatBox').scrollTop=document.getElementById('chatBox').scrollHeight;
   }catch(e){
     document.getElementById('typing').style.display='none';
-    thinking.innerHTML=formatAI('❌ Connection error: '+e.message+'. Check internet and try again.');
+    thinking.innerHTML=formatAI('❌ Connection error: '+e.message);
   }
 }
 
@@ -131,7 +140,7 @@ async function loadBooks(){
       if((p.section||'').toLowerCase().trim()!=='olebooks' && (p.section||'').toLowerCase().trim()!=='ole books') return;
       allBooks.push(p);
       var img=p.image||'https://via.placeholder.com/300x200?text=EE+Book';
-      h+='<div class="bookCard"><img src="'+img+'" style="width:100%;border-radius:10px;max-height:220px;object-fit:cover"><h3>'+(p.name||'Book')+'</h3><p style="font-size:13px">'+((p.desc||'').slice(0,120))+'</p><p><b>UGX '+(p.price||p.priceBuy||0)+'</b></p><button onclick="askAboutBook(\''+p._id+'\')" style="background:#0d2f22">🤖 Ask AI About This Book</button> <button onclick="viewBook(\''+p._id+'\')" style="background:#c9a227;color:#000">👀 View</button></div>';
+      h+='<div class="bookCard"><img src="'+img+'" style="width:100%;border-radius:10px;object-fit:cover"><h3>'+(p.name||'Book')+'</h3><p>'+((p.desc||'').slice(0,120))+'</p><p><b>UGX '+(p.price||p.priceBuy||0)+'</b></p><button onclick="askAboutBook(\''+p._id+'\')" style="background:#0d2f22">🤖 Ask AI About This Book</button> <button onclick="viewBook(\''+p._id+'\')" style="background:#c9a227;color:#000">👀 View</button></div>';
     });
     document.getElementById('booksList').innerHTML=h||'No books yet - Admin will add soon.';
   }catch(e){ document.getElementById('booksList').innerHTML='Error: '+e.message; }
