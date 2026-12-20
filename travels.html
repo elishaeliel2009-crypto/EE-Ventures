@@ -9,33 +9,97 @@
 #toolbar a.active{background:#c9a227;color:#000}
 #cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
 body{padding-top:54px}
-input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:4000;overflow-y:auto}
 .modalBox{background:#fff;margin:20px auto;max-width:480px;border-radius:14px;padding:16px}
+/* ===== SHELF - 2 PER ROW, BIG PIC + JOURNEY TEXT ===== */
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px}
+.tripCard{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.08);cursor:pointer}
+.tripCard img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#eee}
+.tripCard .info{padding:8px}
+.tripCard .title{font-size:13px;font-weight:800;margin:0 0 3px;line-height:1.3}
+.tripCard .journey{font-size:11px;color:#666;line-height:1.4;margin:0 0 5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:30px}
+.tripCard .date{font-size:11px;color:#c00;font-weight:700;margin:0}
+.tripCard .cost{font-size:13px;font-weight:800;color:#0d2f22;margin:2px 0}
+.tripCard .dead{font-size:10px;color:#fff;background:#c00;padding:2px 6px;border-radius:10px;display:inline-block}
+.tripCard .notifyTag{font-size:10px;color:#fff;background:#0d2f22;padding:2px 6px;border-radius:10px;display:inline-block}
+.notifyBox{background:#fff3cd;border:1px solid #c9a227;border-radius:10px;padding:10px;margin:10px 0;font-size:13px}
+.wa-thumbs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
 </style></head><body>
 <div id="toolbar"><span style="font-weight:700;font-size:16px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="ee-shop.html">🏪 EE Shop</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html" class="active">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="my-orders.html">📦 My Orders</a></div>
 
 <header style="padding:10px;text-align:center"><h1>✈️ EE <span class="gold">TRAVELS</span></h1><p>Explore Uganda & Beyond - Book Your Trip</p><input id="search" placeholder="🔍 Search trips..." oninput="loadTrips()"></header>
 
-<div class="grid" id="grid">Loading trips...</div>
+<div class="shelf" id="grid">Loading trips...</div>
 
 <div id="modal" class="modal"><div class="modalBox" id="modalBox"></div></div>
 
 <footer>© 2026 EE Ventures • WhatsApp 0789698042 • MoMo 27554906</footer>
 <script>
 var allTrips=[]; var curTrip=null;
+var ADMIN_WHATSAPP='256789698042';
 function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ===== AUTO-REMOVAL - ONLY IF DEADLINE EXISTS ===== */
+/* NO deadline = NEVER hidden. Your Jinja + Sipi stay forever. */
+function isExpired(t){
+  var dl = t.deadline || t.dueDate || '';
+  if(!dl) return false; // No deadline = keep it
+  var d = dl.toDate ? dl.toDate() : (dl.seconds ? new Date(dl.seconds*1000) : new Date(dl));
+  if(isNaN(d)) return false;
+  var deleteAfter = new Date(d.getTime() + (1*24*60*60*1000)); // Deadline + 1 extra day
+  return new Date() > deleteAfter;
+}
+function daysLeft(t){
+  var dl = t.deadline || t.dueDate || '';
+  if(!dl) return 'Open - Book anytime';
+  var d = dl.toDate ? dl.toDate() : (dl.seconds ? new Date(dl.seconds*1000) : new Date(dl));
+  var diff=Math.ceil((d-new Date())/(1000*60*60*24));
+  if(diff<0) return 'Closed';
+  if(diff===0) return 'Last day today!';
+  return diff+' days left to book';
+}
+/* Cloudinary media - image + video + media[] */
+function getMediaList(t){
+  var list=[];
+  if(t.media && Array.isArray(t.media)){
+    t.media.forEach(function(m){
+      if(typeof m==='string') list.push({url:m, isVideo: m.toLowerCase().includes('/video/')||m.toLowerCase().endsWith('.mp4')});
+      else if(m && m.url) list.push({url:m.url, isVideo:(m.type==='video'||m.url.toLowerCase().includes('/video/'))});
+    });
+  }
+  if(t.images && Array.isArray(t.images)) t.images.forEach(function(u){ list.push({url:u, isVideo:false}) });
+  if(t.image) list.unshift({url:t.image, isVideo:false});
+  if(t.video) list.push({url:t.video, isVideo:true});
+  var seen={}, out=[];
+  list.forEach(function(m){ if(!seen[m.url]){seen[m.url]=1; out.push(m)} });
+  return out;
+}
 
 async function loadTrips(){
-  var s=await db.collection('trips').orderBy('createdAt','desc').get();
-  allTrips=[]; s.forEach(function(doc){ var p=doc.data(); p.id=doc.id; allTrips.push(p); });
+  try{
+    var s=await db.collection('trips').orderBy('createdAt','desc').get();
+    allTrips=[]; s.forEach(function(doc){ var p=doc.data(); p.id=doc.id; allTrips.push(p); });
+  }catch(e){ allTrips=[]; }
   if(allTrips.length==0){
+    // YOUR CURRENT TRIPS - KEPT EXACTLY, NEVER HIDDEN (no deadline)
     allTrips=[
-      {id:'t1',title:'Jinja Adventure - Source of Nile',price:150000,date:'Every Saturday',image:'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=400',images:['https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=400','https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400'],video:'',desc:'Boat ride, bungee, lunch, transport included'},
-      {id:'t2',title:'Sipi Falls Tour',price:180000,date:'Every Sunday',image:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400',images:['https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400'],video:'',desc:'Hiking, waterfalls, coffee tour'}
+      {id:'t1',title:'Jinja Adventure - Source of Nile',price:150000,date:'Every Saturday',image:'https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=400',images:['https://images.unsplash.com/photo-1503220317375-aaad61436b1b?w=400','https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=400'],video:'',desc:'Boat ride, bungee, lunch, transport included', journeyInfo:'Kampala → Jinja. Visit Source of Nile, boat ride, bungee viewing, lunch, return same day.', services:'Transport from Kampala\nGuide\nBoat ride\nLunch\nEntry fees', costDetails:'Pay half on MoMo 27554906 to reserve seat, half before trip.', pickupStations:['Kampala - City Centre','Mukono - Taxi Park','Jinja Road'], notification:'Bus leaves 6am sharp! Bring ID.'},
+      {id:'t2',title:'Sipi Falls Tour',price:180000,date:'Every Sunday',image:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400',images:['https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400'],video:'',desc:'Hiking, waterfalls, coffee tour', journeyInfo:'Kampala → Mbale → Sipi Falls. Hiking, 3 waterfalls, coffee tour.', services:'Transport\nGuide\nHiking\nCoffee tour\nLunch', costDetails:'Pay half on MoMo 27554906.', pickupStations:['Kampala - City Centre','Mukono - Taxi Park'], notification:'Wear hiking shoes. Bring rain jacket.'}
     ];
   }
+  // AUTO-REMOVE: only trips WITH deadline + 1 day passed. Others stay.
+  var toDelete=[];
+  allTrips = allTrips.filter(function(t){
+    if(isExpired(t)){ toDelete.push(t.id); return false; }
+    return true;
+  });
+  // Delete expired from Firestore too, so Admin also clean - but ONLY expired ones
+  toDelete.forEach(function(id){
+    if(id!=='t1' && id!=='t2'){ db.collection('trips').doc(id).delete().catch(function(){}); }
+  });
   render();
 }
 
@@ -45,13 +109,22 @@ function render(){
   var h="";
   list.forEach(function(t){
     var pc=(t.images||[t.image]).length;
-    h+='<div class="card"><div style="position:relative"><img src="'+(t.image||'')+'" onclick="openTrip(\''+t.id+'\')">'+(t.video?'<span style="position:absolute;bottom:8px;right:8px;background:#000;color:#fff;padding:4px 8px;border-radius:12px;font-size:11px">🎬 Video</span>':'')+'</div><h3>'+t.title+'</h3><p>📅 '+(t.date||'')+' | 📸 '+pc+' pics</p><p>'+(t.desc||'').slice(0,80)+'...</p><p><b style="color:#e65100">UGX '+(t.price||0).toLocaleString()+'</b></p><button onclick="openTrip(\''+t.id+'\')">👀 View Photos / Video</button></div>';
+    var journey = t.journeyInfo || t.desc || '';
+    h+='<div class="tripCard" onclick="openTrip(\''+t.id+'\')">'
+    +'<div style="position:relative"><img src="'+(t.image||'')+'" loading="lazy">'+(t.video?'<span style="position:absolute;bottom:8px;right:8px;background:#000;color:#fff;padding:4px 8px;border-radius:12px;font-size:11px">🎬 Video</span>':'')+'</div>'
+    +'<div class="info"><p class="title">'+esc(t.title)+'</p>'
+    +'<p class="journey">'+esc(journey.slice(0,90))+'</p>'
+    +'<p class="date">📅 '+(t.date||t.tripDate||'')+' | 📸 '+pc+' pics</p>'
+    +'<p class="cost">UGX '+(t.price||t.cost||0).toLocaleString()+'</p>'
+    +'<p><span class="dead">⏰ '+daysLeft(t)+'</span> '+(t.notification?'<span class="notifyTag">🔔 Update</span>':'')+'</p>'
+    +'<button onclick="event.stopPropagation();openTrip(\''+t.id+'\')" style="width:100%;margin-top:6px">👀 View Trip →</button></div></div>';
   });
-  document.getElementById('grid').innerHTML=h||"<p style='padding:20px;text-align:center'>No trips yet.</p>";
+  document.getElementById('grid').innerHTML=h||"<p style='padding:20px;text-align:center;grid-column:1/-1'>No trips yet.</p>";
 }
 
 function openTrip(id){
   curTrip=allTrips.find(function(t){return t.id==id});
+  if(!curTrip) return;
   var imgs = curTrip.images && curTrip.images.length ? curTrip.images : [curTrip.image];
   var thumbs = imgs.map(function(im){ return '<img src="'+im+'" onclick="document.getElementById(\'mainPic\').src=\''+im+'\';var v=document.getElementById(\'mainVideo\');if(v)v.style.display=\'none\';document.getElementById(\'mainPic\').style.display=\'block\'" style="width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid #ddd">'; }).join('');
   var videoHtml="";
@@ -65,21 +138,41 @@ function openTrip(id){
     }
     thumbs+='<div onclick="document.getElementById(\'mainVideo\').style.display=\'block\';document.getElementById(\'mainPic\').style.display=\'none\'" style="width:70px;height:70px;background:#000;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:24px">▶️</div>';
   }
+  // Pickup stations - from trip, or free text fallback
+  var pickups = curTrip.pickupStations || curTrip.pickups || [];
+  if(typeof pickups==='string') pickups = pickups.split(',').map(function(s){return s.trim()});
+  var pickupHtml='';
+  if(pickups.length){
+    pickupHtml = pickups.map(function(p){return '📍 '+esc(p)}).join('<br>') + '<br><select id="bookPickup"><option value="">Select Pickup Station *</option>'+pickups.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+'</option>'}).join('')+'</select>';
+  } else {
+    pickupHtml = '<input id="bookPickup" placeholder="📍 Pickup Location - e.g. Kampala, Jinja Road, Mukono *">';
+  }
+  var notifyHtml = curTrip.notification ? '<div class="notifyBox"><b>🔔 Admin Notification:</b><br>'+esc(curTrip.notification)+'<br><button onclick="notifyMe()" style="background:#0d2f22;width:auto;margin-top:6px">🔔 Notify Me About This Trip</button></div>' : '<button onclick="notifyMe()" style="background:#0d2f22;width:auto">🔔 Notify Me About This Trip</button>';
+
   document.getElementById('modalBox').innerHTML='<span style="float:right;cursor:pointer;font-size:22px" onclick="closeModal()">✕</span>'
   +'<p style="font-size:12px;color:#666">👆 Tap main pic to view FULLSCREEN</p>'
   +'<img id="mainPic" src="'+(curTrip.image||'')+'" onclick="openFullscreen(this.src)" style="width:100%;border-radius:10px;cursor:zoom-in">'
   +videoHtml
   +'<div style="display:flex;gap:8px;margin:8px 0;overflow-x:auto">'+thumbs+'</div>'
-  +'<h2>'+curTrip.title+'</h2><p>📅 '+(curTrip.date||'')+' | 📸 '+imgs.length+' pics'+(curTrip.video?' + 🎬 Video':'')+'</p><p>'+(curTrip.desc||'')+'</p>'
-  +'<p><b style="font-size:20px;color:#e65100">UGX '+(curTrip.price||0).toLocaleString()+'</b></p>'
+  +notifyHtml
+  +'<h2>'+esc(curTrip.title)+'</h2><p>📅 Trip Date: '+esc(curTrip.date||curTrip.tripDate||'')+'<br>⏰ Deadline: '+esc(curTrip.deadline||curTrip.dueDate||'Open - No deadline')+' • '+daysLeft(curTrip)+'<br>📸 '+imgs.length+' pics'+(curTrip.video?' + 🎬 Video':'')+'</p>'
+  +'<p>'+esc(curTrip.desc||'')+'</p>'
+  +'<p><b style="font-size:20px;color:#e65100">UGX '+(curTrip.price||curTrip.cost||0).toLocaleString()+'</b></p>'
+  +'<hr><h3>🗺️ Journey Information</h3><p>'+esc(curTrip.journeyInfo||curTrip.desc||'Journey details will be shared by Admin.')+'</p>'
+  +'<hr><h3>✅ Services in This Trip</h3><p>'+esc(curTrip.services||'Transport, Guide, Entry fees (where stated)').replace(/\n/g,'<br>')+'</p>'
+  +'<hr><h3>💰 Costs</h3><p>'+esc(curTrip.costDetails||curTrip.costBreakdown||'Pay half on MoMo 27554906, half before trip.')+'</p>'
+  +'<hr><h3>📍 Pickup Stations</h3><p>'+(pickups.length? pickups.map(function(p){return '📍 '+esc(p)}).join('<br>') : 'Pickup from your location - tell us in booking below.')+'</p>'
   +'<hr><h3>📝 Book This Trip</h3>'
   +'<input id="bookName" placeholder="Your Full Name *">'
   +'<input id="bookPhone" placeholder="Your Phone / WhatsApp *">'
   +'<input id="bookPeople" type="number" placeholder="Number of People" value="1">'
-  +'<input id="bookPickup" placeholder="📍 Pickup Location - e.g. Kampala, Jinja Road, Mukono *">'
+  +pickupHtml
   +'<input id="bookDate" placeholder="Preferred Date (Optional)">'
   +'<button onclick="bookTrip()" style="background:#0d2f22">✅ Book This Trip - Pay Half</button>'
-  +'<p style="font-size:12px;color:#666">Pay half on MoMo 27554906, half before trip. We will pick you from your pickup location.</p>';
+  +'<p style="font-size:12px;color:#666">Pay half on MoMo 27554906, half before trip. We will pick you from your pickup location.</p>'
+  +'<hr><h3>💬 Ask About This Trip</h3><p style="font-size:12px;color:#666">Click to request or know something about this trip. Admin receives it in website + WhatsApp.</p>'
+  +'<input id="askName" placeholder="Your Name"><textarea id="askMsg" placeholder="Ask something... e.g. Is food included? Can I bring kids? Discount for 5 people?"></textarea>'
+  +'<button onclick="askTrip()" style="background:#c9a227;color:#000">💬 Send Request to Admin</button>';
   document.getElementById('modal').style.display='block';
 }
 
@@ -91,7 +184,23 @@ function openFullscreen(src){
   document.body.appendChild(f);
 }
 function closeModal(){document.getElementById('modal').style.display='none'}
-
+function notifyMe(){
+  var phone=prompt('Enter your WhatsApp number to get notifications about this trip:');
+  if(!phone) return;
+  try{ db.collection('tripNotifications').add({tripId:curTrip.id, tripTitle:curTrip.title, phone:phone, createdAt:new Date()}); }catch(e){}
+  var msg='Hi EE Ventures, 🔔 NOTIFY ME about this trip:%0A%0A Trip: '+encodeURIComponent(curTrip.title)+'%0A My WhatsApp: '+encodeURIComponent(phone);
+  window.open('https://wa.me/'+ADMIN_WHATSAPP+'?text='+msg,'_blank');
+  alert('🔔 You will be notified about this trip!');
+}
+function askTrip(){
+  var name=document.getElementById('askName').value.trim()||'Client';
+  var msg=document.getElementById('askMsg').value.trim();
+  if(!msg){alert('Please write your question first');return}
+  try{ db.collection('tripRequests').add({tripId:curTrip.id, tripTitle:curTrip.title, name:name, message:msg, createdAt:new Date(), status:'new'}); }catch(e){}
+  var wa='Hi EE Ventures, I have a question about this trip:%0A%0A Trip: '+encodeURIComponent(curTrip.title)+'%0A Name: '+encodeURIComponent(name)+'%0A Question: '+encodeURIComponent(msg);
+  window.open('https://wa.me/'+ADMIN_WHATSAPP+'?text='+wa,'_blank');
+  alert('Request sent to Admin!');
+}
 async function bookTrip(){
   var name=document.getElementById('bookName').value.trim();
   var phone=document.getElementById('bookPhone').value.trim();
@@ -99,14 +208,14 @@ async function bookTrip(){
   var pickup=document.getElementById('bookPickup').value.trim();
   var prefDate=document.getElementById('bookDate').value.trim();
   if(!name||!phone){ alert('❌ Enter name + phone'); return; }
-  if(!pickup){ alert('❌ Enter your Pickup Location - where should we pick you?'); return; }
+  if(!pickup){ alert('❌ Enter / Select your Pickup Location - where should we pick you?'); return; }
   try{
-    await db.collection('orders').add({type:'trip',trip:curTrip.title,title:curTrip.title,name:name,phone:phone,customer:name,people:people,pickup:pickup,pickupLocation:pickup,preferredDate:prefDate,price:curTrip.price,total:curTrip.price*people,status:'New - Booking',createdAt:new Date()});
+    await db.collection('orders').add({type:'trip',trip:curTrip.title,title:curTrip.title,name:name,phone:phone,customer:name,people:people,pickup:pickup,pickupLocation:pickup,preferredDate:prefDate,price:curTrip.price,total:(curTrip.price||0)*people,status:'New - Booking',createdAt:new Date()});
     alert('✅ Booking received!\n\nTrip: '+curTrip.title+'\nPeople: '+people+'\nPickup: '+pickup+'\n\nWe will WhatsApp you to confirm. Pay half on MoMo 27554906');
     closeModal();
   }catch(e){
     alert('Booking saved. WhatsApp us: 0789698042 - Trip: '+curTrip.title+' Pickup: '+pickup);
-    window.open('https://wa.me/256789698042?text='+encodeURIComponent('Hi! I want to book: '+curTrip.title+' for '+people+' people. Name: '+name+' Pickup: '+pickup), '_blank');
+    window.open('https://wa.me/'+ADMIN_WHATSAPP+'?text='+encodeURIComponent('Hi! I want to book: '+curTrip.title+' for '+people+' people. Name: '+name+' Pickup: '+pickup), '_blank');
   }
 }
 updateCartCount(); loadTrips();
