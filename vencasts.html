@@ -173,10 +173,16 @@ async function vcLogin(){
 function vcLogout(){ localStorage.removeItem('vc_user'); vcUser=null; refreshLoginUI(); load(); alert('Logged out'); }
 async function getAccess(movieId){
   if(!vcUser) return null;
-  try{ var s=await db.collection('vencasts_access').where('phone','==',vcUser.loginId).where('movieId','==',movieId).get();
+  try{
+    var s=await db.collection('vencasts_access').where('phone','==',vcUser.loginId).where('movieId','==',movieId).get();
     if(s.empty) return null;
     var active=null, best=null;
-    s.forEach(function(doc){ var c={id:doc.id,data:[STRIPPED] if(isActive(c)) active=c; else if(!best && c.data.status==='pending') best=c; else if(!best) best=c; });
+    s.forEach(function(doc){
+      var c={id:doc.id, data:doc.data()};
+      if(isActive(c)) active=c;
+      else if(!best && c.data.status==='pending') best=c;
+      else if(!best) best=c;
+    });
     return active||best;
   }catch(e){ return null; }
 }
