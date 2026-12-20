@@ -36,6 +36,8 @@ body{max-width:560px;margin:0 auto;background:#f2f2f2;font-family:Arial,sans-ser
 .bottomNav a{flex:1;text-align:center;padding:10px 2px;text-decoration:none;color:#333;font-size:11px}
 .bottomNav a.active{color:#0d2f22;font-weight:800}
 </style></head><body>
+<div id="splash" style="position:fixed;inset:0;z-index:9999;background:#0d2f22;display:flex;align-items:center;justify-content:center"><img src="splash.png" style="width:100%;height:100%;object-fit:cover"></div>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s)s.style.display='none'},2500);</script>
 <div class="topbar"><b>EE VENTURES</b><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a></div>
 <div class="hero"><h1>EE <span>VENTURES</span></h1><p>Shop • Watch • Read • Farm • Travel — All in One Place</p><input id="homeSearch" placeholder="🔍 Search in EE Ventures..." oninput="doSearch(this.value)"></div>
 <div class="biz">
