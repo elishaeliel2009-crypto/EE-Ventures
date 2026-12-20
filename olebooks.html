@@ -32,7 +32,6 @@ button{padding:9px 12px!important}
 <div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:15px;padding:8px 4px">EE</span>
 <a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html" class="active">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart</a></div>
 <header><h1>EE <span class="gold">VENTURES</span></h1><p>📚 Ole Books - Read, Learn, Ask AI Anything</p></header>
-
 <div class="aiBox">
 <h2 style="margin:0">🤖 EE AI Assistant - Ask Anything</h2>
 <p style="font-size:12px;color:#666;margin:4px 0">Books, News, Homework, Farming, Business, Health info, Translation, Anything.</p>
@@ -49,36 +48,32 @@ button{padding:9px 12px!important}
 <div style="display:flex;gap:6px"><input id="aiInput" placeholder="Ask anything... e.g. What is trending in Uganda today?" style="flex:1;margin:0" onkeydown="if(event.key==='Enter') askAI()"><button onclick="askAI()" style="width:auto;background:#0d2f22">➤ Send</button></div>
 <p style="font-size:11px;color:#999;margin:4px 0">AI can make mistakes. Check important facts.</p>
 </div>
-
-<div class="section">
-<h2>📚 Our Books</h2>
-<p style="font-size:12px">Tap a book to ask AI about it.</p>
-<div id="booksList">Loading books...</div>
-</div>
-
+<div class="section"><h2>📚 Our Books</h2><p style="font-size:12px">Tap a book to ask AI about it.</p><div id="booksList">Loading books...</div></div>
 <footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906</footer>
 <script>
+var GEMINI_KEYS = [];
 var GEMINI_KEY = "";
 var chatHistory = [];
 var currentBook = "";
 var allBooks = [];
-
 async function loadAIKey(){
   try{
     var d = await db.collection('config').doc('ai').get();
-    if(d.exists && d.data().geminiKey) GEMINI_KEY = d.data().geminiKey;
-  }catch(e){ console.log("AI key load error", e); }
+    if(!d.exists) return;
+    var data = d.data();
+    GEMINI_KEYS = [];
+    if(data.geminiKeys && data.geminiKeys.length) GEMINI_KEYS = data.geminiKeys;
+    if(data.geminiKey) GEMINI_KEYS.unshift(data.geminiKey);
+    if(GEMINI_KEYS.length) GEMINI_KEY = GEMINI_KEYS[0];
+  }catch(e){}
 }
 loadAIKey();
-
 function addMsg(text, who){
   var box=document.getElementById('chatBox');
   var d=document.createElement('div');
   d.className='msg '+(who==='user'?'user':'ai');
   d.innerHTML = who==='ai' ? formatAI(text) : escapeHtml(text);
-  box.appendChild(d);
-  box.scrollTop = box.scrollHeight;
-  return d;
+  box.appendChild(d); box.scrollTop = box.scrollHeight; return d;
 }
 function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function formatAI(s){
@@ -90,14 +85,13 @@ function formatAI(s){
 }
 function quickAsk(q){ document.getElementById('aiInput').value=q; document.getElementById('aiInput').focus(); }
 function clearChat(){ chatHistory=[]; document.getElementById('chatBox').innerHTML='<div class="msg ai">👋 Chat cleared. Ask me anything new!</div>'; }
-
 async function askAI(){
   var inp=document.getElementById('aiInput');
   var q=inp.value.trim();
   if(!q) return;
-  if(!GEMINI_KEY) await loadAIKey();
-  if(!GEMINI_KEY || GEMINI_KEY.length<10){
-    addMsg('❌ AI Key not loaded yet. Wait 3 seconds, refresh page, and try again.','ai');
+  if(!GEMINI_KEYS.length) await loadAIKey();
+  if(!GEMINI_KEYS.length){
+    addMsg('🤖 AI is starting up, please try again in a few seconds.','ai');
     return;
   }
   addMsg(q,'user');
@@ -106,31 +100,33 @@ async function askAI(){
   if(chatHistory.length>20) chatHistory=chatHistory.slice(-20);
   document.getElementById('typing').style.display='block';
   var thinking=addMsg('...','ai');
-  try{
-    var systemText="You are EE Ventures AI, a smart, friendly, helpful AI assistant for Uganda and the world. Answer ANY question the user asks - books, current affairs, trending news, homework, science, farming, business, health information, translation, writing, anything. Be clear, simple, accurate, fast. If the user asks about current/trending news, use Google Search results. Always give date for news. If user asks in Luganda, answer in Luganda. If user mentions a book, use this book context: "+currentBook+". Never say you can only answer about books. Never refuse a general question. Keep answers short and well formatted.";
-    var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key="+GEMINI_KEY;
-    var body={
-      systemInstruction:{parts:[{text:systemText}]},
-      contents:chatHistory,
-      tools:[{google_search:{}}],
-      generationConfig:{temperature:0.7, maxOutputTokens:2000}
-    };
-    var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    var j=await r.json();
-    document.getElementById('typing').style.display='none';
-    if(j.error){ thinking.innerHTML=formatAI('❌ AI Error: '+j.error.message); return; }
-    var ans="";
-    try{ ans=j.candidates[0].content.parts.map(function(p){return p.text||''}).join(''); }catch(e){ ans=""; }
-    if(!ans) ans="Sorry, I didn't get an answer. Try asking again.";
-    thinking.innerHTML=formatAI(ans);
-    chatHistory.push({role:'model', parts:[{text:ans}]});
-    document.getElementById('chatBox').scrollTop=document.getElementById('chatBox').scrollHeight;
-  }catch(e){
-    document.getElementById('typing').style.display='none';
-    thinking.innerHTML=formatAI('❌ Connection error: '+e.message);
+  var systemText="You are EE Ventures AI, a smart, friendly, helpful AI assistant for Uganda and the world. Answer ANY question the user asks - books, current affairs, trending news, homework, science, farming, business, health information, translation, writing, anything. Be clear, simple, accurate, fast. If the user asks about current/trending news, use Google Search results. Always give date for news. If user asks in Luganda, answer in Luganda. If user mentions a book, use this book context: "+currentBook+". Never say you can only answer about books. Never refuse a general question. Keep answers short and well formatted.";
+  var models = ["gemini-3.8-flash","gemini-2.5-flash","gemini-2.5-flash-lite"];
+  var ans = "";
+  outer:
+  for(var k=0;k<GEMINI_KEYS.length;k++){
+    for(var i=0;i<models.length;i++){
+      try{
+        var url="https://generativelanguage.googleapis.com/v1beta/models/"+models[i]+":generateContent?key="+GEMINI_KEYS[k];
+        var body={ systemInstruction:{parts:[{text:systemText}]}, contents:chatHistory, tools:[{google_search:{}}], generationConfig:{temperature:0.7, maxOutputTokens:2000} };
+        var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        var j=await r.json();
+        if(j.error) continue;
+        try{ ans=j.candidates[0].content.parts.map(function(p){return p.text||''}).join(''); }catch(e){ ans=""; }
+        if(ans) break outer;
+      }catch(e){ continue; }
+    }
   }
+  document.getElementById('typing').style.display='none';
+  if(!ans){
+    thinking.innerHTML = formatAI("🤖 Sorry, I'm a bit busy right now with many people asking questions.\n\nPlease wait 1 minute and ask again — I'll be ready. 🙏\n\nIn the meantime, you can browse our books below 👇");
+    chatHistory.pop();
+    return;
+  }
+  thinking.innerHTML=formatAI(ans);
+  chatHistory.push({role:'model', parts:[{text:ans}]});
+  document.getElementById('chatBox').scrollTop=document.getElementById('chatBox').scrollHeight;
 }
-
 async function loadBooks(){
   try{
     var s=await db.collection('products').get();
@@ -143,7 +139,7 @@ async function loadBooks(){
       h+='<div class="bookCard"><img src="'+img+'" style="width:100%;border-radius:10px;object-fit:cover"><h3>'+(p.name||'Book')+'</h3><p>'+((p.desc||'').slice(0,120))+'</p><p><b>UGX '+(p.price||p.priceBuy||0)+'</b></p><button onclick="askAboutBook(\''+p._id+'\')" style="background:#0d2f22">🤖 Ask AI About This Book</button> <button onclick="viewBook(\''+p._id+'\')" style="background:#c9a227;color:#000">👀 View</button></div>';
     });
     document.getElementById('booksList').innerHTML=h||'No books yet - Admin will add soon.';
-  }catch(e){ document.getElementById('booksList').innerHTML='Error: '+e.message; }
+  }catch(e){ document.getElementById('booksList').innerHTML='Loading books...'; }
 }
 function askAboutBook(id){
   var b=allBooks.find(function(x){return x._id===id});
