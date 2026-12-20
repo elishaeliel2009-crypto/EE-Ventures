@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile | EE Ventures</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+body{max-width:560px;margin:0 auto;background:#f2f2f2;font-family:Arial,sans-serif;font-size:13px;padding-bottom:70px}
+.topbar{position:sticky;top:0;z-index:100;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px}
+.topbar b{flex:1;font-size:16px}.topbar a{color:#fff;text-decoration:none;font-size:13px;background:#ffffff22;padding:6px 10px;border-radius:20px}
+.card{background:#fff;margin:10px;padding:14px;border-radius:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid video,.grid img{width:100%;height:140px;object-fit:cover;border-radius:10px;background:#000}
+.tabs{display:flex;gap:6px;padding:0 10px}
+.tabs button{flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:700}
+.tabs button.active{background:#0d2f22;color:#fff}
+input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+</style></head><body>
+<div class="topbar"><b>👤 PROFILE</b><a href="vencasts.html">← Vencasts</a><a href="index.html">🏠 Home</a></div>
+<div class="card" style="text-align:center">
+<img id="pPhoto" src="https://via.placeholder.com/100" style="width:90px;height:90px;border-radius:50%;object-fit:cover">
+<h2 id="pName" style="margin:6px 0 0">Loading...</h2><p id="pHandle" style="color:#888;margin:2px 0"></p><p id="pBio" style="color:#555"></p>
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px">
+<button onclick="showList('followers')" style="background:#eee;width:auto;padding:8px 14px;border:0;border-radius:20px"><b id="fCount">0</b><br>Followers</button>
+<button onclick="showList('following')" style="background:#eee;width:auto;padding:8px 14px;border:0;border-radius:20px"><b id="fgCount">0</b><br>Following</button>
+<button onclick="showList('likes')" style="background:#eee;width:auto;padding:8px 14px;border:0;border-radius:20px"><b id="likeTotal">0</b><br>Total Likes</button>
+</div>
+<div id="listBox" style="display:none;text-align:left;margin-top:10px"><b id="listTitle"></b><div id="listContent"></div><button onclick="document.getElementById('listBox').style.display='none'" style="background:#d32f2f;color:#fff;width:auto;padding:6px 12px;border:0;border-radius:10px">Close</button></div>
+<div id="editBox" style="display:none;margin-top:10px;text-align:left"><input id="eName" placeholder="Name"><input id="eBio" placeholder="Bio"><input id="ePhoto" placeholder="Photo Link"><button onclick="saveProfile()" style="background:#0d2f22;color:#fff;width:100%;padding:12px;border:0;border-radius:10px">Save Profile</button></div>
+<button id="editBtn" onclick="toggleEdit()" style="background:#c9a227;color:#000;width:auto;padding:8px 16px;border:0;border-radius:20px;margin-top:10px;display:none">✏️ Edit Profile</button>
+</div>
+<div class="tabs"><button class="active" onclick="showPtab('edz',this)">⚡ E-dz Videos</button><button onclick="showPtab('movies',this)">🎬 Movies</button><button onclick="showPtab('live',this)">📺 Live / TV</button></div>
+<div id="ptab-edz" class="card"><h3>⚡ E-dz Videos - Grid</h3><div class="grid" id="myEdz">Loading...</div></div>
+<div id="ptab-movies" class="card" style="display:none"><h3>🎬 Saved / Liked Movies</h3><div id="myMovies">Tap ❤️ on a movie to save it here. Your liked movies list shows here.</div></div>
+<div id="ptab-live" class="card" style="display:none"><h3>📺 Live / TV</h3><p>Your Live channels you follow show in Vencasts → Live TV / Radio. Tap to go there.</p><button onclick="location.href='vencasts.html'" style="background:#0d2f22;color:#fff;width:100%;padding:12px;border:0;border-radius:10px">Open Live TV / Radio →</button></div>
+<script>
+var owner='', ownerName='', ownerPhoto='', ownerBio='', myClips=[], isMe=false;
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function getParam(k){ var m=location.search.match(new RegExp(k+'=([^&]+)')); return m?decodeURIComponent(m[1]):''; }
+function showPtab(id,btn){ ['edz','movies','live'].forEach(function(t){document.getElementById('ptab-'+t).style.display=(t===id?'block':'none')}); document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')}); if(btn)btn.classList.add('active'); }
+function toggleEdit(){ var b=document.getElementById('editBox'); b.style.display=b.style.display==='none'?'block':'none'; }
+async function saveProfile(){ var u=JSON.parse(localStorage.getItem('ee_edz_user')||'null'); if(!u) return; var nm=document.getElementById('eName').value.trim(), bio=document.getElementById('eBio').value.trim(), ph=document.getElementById('ePhoto').value.trim(); try{ await db.collection('vencasts_users').doc(u._id).update({name:nm||u.name,bio:bio,photo:ph||u.photo}); u.name=nm||u.name; u.bio=bio; u.photo=ph||u.photo; localStorage.setItem('ee_edz_user',JSON.stringify(u)); alert('✅ Profile saved'); location.reload(); }catch(e){alert(e.message)} }
+function showList(kind){
+  document.getElementById('listBox').style.display='block';
+  if(kind==='followers'){ document.getElementById('listTitle').innerText='👥 Followers'; document.getElementById('listContent').innerHTML='<p>Followers are people who tap Follow on your videos. Count: '+document.getElementById('fCount').innerText+'</p>'; }
+  if(kind==='following'){ var arr=JSON.parse(localStorage.getItem('ee_following')||'[]'); document.getElementById('listTitle').innerText='👥 Following'; document.getElementById('listContent').innerHTML= arr.length? arr.map(function(n){return '<div style="padding:8px;border-bottom:1px solid #eee;cursor:pointer" onclick="location.href=\'profile.html?owner='+encodeURIComponent(n)+'&name='+encodeURIComponent(n)+'\'">👤 '+esc(n)+'</div>'}).join('') : '<p>Not following anyone yet.</p>'; }
+  if(kind==='likes'){ document.getElementById('listTitle').innerText='❤️ Total Likes'; document.getElementById('listContent').innerHTML='<p>Total likes on all your E-dz videos: <b>'+document.getElementById('likeTotal').innerText+'</b></p>'; }
+}
+async function loadProfile(){
+  var me=null; try{ me=JSON.parse(localStorage.getItem('ee_edz_user')||'null'); }catch(e){}
+  owner=getParam('owner'); ownerName=getParam('name'); ownerPhoto=getParam('photo'); ownerBio=getParam('bio');
+  if(!owner && me){ owner=me.social||me.phone; ownerName=me.name; ownerPhoto=me.photo; ownerBio=me.bio||''; isMe=true; }
+  if(!owner && !me){ document.getElementById('pName').innerText='🔐 Login first'; document.getElementById('pHandle').innerText='Go to Vencasts → E-dz → Login'; return; }
+  if(me && (owner===(me.social||me.phone)||owner===me.phone)) isMe=true;
+  document.getElementById('pName').innerText=ownerName||owner; document.getElementById('pHandle').innerText='@'+(owner||''); document.getElementById('pBio').innerText=ownerBio||'';
+  if(ownerPhoto) document.getElementById('pPhoto').src=ownerPhoto;
+  if(isMe){ document.getElementById('editBtn').style.display='inline-block'; document.getElementById('eName').value=ownerName||''; document.getElementById('eBio').value=ownerBio||''; document.getElementById('ePhoto').value=ownerPhoto||''; }
+  try{
+    var s=await db.collection('vencasts_clips').limit(50).get(); var arr=[]; s.forEach(function(doc){var c=doc.data(); c._id=doc.id; if((c.social||c.author||'')===owner || (c.ownerId||'')===owner || (me && isMe && (c.social===me.social||c.author===me.social))) arr.push(c)});
+    // If owner is a name, also match by name
+    if(!arr.length && ownerName){ s.forEach(function(doc){var c=doc.data(); if((c.social||c.author||'')===ownerName) arr.push(c)}); }
+    myClips=arr; var totalLikes=0; var h=''; arr.forEach(function(c){ totalLikes+=(c.likes||0); h+='<div onclick="location.href=\'vencasts.html\'"><video src="'+(c.video||c.url||'')+'" preload="metadata"></video><small>❤️ '+(c.likes||0)+' • '+esc(c.title||'')+'</small></div>'; });
+    document.getElementById('myEdz').innerHTML=h||'No videos yet - Upload from Vencasts → E-dz (Admin approves)';
+    document.getElementById('likeTotal').innerText=totalLikes;
+    var following=JSON.parse(localStorage.getItem('ee_following')||'[]');
+    document.getElementById('fgCount').innerText=isMe?following.length:0;
+    try{ var f=await db.collection('vencasts_follows').get(); var cnt=0; f.forEach(function(doc){var d=doc.data(); if(d.following===owner) cnt++}); document.getElementById('fCount').innerText=cnt; }catch(e){ document.getElementById('fCount').innerText='0'; }
+  }catch(e){ document.getElementById('myEdz').innerText='Could not load: '+e.message; }
+}
+loadProfile();
+</script></body></html>
