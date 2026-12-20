@@ -16,14 +16,13 @@ body{max-width:560px;margin:0 auto;background:#f2f2f2;font-family:Arial,sans-ser
 .wa-thumb{aspect-ratio:1/1;overflow:hidden;position:relative;cursor:pointer;border:2px solid transparent;background:#eee}
 .wa-thumb.active{border-color:#c9a227}
 .wa-thumb img,.wa-thumb video{width:100%;height:100%;object-fit:cover;display:block}
-.wa-thumb .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;text-shadow:0 1px 5px #000}
+.wa-thumb .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
 .info{background:#fff;margin:10px;padding:12px;border-radius:12px}
 .price{font-size:20px;font-weight:800;color:#c00}
 .old{font-size:13px;color:#999;text-decoration:line-through}
 .sec{background:#fff;margin:10px;padding:12px;border-radius:12px}
 .sec h3{margin:0 0 8px;font-size:15px}
 .sec p{color:#444;line-height:1.6}
-.row{display:flex;gap:6px}
 .btn{flex:1;background:#0d2f22;color:#fff;border:0;padding:12px;border-radius:20px;font-weight:700;font-size:13px}
 .btn-gold{background:#c9a227;color:#000}
 .stickyBar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid #eee;padding:10px;display:flex;gap:8px;z-index:100}
@@ -39,101 +38,80 @@ body{max-width:560px;margin:0 auto;background:#f2f2f2;font-family:Arial,sans-ser
 <div class="info"><h2 id="pName" style="margin:0 0 6px;font-size:18px">Loading...</h2><p><span class="price" id="pPrice"></span> <span class="old" id="pOld"></span></p><p id="pMeta" style="color:#777;font-size:12px"></p><p id="pShort" style="color:#444"></p></div>
 <div class="sec"><h3>📝 Description</h3><p id="pDesc">Loading...</p></div>
 <div class="sec"><h3>⭐ Key Features</h3><p id="pFeatures">• Quality product from EE Ventures<br>• Tested before delivery<br>• Pay on delivery in Kampala</p></div>
-<div class="sec"><h3>🚚 Delivery & Returns</h3>
-<p>📍 <b>Pickup Station:</b> Delivery Fees UGX 2,900 — Ready for pickup on 22 Dec if you order within next 4hrs<br><br>
-🚪 <b>Door Delivery:</b> Delivery Fees UGX 4,600 — Ready for delivery on 22 Dec<br><br>
-↩️ <b>Return Policy:</b> Free return within 7 days for eligible items<br><br>
-💳 <b>Pay:</b> MTN MoMo Merchant <b>27554906</b> • Cash on Delivery</p></div>
+<div class="sec"><h3>🚚 Delivery & Returns</h3><p>📍 <b>Pickup:</b> UGX 2,900 — Ready 22 Dec if you order within 4hrs<br><br>🚪 <b>Door Delivery:</b> UGX 4,600 — Ready 22 Dec<br><br>↩️ <b>Return:</b> Free return within 7 days<br><br>💳 <b>Pay:</b> MTN MoMo Merchant <b>27554906</b> • Cash on Delivery</p></div>
 <div class="sec"><h3>🔗 Products related to this item</h3><div class="relGrid" id="related"></div></div>
 <div class="spacer"></div>
 <div class="stickyBar"><button class="btn" onclick="callSeller()">📞 Call</button><button class="btn btn-gold" onclick="addToCartCurrent()">🛒 Add to Cart</button></div>
 <script>
-function getParam(n){return new URLSearchParams(location.search).get(n)}
-function isVideoUrl(u){if(!u)return false;u=u.toLowerCase();return u.indexOf('/video/')>=0||u.slice(-4)==='.mp4'||u.slice(-5)==='.webm'||u.slice(-4)==='.mov'||u.indexOf('video/upload')>=0}
-function getMediaList(p){
-  var list=[];
-  if(p.media && Array.isArray(p.media)){ for(var i=0;i<p.media.length;i++){ var m=p.media[i]; if(typeof m==='string') list.push({url:m,isVideo:isVideoUrl(m)}); else if(m && m.url) list.push({url:m.url,isVideo:(m.type==='video'||isVideoUrl(m.url))); } }
-  if(p.video) list.push({url:p.video,isVideo:true});
-  if(p.videos && Array.isArray(p.videos)){ for(var j=0;j<p.videos.length;j++) list.push({url:p.videos[j],isVideo:true}); }
-  if(p.images && Array.isArray(p.images)){ for(var k=0;k<p.images.length;k++) list.push({url:p.images[k],isVideo:isVideoUrl(p.images[k])}); }
-  if(p.image) list.unshift({url:p.image,isVideo:isVideoUrl(p.image)});
-  var seen={}; var out=[];
-  for(var n=0;n<list.length;n++){ if(!seen[list[n].url]){ seen[list[n].url]=1; out.push(list[n]); } }
-  return out;
-}
-function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 var current=null;
 var _media=[];
+function getParam(n){return new URLSearchParams(location.search).get(n)}
+function isVideoUrl(u){if(!u)return false;u=u.toLowerCase();return u.indexOf('/video/')>=0||u.slice(-4)==='.mp4'||u.slice(-5)==='.webm'||u.indexOf('video/upload')>=0}
+function getMediaList(p){
+var list=[];
+if(p.media&&Array.isArray(p.media)){for(var i=0;i<p.media.length;i++){var m=p.media[i];if(typeof m==='string')list.push({url:m,isVideo:isVideoUrl(m)});else if(m&&m.url)list.push({url:m.url,isVideo:(m.type==='video'||isVideoUrl(m.url))})}}
+if(p.video)list.push({url:p.video,isVideo:true});
+if(p.videos&&Array.isArray(p.videos)){for(var j=0;j<p.videos.length;j++)list.push({url:p.videos[j],isVideo:true})}
+if(p.images&&Array.isArray(p.images)){for(var k=0;k<p.images.length;k++)list.push({url:p.images[k],isVideo:isVideoUrl(p.images[k])})}
+if(p.image)list.unshift({url:p.image,isVideo:isVideoUrl(p.image)});
+var seen={};var out=[];for(var n=0;n<list.length;n++){if(!seen[list[n].url]){seen[list[n].url]=1;out.push(list[n])}}
+return out;
+}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function showMedia(i){
-  var m=_media[i]; if(!m) return;
-  var box=document.getElementById('mainMedia');
-  if(m.isVideo) box.innerHTML='<video src="'+m.url+'" controls autoplay playsinline style="width:100%;height:100%"></video>';
-  else box.innerHTML='<img src="'+m.url+'">';
-  var thumbs=document.querySelectorAll('.wa-thumb');
-  for(var t=0;t<thumbs.length;t++){ thumbs[t].classList.toggle('active',t===i); }
+var m=_media[i];if(!m)return;
+var box=document.getElementById('mainMedia');
+if(m.isVideo)box.innerHTML='<video src="'+m.url+'" controls autoplay playsinline style="width:100%;height:100%"></video>';
+else box.innerHTML='<img src="'+m.url+'">';
+var ths=document.querySelectorAll('.wa-thumb');for(var t=0;t<ths.length;t++)ths[t].classList.toggle('active',t===i);
 }
 async function load(){
-  var id=getParam('id');
-  if(!id){ document.getElementById('pName').textContent='Product not found - no ID in link'; document.getElementById('mainMedia').innerHTML='No product ID'; return; }
-  if(typeof db==='undefined'){ document.getElementById('pName').textContent='Could not load - Firebase not ready. Reload page.'; document.getElementById('mainMedia').innerHTML='Firebase not ready'; return; }
-  try{
-    var d=await db.collection('products').doc(id).get();
-    if(!d.exists){ document.getElementById('pName').textContent='Product not found in store'; document.getElementById('mainMedia').innerHTML='Not found'; return; }
-    var p=d.data(); p._id=d.id; current=p;
-    document.getElementById('topTitle').textContent=p.name||'Product Details';
-    document.getElementById('pName').textContent=p.name||'Product';
-    document.getElementById('pPrice').textContent='UGX '+Number(p.price||p.priceBuy||0).toLocaleString();
-    document.getElementById('pOld').textContent=p.oldPrice?'UGX '+Number(p.oldPrice).toLocaleString():'';
-    document.getElementById('pMeta').textContent='⭐ 4.8 • '+(p.category||p.section||'Product')+' • 📍 Kampala';
-    document.getElementById('pShort').textContent=(p.desc||'').slice(0,150);
-    document.getElementById('pDesc').textContent=p.desc||'Quality product from EE Ventures.';
-    if(p.features) document.getElementById('pFeatures').innerHTML=esc(p.features).replace(/\n/g,'<br>');
-    var media=getMediaList(p);
-    if(!media.length) media=[{url:'https://via.placeholder.com/600x600?text=EE',isVideo:false}];
-    _media=media;
-    var thumbsEl=document.getElementById('thumbs');
-    thumbsEl.innerHTML='';
-    for(var i=0;i<media.length;i++){
-      var m=media[i];
-      var div=document.createElement('div');
-      div.className='wa-thumb'+(i===0?' active':'');
-      div.setAttribute('data-i',i);
-      div.onclick=(function(idx){ return function(){ showMedia(idx); }; })(i);
-      if(m.isVideo){
-        var v=document.createElement('video');
-        v.src=m.url; v.muted=true; v.setAttribute('preload','metadata');
-        div.appendChild(v);
-        var pl=document.createElement('div'); pl.className='play'; pl.textContent='▶️'; div.appendChild(pl);
-      } else {
-        var im=document.createElement('img'); im.src=m.url; div.appendChild(im);
-      }
-      thumbsEl.appendChild(div);
-    }
-    showMedia(0);
-    try{
-      var rh='';
-      if(p.category){
-        var s=await db.collection('products').where('category','==',p.category).limit(8).get();
-        s.forEach(function(doc){ if(doc.id===id) return; var rp=doc.data(); var img=rp.image||''; if(!img) return; rh+='<div class="relTile" onclick="location.href=\'product.html?id='+doc.id+'\'"><img src="'+img+'"><span>'+esc(rp.name||'')+'</span></div>'; });
-      } else {
-        var s2=await db.collection('products').limit(8).get();
-        s2.forEach(function(doc){ if(doc.id===id) return; var rp2=doc.data(); var img2=rp2.image||''; if(!img2) return; rh+='<div class="relTile" onclick="location.href=\'product.html?id='+doc.id+'\'"><img src="'+img2+'"><span>'+esc(rp2.name||'')+'</span></div>'; });
-      }
-      document.getElementById('related').innerHTML=rh||'No related products yet.';
-    }catch(e2){ document.getElementById('related').innerHTML='No related products yet.'; }
-  }catch(e){ document.getElementById('pName').textContent='Could not load product: '+e.message; }
+var id=getParam('id');
+if(!id){document.getElementById('pName').textContent='Product not found - no ID';return}
+if(typeof db==='undefined'){document.getElementById('pName').textContent='Firebase not ready - reload page';return}
+try{
+var d=await db.collection('products').doc(id).get();
+if(!d.exists){document.getElementById('pName').textContent='Product not found';return}
+var p=d.data();p._id=d.id;current=p;
+document.getElementById('topTitle').textContent=p.name||'Product Details';
+document.getElementById('pName').textContent=p.name||'Product';
+document.getElementById('pPrice').textContent='UGX '+Number(p.price||p.priceBuy||0).toLocaleString();
+document.getElementById('pOld').textContent=p.oldPrice?'UGX '+Number(p.oldPrice).toLocaleString():'';
+document.getElementById('pMeta').textContent='⭐ 4.8 • '+(p.category||p.section||'Product')+' • 📍 Kampala';
+document.getElementById('pShort').textContent=(p.desc||'').slice(0,150);
+document.getElementById('pDesc').textContent=p.desc||'Quality product from EE Ventures.';
+if(p.features)document.getElementById('pFeatures').innerHTML=esc(p.features).replace(/\n/g,'<br>');
+var media=getMediaList(p);
+if(!media.length)media=[{url:'https://via.placeholder.com/600x600?text=EE',isVideo:false}];
+_media=media;
+var thumbsEl=document.getElementById('thumbs');thumbsEl.innerHTML='';
+for(var i=0;i<media.length;i++){
+var mm=media[i];var div=document.createElement('div');div.className='wa-thumb'+(i===0?' active':'');
+div.onclick=(function(idx){return function(){showMedia(idx)}})(i);
+if(mm.isVideo){var v=document.createElement('video');v.src=mm.url;v.muted=true;v.setAttribute('preload','metadata');div.appendChild(v);var pl=document.createElement('div');pl.className='play';pl.textContent='▶️';div.appendChild(pl)}
+else{var im=document.createElement('img');im.src=mm.url;div.appendChild(im)}
+thumbsEl.appendChild(div);
 }
-function callSeller(){ location.href='https://wa.me/256700000000?text=Hi EE Ventures, I want this product: '+(current?current.name:''); }
+showMedia(0);
+var rh='';
+try{
+var s;
+if(p.category){s=await db.collection('products').where('category','==',p.category).limit(8).get()}
+else{s=await db.collection('products').limit(8).get()}
+s.forEach(function(doc){if(doc.id===id)return;var rp=doc.data();var img=rp.image||'';if(!img)return;rh+='<div class="relTile" onclick="location.href=\'product.html?id='+doc.id+'\'"><img src="'+img+'"><span>'+esc(rp.name||'')+'</span></div>'});
+}catch(e2){}
+document.getElementById('related').innerHTML=rh||'No related products yet.';
+}catch(e){document.getElementById('pName').textContent='Could not load: '+e.message}
+}
+function callSeller(){location.href='https://wa.me/256700000000?text=Hi EE Ventures, I want this product: '+(current?current.name:'')}
 function addToCartCurrent(){
-  if(!current) return;
-  var cart=JSON.parse(localStorage.getItem('ee_cart')||'[]');
-  var f=null;
-  for(var i=0;i<cart.length;i++){ if(cart[i].id===current._id) f=cart[i]; }
-  if(f) f.qty=(f.qty||1)+1;
-  else cart.push({id:current._id,name:current.name||'Product',price:current.price||current.priceBuy||0,image:current.image||'',qty:1});
-  localStorage.setItem('ee_cart',JSON.stringify(cart));
-  alert((current.name||'Product')+' added to cart 🛒');
-  location.href='cart.html';
+if(!current)return;
+var cart=JSON.parse(localStorage.getItem('ee_cart')||'[]');
+var f=null;for(var i=0;i<cart.length;i++){if(cart[i].id===current._id)f=cart[i]}
+if(f)f.qty=(f.qty||1)+1;else cart.push({id:current._id,name:current.name||'Product',price:current.price||current.priceBuy||0,image:current.image||'',qty:1});
+localStorage.setItem('ee_cart',JSON.stringify(cart));
+alert((current.name||'Product')+' added to cart 🛒');
+location.href='cart.html';
 }
 load();
 </script></body></html>
