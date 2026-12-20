@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Watch | EE Ventures</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+body{max-width:560px;margin:0 auto;background:#111;font-family:Arial,sans-serif;font-size:13px;color:#fff;padding-bottom:70px}
+.topbar{position:sticky;top:0;z-index:100;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px}
+.topbar b{flex:1;font-size:16px}.topbar a{color:#fff;text-decoration:none;font-size:13px;background:#ffffff22;padding:6px 10px;border-radius:20px}
+.card{background:#fff;color:#111;margin:10px;padding:14px;border-radius:12px}
+input{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#c9a227;color:#000;font-weight:800;cursor:pointer;margin:6px 0}
+video{width:100%;border-radius:12px;background:#000;display:block}
+</style></head><body>
+<div class="topbar"><b>🎬 VENCASTS</b><a href="vencasts.html">← Back</a><a href="index.html">🏠 Home</a></div>
+<div style="margin:10px"><img id="poster" src="" style="width:100%;border-radius:12px;display:none"><h1 id="title" style="font-size:20px;margin:10px 0 4px">Loading...</h1><p id="desc" style="color:#ddd"></p><p id="priceLine" style="color:#c9a227;font-weight:800"></p></div>
+<div id="playerBox" style="margin:10px;display:none"><video id="player" controls playsinline controlsList="nodownload"></video><p id="playerMsg" style="color:#ddd;font-size:12px"></p><a id="dlBtn" href="#" download style="display:none;background:#0d2f22;color:#fff;padding:10px 14px;border-radius:20px;text-decoration:none;display:inline-block;margin-top:8px">⬇️ Download Movie (Buy Only)</a></div>
+<div class="card" id="payBox">
+<h2 style="margin:0">💰 Unlock This Movie</h2><p style="font-size:12px;color:#666">Pay with MoMo, then Admin approves you. You will get full access for the days you bought.</p>
+<div style="display:flex;gap:8px"><button id="buyBtn" onclick="selectPkg('buy')">💎 Buy - Watch + Download</button><button id="rentBtn" onclick="selectPkg('rent')" style="background:#0d2f22;color:#fff">🎟️ Rent - Watch Only</button></div>
+<p id="pkgInfo" style="font-size:12px;color:#666">Select Buy or Rent above</p>
+<input id="payName" placeholder="Your Name *"><input id="payPhone" placeholder="Phone e.g. 0700... *"><input id="payTxn" placeholder="MoMo Transaction ID * e.g. 1234567890">
+<p style="font-size:12px;color:#666">Send MoMo to Admin number in Settings, then paste Txn ID here.</p>
+<button onclick="submitPay()" style="background:green;color:#fff">✅ I Have Paid - Request Access</button><p id="payMsg" style="font-size:12px"></p>
+</div>
+<div class="card" id="freeBox" style="display:none"><h2 style="margin:0">🆓 Free Movie</h2><p>Tap Play to watch free. No payment needed.</p><button onclick="playFree()">▶️ Play Free Movie</button></div>
+<script>
+var movie=null, movieId='', selectedPkg='buy';
+function getId(){ var m=location.search.match(/id=([^&]+)/); return m?decodeURIComponent(m[1]):''; }
+function selectPkg(p){ selectedPkg=p; document.getElementById('pkgInfo').innerText = p==='buy' ? '💎 Buy: Watch + Download for '+(movie.daysBuy||movie.daysPremium||30)+' days - UGX '+(movie.priceBuy||movie.pricePremium||movie.price||0).toLocaleString() : '🎟️ Rent: Watch Only for '+(movie.daysRent||movie.daysFamily||7)+' days - UGX '+(movie.priceRent||movie.priceFamily||movie.price||0).toLocaleString(); }
+async function load(){
+  movieId=getId(); if(!movieId){ document.getElementById('title').innerText='No movie selected'; return; }
+  var d=await db.collection('products').doc(movieId).get(); if(!d.exists){ document.getElementById('title').innerText='Movie not found'; return; }
+  movie=d.data(); movie._id=d.id;
+  document.getElementById('title').innerText=movie.name||'Movie';
+  document.getElementById('desc').innerText=(movie.desc||'')+'\nDirector: '+(movie.author||'')+' • '+(movie.pages||'');
+  if(movie.image){ var im=document.getElementById('poster'); im.src=movie.image; im.style.display='block'; }
+  if(movie.isFree){
+    document.getElementById('priceLine').innerText='🆓 FREE - Watch Free';
+    document.getElementById('payBox').style.display='none';
+    document.getElementById('freeBox').style.display='block';
+  } else {
+    document.getElementById('priceLine').innerText='💎 Buy '+(movie.priceBuy||movie.pricePremium||movie.price||0).toLocaleString()+' ('+(movie.daysBuy||movie.daysPremium||30)+'d) | 🎟️ Rent '+(movie.priceRent||movie.priceFamily||movie.price||0).toLocaleString()+' ('+(movie.daysRent||movie.daysFamily||7)+'d)';
+    selectPkg('buy');
+    // Trailer always plays in playerBox
+    var pb=document.getElementById('playerBox'); pb.style.display='block';
+    var v=document.getElementById('player'); v.src=movie.trailer||movie.video||'';
+    document.getElementById('playerMsg').innerText='🎬 Trailer - Pay to unlock Full Movie';
+  }
+  // Check if already approved
+  try{
+    var phone=localStorage.getItem('ee_phone')||'';
+    if(phone){
+      var s=await db.collection('vencasts_access').where('movieId','==',movieId).where('phone','==',phone).where('status','==','approved').get();
+      if(!s.empty){ var a=null; s.forEach(function(doc){a=doc.data()}); var exp=a.expiresAt?a.expiresAt.toMillis?a.expiresAt.toMillis():new Date(a.expiresAt).getTime():0; if(exp>Date.now()){ unlockFull(a); } }
+    }
+  }catch(e){}
+}
+function playFree(){ var pb=document.getElementById('playerBox'); pb.style.display='block'; var v=document.getElementById('player'); v.src=movie.fullVideo||movie.video||movie.trailer||''; v.play(); document.getElementById('playerMsg').innerText='🆓 Playing Free Movie'; }
+function unlockFull(a){
+  document.getElementById('payBox').style.display='none'; document.getElementById('freeBox').style.display='none';
+  var pb=document.getElementById('playerBox'); pb.style.display='block'; var v=document.getElementById('player'); v.src=movie.fullVideo||movie.video||''; v.play();
+  document.getElementById('playerMsg').innerText='✅ Unlocked as '+(a.package||'').toUpperCase()+' until '+new Date(a.expiresAt?a.expiresAt.toMillis?a.expiresAt.toMillis():new Date(a.expiresAt).getTime():0).toLocaleString();
+  if(a.package==='buy'||a.package==='premium'){ var dl=document.getElementById('dlBtn'); dl.style.display='inline-block'; dl.href=movie.fullVideo||movie.video||''; }
+}
+async function submitPay(){
+  var name=document.getElementById('payName').value.trim(); var phone=document.getElementById('payPhone').value.trim(); var txn=document.getElementById('payTxn').value.trim();
+  if(!name||!phone||!txn){ document.getElementById('payMsg').innerText='❌ Fill Name + Phone + Txn ID'; return; }
+  localStorage.setItem('ee_phone',phone);
+  var price= selectedPkg==='buy' ? (movie.priceBuy||movie.pricePremium||movie.price||0) : (movie.priceRent||movie.priceFamily||movie.price||0);
+  var days= selectedPkg==='buy' ? (movie.daysBuy||movie.daysPremium||30) : (movie.daysRent||movie.daysFamily||7);
+  try{ await db.collection('vencasts_access').add({movieId:movieId,movieName:movie.name,name:name,phone:phone,txnId:txn,package:selectedPkg,price:price,days:days,status:'pending',createdAt:new Date()}); document.getElementById('payMsg').innerText='✅ Request sent! Admin will approve you soon. Keep this page open / check again later.'; }catch(e){ document.getElementById('payMsg').innerText='❌ '+e.message; }
+}
+load();
+</script></body></html>
