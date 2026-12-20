@@ -49,10 +49,18 @@ input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 
 <footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906</footer>
 <script>
-var GEMINI_KEY = "PASTE_YOUR_GEMINI_KEY_HERE";
+var GEMINI_KEY = "";
 var chatHistory = [];
 var currentBook = "";
 var allBooks = [];
+
+async function loadAIKey(){
+  try{
+    var d = await db.collection('config').doc('ai').get();
+    if(d.exists && d.data().geminiKey) GEMINI_KEY = d.data().geminiKey;
+  }catch(e){ console.log("AI key load error", e); }
+}
+loadAIKey();
 
 function addMsg(text, who){
   var box=document.getElementById('chatBox');
@@ -78,8 +86,9 @@ async function askAI(){
   var inp=document.getElementById('aiInput');
   var q=inp.value.trim();
   if(!q) return;
-  if(GEMINI_KEY==="PASTE_YOUR_GEMINI_KEY_HERE" || GEMINI_KEY.length<10){
-    addMsg('❌ AI Key not set yet. Admin: Open olebooks.html, paste Gemini API Key in GEMINI_KEY at top, Commit, refresh.', 'ai');
+  if(!GEMINI_KEY) await loadAIKey();
+  if(!GEMINI_KEY || GEMINI_KEY.length<10){
+    addMsg('❌ AI Key not loaded yet. Wait 3 seconds, refresh page, and try again. Make sure Firestore has config/ai/geminiKey.','ai');
     return;
   }
   addMsg(q,'user');
@@ -100,7 +109,7 @@ async function askAI(){
     var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     var j=await r.json();
     document.getElementById('typing').style.display='none';
-    if(j.error){ thinking.innerHTML=formatAI('❌ AI Error: '+j.error.message+'\n\nTip: In AI Studio, enable Generative Language API, and check key.'); return; }
+    if(j.error){ thinking.innerHTML=formatAI('❌ AI Error: '+j.error.message+'\n\nTip: In AI Studio, enable Generative Language API, and check key in Firestore config/ai.'); return; }
     var ans="";
     try{ ans=j.candidates[0].content.parts.map(function(p){return p.text||''}).join(''); }catch(e){ ans=""; }
     if(!ans) ans="Sorry, I didn't get an answer. Try asking again.";
@@ -112,6 +121,7 @@ async function askAI(){
     thinking.innerHTML=formatAI('❌ Connection error: '+e.message+'. Check internet and try again.');
   }
 }
+
 async function loadBooks(){
   try{
     var s=await db.collection('products').get();
