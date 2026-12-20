@@ -2,7 +2,18 @@
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCysBZvqlxzcK4wLF62Fh6BJ-Egf13bMHo8",
+  authDomain: "ee-ventures.firebaseapp.com",
+  projectId: "ee-ventures",
+  storageBucket: "ee-ventures.firebasestorage.app",
+  messagingSenderId: "979415742372",
+  appId: "1:979415742372:web:ace44c40a217b378033331"
+};
+firebase.initializeApp(firebaseConfig);
+var db = firebase.firestore();
+</script>
 <style>
 #toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 #toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
