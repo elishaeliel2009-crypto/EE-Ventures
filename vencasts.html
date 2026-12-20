@@ -1,377 +1,175 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vencasts - EE Ventures</title>
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vencasts | EE Ventures</title>
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
-#toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap}
-#toolbar a{color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
-#toolbar a.active{background:#c9a227;color:#000}
-#cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
-#subToolbar{position:fixed;top:54px;left:0;right:0;z-index:2999;background:#fff;display:flex;gap:6px;padding:8px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-#subToolbar button{border:0;background:#f0f0f0;padding:9px 14px;border-radius:20px;font-weight:700;font-size:13px;white-space:nowrap;cursor:pointer}
-#subToolbar button.active{background:#0d2f22;color:#fff}
-body{padding-top:104px}
-input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-#detailModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:4000;overflow-y:auto;padding:12px}
-.badge{font-size:11px;padding:3px 8px;border-radius:12px;font-weight:700}
-.pkgBox{border:2px solid #ddd;border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}
-.pkgBox.selected{border-color:#0d2f22;background:#e8f5e9}
-.watermark{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;pointer-events:none;z-index:5}
-video{width:100%;border-radius:10px}
-.adBox{border:2px dashed #c9a227;border-radius:12px;padding:10px;margin:10px 0;background:#fffbe6}
-.adBox img,.adBox video{width:100%;border-radius:10px}
-.eeTVIcon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:20px;background:#0d2f22;border:2px solid #c9a227;border-radius:4px;color:#c9a227;font-size:9px;font-weight:900;vertical-align:middle}
-.tvHero{position:relative;border-radius:14px;overflow:hidden;margin:10px;background:#000;cursor:pointer}
-.tvHero img{width:100%;height:220px;object-fit:cover;display:block}
-.tvHeroTxt{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.9));color:#fff;padding:30px 12px 12px}
-.eePickTag{position:absolute;top:10px;left:10px;background:#c9a227;color:#000;font-size:11px;font-weight:800;padding:4px 8px;border-radius:12px}
-.tvRowScroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
-.tvCard{flex-shrink:0;width:140px;background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.tvCard img{width:100%;height:90px;object-fit:cover}
-.tvCard .t{padding:6px;font-size:12px;font-weight:700;line-height:1.3}
-.tvCard .s{padding:0 6px 6px;font-size:11px;color:#777}
-.chRow{display:flex;gap:8px;overflow-x:auto;padding:6px 10px}
-.chCard{flex-shrink:0;width:80px;background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.08);cursor:pointer}
-.chCard img{width:56px;height:56px;object-fit:cover;border-radius:50%;margin:0 auto}
-.chCard b{font-size:11px;display:block;margin-top:4px;line-height:1.2}
-.chCard span{font-size:10px;color:#888}
-.chCard.active{border:2px solid #c9a227}
-.liveBox{background:#000;border-radius:14px;margin:10px;padding:10px}
-.edzFeed{height:calc(100vh - 170px);overflow-y:auto;scroll-snap-type:y mandatory;background:#000;border-radius:14px;margin:10px;position:relative}
-.edzFeed.fullPortrait{position:fixed;inset:0;z-index:6000;margin:0;border-radius:0;height:100vh}
-.edzItem{height:100%;scroll-snap-align:start;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.edzItem video,.edzItem img{width:100%;height:100%;object-fit:cover}
-.edzTop{position:absolute;top:60px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:5}
-.edzTop button{background:rgba(0,0,0,.5);color:#fff;border:0;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}
-.edzActions{position:absolute;right:8px;bottom:90px;display:flex;flex-direction:column;gap:14px;z-index:6;align-items:center}
-.edzActions button{background:none;border:0;color:#fff;font-size:28px;cursor:pointer;text-shadow:0 2px 8px rgba(0,0,0,.9);line-height:1;padding:0}
-.edzActions .cnt{display:block;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 4px #000;margin-top:2px;text-align:center}
-.edzInfo{position:absolute;left:10px;right:70px;bottom:16px;color:#fff;z-index:6;text-shadow:0 1px 6px #000}
-.edzInfo b{font-size:14px;cursor:pointer}
-.edzInfo p{font-size:13px;margin:4px 0;line-height:1.4}
-.shopBtn{background:#c9a227;color:#000;border:0;padding:8px 12px;border-radius:20px;font-weight:800;font-size:12px;margin-top:6px}
-.edzBigHeart{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:100px;z-index:7;pointer-events:none}
-.edzAd{background:#0d2f22;color:#fff}
-.spon{position:absolute;top:10px;left:10px;background:#c9a227;color:#000;font-size:11px;font-weight:800;padding:4px 8px;border-radius:12px;z-index:6}
-.commentSheet{display:none;position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:0 auto;background:#fff;border-radius:18px 18px 0 0;z-index:7000;max-height:60vh;overflow:hidden}
-.commentSheet.open{display:block}
-.tabPage{display:none}.tabPage.active{display:block}
-.portraitAsk{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:8000;align-items:center;justify-content:center;padding:20px}
-.portraitAsk.open{display:flex}
-.portraitAsk .box{background:#fff;border-radius:16px;padding:20px;text-align:center;max-width:340px;width:100%}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px}
-.card{background:#fff;border-radius:12px;overflow:hidden;padding:10px;box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.card img{width:100%;height:140px;object-fit:cover;border-radius:8px}
-/* FIXED E-DZ TOP TABS - DO NOT MOVE */
-#edzTopTabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;justify-content:center;padding:10px;background:rgba(0,0,0,.85);backdrop-filter:blur(4px)}
-#edzTopTabs button{border:0;padding:9px 16px;border-radius:20px;font-weight:800;font-size:13px;cursor:pointer;background:#ffffff22;color:#fff}
-#edzTopTabs button.active{background:#fff;color:#000}
-#edzTopTabs button.exitBtn{background:#c9a227;color:#000;display:none}
-.edzFeed.fullPortrait #edzTopTabs{position:absolute;top:0;left:0;right:0}
-.edzFeed.fullPortrait #edzTopTabs button.exitBtn{display:block}
-.radioCard{flex-shrink:0;width:90px;background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.08);cursor:pointer}
-.radioCard.active{border:2px solid #c9a227;background:#fffbe6}
+body{max-width:560px;margin:0 auto;background:#f2f2f2;font-family:Arial,sans-serif;font-size:13px;padding-bottom:70px}
+.topbar{position:sticky;top:0;z-index:100;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px}
+.topbar b{flex:1;font-size:16px}
+.topbar a{color:#fff;text-decoration:none;font-size:13px;background:#ffffff22;padding:6px 10px;border-radius:20px}
+.sec{background:#fff;margin:10px;padding:12px;border-radius:12px}
+.sec h2{margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.08);cursor:pointer}
+.card img{width:100%;height:140px;object-fit:cover;display:block}
+.card .in{padding:8px}
+.card b{font-size:13px;display:block;line-height:1.3}
+.price{color:#c00;font-weight:800;font-size:14px}
+.cat{font-size:11px;color:#888}
+.bottomNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid #eee;display:flex;z-index:100}
+.bottomNav a{flex:1;text-align:center;padding:10px 2px;text-decoration:none;color:#333;font-size:11px}
+.bottomNav a.active{color:#0d2f22;font-weight:800}
+/* EE LIVE */
+.liveGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.liveTile{position:relative;border-radius:12px;overflow:hidden;background:#0d2f22;cursor:pointer;aspect-ratio:16/10;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.liveTile .preview{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.liveTile .preview iframe,.liveTile .preview video{width:100%;height:100%;border:0;object-fit:cover;pointer-events:none}
+.liveTile .overlay{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:26px 8px 8px;display:flex;align-items:center;gap:6px}
+.liveTile .logo{width:32px;height:32px;border-radius:50%;background:#fff;object-fit:cover;flex-shrink:0;border:2px solid #c9a227}
+.liveTile .nm{color:#fff;font-weight:800;font-size:13px;line-height:1.1;flex:1}
+.liveBadge{position:absolute;top:6px;left:6px;background:#d32f2f;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:12px;z-index:2}
+.liveBadge.radio{background:#c9a227;color:#000}
+.liveTile .playBtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid #fff;z-index:2}
+.eq{display:flex;gap:2px;align-items:flex-end;height:16px}
+.eq i{display:block;width:3px;background:#c9a227;animation:eq 0.8s infinite}
+.eq i:nth-child(1){height:8px}.eq i:nth-child(2){height:14px;animation-delay:.2s}.eq i:nth-child(3){height:6px;animation-delay:.4s}
+@keyframes eq{0%,100%{height:6px}50%{height:16px}}
+/* BIG PLAYER */
+#liveModal{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:none;flex-direction:column}
+#liveModal.open{display:flex}
+#liveModal .mHead{display:flex;align-items:center;gap:8px;padding:10px;color:#fff}
+#liveModal .mHead img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #c9a227}
+#liveModal .mHead b{flex:1}
+#liveModal .mHead button{background:#fff;color:#000;border:0;padding:8px 14px;border-radius:20px;font-weight:800}
+#bigWrap{flex:1;display:flex;align-items:center;justify-content:center;padding:10px}
+#bigWrap iframe,#bigWrap video{width:100%;max-width:560px;aspect-ratio:16/9;border-radius:12px;background:#000;border:0}
+#bigWrap audio{width:100%;max-width:560px}
+#bigLogoBox{width:100%;max-width:560px;aspect-ratio:16/9;background:#0d2f22;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff}
+#bigLogoBox img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #c9a227}
 </style></head><body>
-<div id="toolbar"><span style="font-weight:700;font-size:16px;padding:8px 4px">EE</span>
-<a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html" class="active"><span class="eeTVIcon">EE</span> Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a>
-<button onclick="openMyProfile()" style="background:#c9a227;color:#000;border:0;padding:8px 10px;border-radius:20px;font-weight:800;margin-left:auto;flex-shrink:0">👤 Profile</button></div>
-<div id="subToolbar">
-<button id="tabBtn-tv" class="active" onclick="showTab('tv')"><span class="eeTVIcon">EE</span> EE TV</button>
-<button id="tabBtn-clips" onclick="showTab('clips')">⚡ E-dz</button>
-<button id="tabBtn-free" onclick="showTab('free')">🎞️ Free Movies</button>
-<button id="tabBtn-new" onclick="showTab('new')">🆕 New Movies</button>
-<button id="tabBtn-adverts" onclick="showTab('adverts')">📢 ___dashes__</button>
-</div>
-<header><h1><span class="eeTVIcon">EE</span> <span class="gold">VENTURES</span></h1><p><span class="eeTVIcon">EE</span> Vencasts - EE TV • E-dz • Movies</p></header>
+<div class="topbar"><b>EE VENTURES</b><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a></div>
 
-<div class="section tabPage active" id="tab-tv">
-<div class="tvHero" onclick="openEEPick()"><span class="eePickTag">⭐ EE Pick</span><img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800" id="tvHeroImg"><div class="tvHeroTxt"><b style="font-size:18px" id="tvHeroTitle">EE TV — Watch Now</b><br><span style="font-size:13px" id="tvHeroSub">Free Movies • E-dz • Live TV — Tap to watch more</span><br><button style="background:#c9a227;color:#000;border:0;padding:8px 14px;border-radius:20px;font-weight:800;margin-top:8px">▶️ Watch Now</button></div></div>
-
-<h2>📺 Live TV <span style="font-size:12px;color:#c00">● LIVE</span></h2>
-<div class="liveBox">
-<b id="nowPlayingTV" style="color:#fff">▶️ Now Playing: EE TV (Demo)</b>
-<video id="liveTVPlayer" controls playsinline style="width:100%;height:230px;background:#000;border-radius:10px;margin-top:8px"></video>
-<p style="font-size:12px;color:#aaa;margin:6px 0">Tap a channel below to switch. If a channel shows black, its owner blocked embedding — EE will replace its link.</p>
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-<button onclick="addChannel()" style="background:#c9a227;color:#000;width:auto;padding:9px 14px">➕ Add Channel</button>
-<button onclick="playTVChannel('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8','EE TV (Demo)')" style="background:#0d2f22;width:auto;padding:9px 14px">🔄 Replay EE TV Demo</button>
-<input id="ytLiveInput" placeholder="Paste YouTube Live URL here (when you get channel) e.g. https://youtube.com/live/..." style="flex:1;min-width:180px;margin:0">
-<button onclick="playYouTubeLive()" style="background:#c00;width:auto;padding:9px 14px">▶️ Play YouTube Live</button>
-</div>
-<div id="ytLiveBox" style="margin-top:8px"></div>
-</div>
-<p style="font-size:12px;color:#666;padding:0 10px">Channels from EE Admin appear here. Tap ➕ to add NBS / NTV / UBC / SANYUKA / SPARK etc.</p>
-<div class="chRow" id="liveChannels">Loading channels...</div>
-
-<h2>📻 Live Radio</h2>
-<div style="background:#fff;margin:10px;padding:12px;border-radius:12px">
-<b id="nowPlayingRadio">🎧 Now Playing: Tap a station</b>
-<audio id="liveRadioPlayer" controls style="width:100%;margin-top:8px"></audio>
-<p style="font-size:12px;color:#666">If a station doesn't play, it blocked direct streaming. EE will paste its official stream link in Admin.</p>
-<div style="display:flex;gap:6px;flex-wrap:wrap">
-<button onclick="addRadio()" style="background:#c9a227;color:#000;width:auto;padding:9px 14px">➕ Add Radio</button>
-<button onclick="addChannel()" style="background:#0d2f22;width:auto;padding:9px 14px">➕ Add TV Channel</button>
-</div>
-</div>
-<div class="chRow" id="radioChannels" style="flex-wrap:wrap"></div>
-
-<h2>🎞️ Entertainment</h2><div style="padding:0 10px"><div class="tvRowScroll" id="tvRowEntertain">Loading...</div></div>
-<h2>🎬 Movies</h2><div style="padding:0 10px"><div class="tvRowScroll" id="tvRowMovies">Loading...</div></div>
-<h2>📅 TV Guide</h2><div style="background:#fff;margin:10px;padding:12px;border-radius:12px"><p style="font-size:13px">TV Guide shows what is on now / next when EE adds the guide.</p><button onclick="showTab('free')" style="background:#0d2f22">🎞️ See Free Movies</button></div>
+<!-- EE LIVE TV + RADIO - ONLY ADMIN ADDS, CLIENTS ONLY CHOOSE -->
+<div class="sec" style="background:#0d2f22;color:#fff">
+<h2 style="color:#fff">🔴 EE LIVE - TV & Radio</h2>
+<p style="font-size:12px;color:#ddd;margin:0 0 10px">Tap any channel to watch big. Preview plays 15 seconds only.</p>
+<div class="liveGrid" id="liveGrid">Loading EE Live...</div>
+<p style="font-size:11px;color:#aaa;margin:8px 0 0">Only EE Admin can add channels. If you want your channel here, contact EE Ventures.</p>
 </div>
 
-<div class="section tabPage" id="tab-clips">
-<div id="edzGate" style="background:#fff;padding:20px;border-radius:12px;text-align:center"><h2>⚡ E-dz — Login Required</h2><p style="color:#666">For safety, you must login with Phone / Email + Password + @Social Name to watch E-dz. No account = no watching.</p><button onclick="openMyProfile()" style="background:#0d2f22">🔐 Login / Create Account</button></div>
-<div id="edzMain" style="display:none">
-<div style="display:flex;gap:6px;align-items:center;padding:0 10px">
-<button id="autoScrollBtn" onclick="toggleAutoScroll()" style="background:#f0f0f0;color:#111;width:auto">⏯️ Auto-Scroll: OFF</button>
-<button onclick="askPortrait()" style="background:#0d2f22;width:auto">📱 Full Portrait</button>
-<button onclick="openMyProfile()" style="background:#c9a227;color:#000;width:auto">👤 Profile</button>
-</div>
-<div class="edzFeed" id="clipsFeed">
-<div id="edzTopTabs">
-<button id="edzTab-foryou" class="active" onclick="loadClips('foryou')">For You</button>
-<button id="edzTab-following" onclick="loadClips('following')">Following</button>
-<button id="edzTab-friends" onclick="loadClips('friends')">Friends</button>
-<button class="exitBtn" onclick="exitFullPortrait()">✕ Exit</button>
-</div>
-<div id="edzFeedInner">Loading E-dz...</div>
-</div>
-<p style="font-size:12px;color:#666;text-align:center;padding:8px">👆 Swipe UP for next video • Double-tap to Like • Only 1 video plays</p>
-</div>
+<div class="sec"><h2>🎬 Movies</h2><div class="grid" id="gridMovies">Loading...</div></div>
+<div class="sec"><h2>🆓 Free Movies</h2><div class="grid" id="gridFree">Loading...</div></div>
+
+<div class="bottomNav"><a href="index.html">🏠<br>Home</a><a href="xposits.html">🛍️<br>Xposits</a><a href="vencasts.html" class="active">📺<br>Vencasts</a><a href="olebooks.html">📚<br>Ole Books</a><a href="cart.html">🛒<br>Cart</a></div>
+
+<!-- BIG PLAYER MODAL -->
+<div id="liveModal">
+<div class="mHead"><img id="mLogo" src=""><b id="mName">EE Live</b><span style="background:#d32f2f;padding:4px 8px;border-radius:12px;font-size:11px">● LIVE</span><button onclick="closeLive()">✕ Close</button></div>
+<div id="bigWrap"></div>
+<p style="color:#ddd;text-align:center;font-size:12px;padding:0 12px 14px">EE Live • Invest, Earn, Grow</p>
 </div>
 
-<div class="section tabPage" id="tab-free">
-<h2>🎞️ Free Movies</h2>
-<div id="myMoviesBox" style="display:none;background:#e8f5e9;padding:12px;border-radius:10px;margin-bottom:10px"><b>🎞️ My Unlocked Movies</b><div id="myMoviesList"></div></div>
-<div id="advertsTop"></div>
-<div class="grid" id="gridFree">Loading free movies...</div>
-</div>
-<div class="section tabPage" id="tab-new">
-<h2>🆕 New Movies - Buy / Rent</h2>
-<p style="font-size:13px">💎 Buy = Watch + Download • 🎟️ Rent = Watch Only • Price & Days set by EE per movie</p>
-<div class="grid" id="gridNew">Loading new movies...</div>
-</div>
-<div class="section tabPage" id="tab-adverts">
-<h2>📢 ___dashes__ — Advert Centre</h2>
-<p style="font-size:13px">Sponsored videos & images from EE Ventures partners. Adverts also appear every 10 videos in E-dz feed.</p>
-<div id="advertsList">Loading adverts...</div>
-<div style="background:#fff;padding:12px;border-radius:12px;margin-top:10px">
-<b>➕ Upload Advert (EE / Partner)</b>
-<input id="adTitle" placeholder="Advert title">
-<input id="adLink" placeholder="Link when clicked e.g. https://...">
-<input id="adFile" type="file" accept="image/*,video/*">
-<button onclick="uploadAdvert()">📤 Upload Advert</button>
-<p id="adMsg" style="font-size:12px"></p>
-</div>
-</div>
-
-<div class="portraitAsk" id="portraitAsk"><div class="box"><div style="font-size:40px">📱</div><h2 style="margin:8px 0">Watch in Full Portrait?</h2><p style="color:#666;font-size:13px">Watch E-dz in full-screen portrait — with For You, Following, Friends on top. You can exit anytime.</p><button onclick="goFullPortrait()" style="background:#0d2f22">📱 Watch Full Portrait</button><button onclick="closePortraitAsk()" style="background:#eee;color:#111;margin-top:8px">Stay Here</button></div></div>
-<div class="commentSheet" id="commentSheet"><div style="padding:12px"><button onclick="closeComments()" style="float:right;background:#888;width:auto;padding:6px 10px">✕</button><b>💬 Comments</b><div id="commentList" style="max-height:32vh;overflow-y:auto;margin:10px 0"></div><div style="display:flex;gap:6px"><input id="commentInput" placeholder="Add a comment..." style="flex:1;margin:0"><button onclick="postComment()" style="width:auto;background:#0d2f22">Send</button></div></div></div>
-<div id="detailModal"><div style="background:#fff;max-width:520px;margin:20px auto;border-radius:14px;padding:16px"><button onclick="closeDetail()" style="background:#888">✕ Close</button><img id="dImg" style="width:100%;border-radius:10px"><h2 id="dName"></h2><p id="dDesc"></p><p><b id="dPrice"></b></p><div id="trailerBox" style="background:#f5f5f5;padding:10px;border-radius:10px;margin:10px 0"></div><div id="fullBox" style="background:#fff3e0;padding:12px;border-radius:10px;margin:10px 0"></div><label>Access Type</label><select id="dType"><option>Single Video</option><option>Full Course / Series</option><option>Monthly Access</option></select><label>Quantity</label><input id="dQty" type="number" value="1" min="1"><button onclick="confirmAdd()">🛒 Add to Cart</button></div></div>
-<div id="profileModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9000;overflow-y:auto"><div style="background:#fff;max-width:520px;margin:20px auto;border-radius:14px;padding:16px" id="profileBox"></div></div>
-<div id="eePickModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9000;overflow-y:auto"><div style="background:#fff;max-width:520px;margin:20px auto;border-radius:14px;padding:16px" id="eePickBox"></div></div>
-<footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906</footer>
 <script>
-var allProducts=[];
-var cur=null;
-var selectedPkg='buy';
-var vcUser=null;
-try{ vcUser=JSON.parse(localStorage.getItem('vc_user')||'null'); }catch(e){ vcUser=null; }
-var CLOUD='raof0tgy';
-var PRESET='ee_vencasts';
-var PRESET_AD='ee_adverts';
-var autoScroll=localStorage.getItem('edz_autoscroll')==='1';
-var currentCommentClip=null;
-var edzObserver=null;
-var eePickList=[];
-var BAD_WORDS=['porn','xxx','nude','naked','rape','penis','vagina','boobs'];
-var currentEdzMode='foryou';
-var tvHls=null;
-var radioStations=[
-{name:'EE Radio',emoji:'🎧',stream:'',note:'Your Own - EE will add stream'},
-{name:'Bukedde FM',emoji:'📻',stream:'',note:'100.5 FM'},
-{name:'CBS FM',emoji:'📻',stream:'',note:'88.8 FM'},
-{name:'Capital FM',emoji:'📻',stream:'',note:'91.3 FM'},
-{name:'Baba FM',emoji:'📻',stream:'',note:'87.7 FM'},
-{name:'Galaxy FM',emoji:'📻',stream:'',note:'100.2 FM'},
-{name:'Kiss FM',emoji:'📻',stream:'',note:'101.9 FM'},
-{name:'Power FM',emoji:'📻',stream:'',note:'104.1 FM'},
-{name:'Mukono FM',emoji:'📻',stream:'',note:'Mukono'},
-{name:'Dunamis FM',emoji:'📻',stream:'',note:'Dunamis'},
-{name:'K FM',emoji:'📻',stream:'',note:'87.9 FM'},
-{name:'Next Radio',emoji:'📻',stream:'',note:'Next Media'},
-{name:'BBC Radio',emoji:'🌍',stream:'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service',note:'BBC World Service'}
-];
-var defaultTV=[
-{name:'EE TV (Demo)',stream:'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',logo:'',category:'EE',desc:'EE TV Demo - Replace with your own when ready'},
-{name:'NBS TV',stream:'',logo:'',category:'UG TV',desc:'Paste NBS stream link in Admin'},
-{name:'NTV Uganda',stream:'',logo:'',category:'UG TV',desc:'Paste NTV stream link in Admin'},
-{name:'UBC TV',stream:'',logo:'',category:'UG TV',desc:'Paste UBC stream link in Admin'},
-{name:'Sanyuka TV',stream:'',logo:'',category:'UG TV',desc:'Paste Sanyuka stream link in Admin'},
-{name:'Spark TV',stream:'',logo:'',category:'UG TV',desc:'Paste Spark stream link in Admin'}
-];
-function updateAutoBtn(){ var b=document.getElementById('autoScrollBtn'); if(b) b.innerText=autoScroll?'⏯️ Auto-Scroll: ON':'⏯️ Auto-Scroll: OFF'; }
-function toggleAutoScroll(){ autoScroll=!autoScroll; localStorage.setItem('edz_autoscroll',autoScroll?'1':'0'); updateAutoBtn(); alert(autoScroll?'✅ Auto-Scroll ON':'⏸️ Auto-Scroll OFF'); }
-updateAutoBtn();
-function updateCartCount(){ try{ var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'); var t=0; for(var i=0;i<c.length;i++){ t+=c[i].qty||1; } var el=document.getElementById('cartCount'); if(el){ if(t>0){ el.style.display='inline'; el.innerText=t; } } }catch(e){} }
-function showTab(tab){
-  var tabs=['tv','free','new','clips','adverts'];
-  for(var i=0;i<tabs.length;i++){ var p=document.getElementById('tab-'+tabs[i]); if(p) p.classList.remove('active'); var b=document.getElementById('tabBtn-'+tabs[i]); if(b) b.classList.remove('active'); }
-  var curTab=document.getElementById('tab-'+tab); if(curTab) curTab.classList.add('active');
-  var curBtn=document.getElementById('tabBtn-'+tab); if(curBtn) curBtn.classList.add('active');
-  if(tab==='clips'){ loadClips('foryou'); askPortraitOnce(); }
-  if(tab==='adverts') loadAdverts();
-  if(tab==='tv'){ loadEETV(); renderRadios(); }
-  window.scrollTo(0,0);
-}
-function askPortraitOnce(){ if(localStorage.getItem('edz_portrait_asked')) return; localStorage.setItem('edz_portrait_asked','1'); var el=document.getElementById('portraitAsk'); if(el) el.classList.add('open'); }
-function askPortrait(){ var el=document.getElementById('portraitAsk'); if(el) el.classList.add('open'); }
-function closePortraitAsk(){ var el=document.getElementById('portraitAsk'); if(el) el.classList.remove('open'); }
-function goFullPortrait(){ closePortraitAsk(); var feed=document.getElementById('clipsFeed'); feed.classList.add('fullPortrait'); }
-function exitFullPortrait(){ var feed=document.getElementById('clipsFeed'); feed.classList.remove('fullPortrait'); }
-// --- LIVE TV / RADIO ---
-function playTVChannel(url,name){
-  if(!url){ alert(name+' — No stream link yet. Tap ➕ Add Channel to paste its official stream / embed link.'); return; }
-  document.getElementById('nowPlayingTV').innerText='▶️ Now Playing: '+name;
-  document.getElementById('ytLiveBox').innerHTML='';
-  var v=document.getElementById('liveTVPlayer');
-  if(tvHls){ tvHls.destroy(); tvHls=null; }
-  if(url.indexOf('.m3u8')>=0 && typeof Hls!=='undefined' && Hls.isSupported()){ tvHls=new Hls(); tvHls.loadSource(url); tvHls.attachMedia(v); tvHls.on(Hls.Events.MANIFEST_PARSED,function(){ v.play().catch(function(){}); }); }
-  else { v.src=url; v.play().catch(function(){}); }
-  var cards=document.querySelectorAll('#liveChannels .chCard'); for(var i=0;i<cards.length;i++) cards[i].classList.remove('active');
-}
-function playYouTubeLive(){
-  var u=document.getElementById('ytLiveInput').value.trim();
-  if(!u){ alert('Paste your YouTube Live URL first. Create YouTube Channel > Go Live > Copy link > Paste here.'); return; }
-  var id=''; var m=u.match(/(?:v=|live\/|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/); if(m) id=m[1];
-  if(id){ document.getElementById('ytLiveBox').innerHTML='<iframe width="100%" height="230" src="https://www.youtube.com/embed/'+id+'?autoplay=1" frameborder="0" allowfullscreen style="border-radius:10px"></iframe>'; document.getElementById('nowPlayingTV').innerText='▶️ Now Playing: YouTube Live'; }
-  else { document.getElementById('ytLiveBox').innerHTML='<p style="color:#fff;font-size:13px">Could not read YouTube ID. Paste full link like https://youtube.com/live/XXXX</p>'; }
-}
-async function addChannel(){
-  var name=prompt('Channel Name? e.g. NBS TV / NTV / Your New Channel');
-  if(!name) return;
-  var stream=prompt('Stream URL for '+name+'? (m3u8 link or https://... video link). Leave blank if you only want placeholder for now:');
-  var logo=prompt('Logo Image URL (optional, leave blank):')||'';
-  var cat=prompt('Category? e.g. UG TV / News / Sports / EE')||'Live';
-  try{ await db.collection('vencasts_channels').add({name:name,streamUrl:stream||'',logo:logo,category:cat,active:true,createdAt:new Date()}); alert('✅ '+name+' added! It now shows for everyone.'); loadEETV(); }catch(e){ alert('Error: '+e.message); }
-}
-async function addRadio(){
-  var name=prompt('Radio Name? e.g. New Radio FM');
-  if(!name) return;
-  var stream=prompt('Stream URL for '+name+'? (ends with .mp3 / .aac / :8000/...) Leave blank for placeholder:');
-  try{ await db.collection('vencasts_radios').add({name:name,streamUrl:stream||'',active:true,createdAt:new Date()}); alert('✅ '+name+' added!'); renderRadios(); }catch(e){ alert('Error: '+e.message); }
-}
-function playRadio(url,name){
-  if(!url){ alert(name+' — No stream link yet. Station blocked direct streaming. Ask station for official stream URL, then EE Admin pastes it in Add Radio.'); return; }
-  document.getElementById('nowPlayingRadio').innerText='🎧 Now Playing: '+name;
-  var a=document.getElementById('liveRadioPlayer'); a.src=url; a.play().catch(function(){});
-}
-function renderRadios(){
-  var el=document.getElementById('radioChannels'); if(!el) return;
+var allChannels=[];
+var previewTimers=[];
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function logoOr(letter){ return 'https://via.placeholder.com/100x100/0d2f22/c9a227?text='+encodeURIComponent(letter||'EE') }
+function isEmbed(u){ return u && (u.indexOf('/embed/')>=0 || u.indexOf('embed')>=0) }
+function isRadio(c){ return (c.type||'').toLowerCase()==='radio' }
+
+function renderLive(){
+  var g=document.getElementById('liveGrid');
+  if(!allChannels.length){ g.innerHTML='<div style="grid-column:1/-1;background:#ffffff22;padding:14px;border-radius:10px;text-align:center">No live channel yet. EE Admin will add soon.</div>'; return; }
   var h='';
-  for(var i=0;i<radioStations.length;i++){ var r=radioStations[i]; h+='<div class="radioCard" onclick="playRadio(\''+r.stream+'\',\''+r.name+'\')"><div style="font-size:32px">'+r.emoji+'</div><b style="font-size:11px;display:block">'+r.name+'</b><span style="font-size:10px;color:#888">'+r.note+'</span>'+(r.stream?'':'<br><span style="font-size:10px;color:#c00">Tap to add link</span>')+'</div>'; }
-  // + radios added from Firebase
-  db.collection('vencasts_radios').where('active','==',true).get().then(function(s){ var extra=''; s.forEach(function(doc){ var c=doc.data(); extra+='<div class="radioCard" onclick="playRadio(\''+(c.streamUrl||'')+'\',\''+c.name+'\')"><div style="font-size:32px">📻</div><b style="font-size:11px;display:block">'+c.name+'</b><span style="font-size:10px;color:#888">Custom</span></div>'; }); el.innerHTML=h+extra; }).catch(function(){ el.innerHTML=h; });
+  allChannels.forEach(function(c,i){
+    var logo=c.logo||logoOr((c.name||'EE').charAt(0));
+    var isR=isRadio(c);
+    var stream=c.streamUrl||c.embedUrl||c.youtubeUrl||'';
+    var badge=isR?'<span class="liveBadge radio">📻 EE RADIO</span>':'<span class="liveBadge">● EE LIVE</span>';
+    // Preview area: TV = 15 sec muted preview, Radio = logo + equalizer
+    var preview='';
+    if(isR){
+      preview='<div class="preview" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0d2f22"><img src="'+logo+'" style="width:70px;height:70px;border-radius:50%;border:3px solid #c9a227;object-fit:cover"><div class="eq"><i></i><i></i><i></i></div><span style="color:#c9a227;font-size:11px;font-weight:800">TAP TO LISTEN</span></div>';
+    } else if(isEmbed(stream)){
+      // Auto muted preview - will stop after 15 sec
+      var src=stream + (stream.indexOf('?')>=0?'&':'?') + 'autoplay=1&mute=1&controls=0&rel=0';
+      preview='<div class="preview" id="prev_'+i+'"><iframe src="'+src+'" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>';
+    } else if(stream){
+      preview='<div class="preview" id="prev_'+i+'"><video muted autoplay playsinline preload="auto" src="'+stream+'"></video></div>';
+    } else {
+      preview='<div class="preview" style="display:flex;align-items:center;justify-content:center;background:#0d2f22"><img src="'+logo+'" style="width:70px;height:70px;border-radius:50%;border:3px solid #c9a227;object-fit:cover"></div>';
+    }
+    h+='<div class="liveTile" onclick="openLive('+i+')">'+badge+preview+'<div class="playBtn">▶</div><div class="overlay"><img class="logo" src="'+logo+'"><span class="nm">'+esc(c.name||'EE Live')+'</span></div></div>';
+  });
+  g.innerHTML=h;
+  // Stop all previews after 15 seconds - show logo only
+  previewTimers.forEach(function(t){clearTimeout(t)}); previewTimers=[];
+  allChannels.forEach(function(c,i){
+    if(isRadio(c)) return;
+    var t=setTimeout(function(){
+      var el=document.getElementById('prev_'+i);
+      if(el){ var logo=c.logo||logoOr((c.name||'EE').charAt(0)); el.innerHTML='<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#0d2f22"><img src="'+logo+'" style="width:70px;height:70px;border-radius:50%;border:3px solid #c9a227;object-fit:cover"></div>'; }
+    },15000);
+    previewTimers.push(t);
+  });
 }
-function openMyProfile(){ if(vcUser){ showProfile(vcUser.loginId); } else { showLoginProfile(); } }
-function showLoginProfile(){
-  document.getElementById('profileBox').innerHTML='<button onclick="document.getElementById(\'profileModal\').style.display=\'none\'" style="float:right;background:#888;width:auto;padding:6px 10px">✕</button><h2>🔐 Login to Vencasts</h2><p style="font-size:12px;color:#666">First time? Enter Email OR Phone + password + choose @Social Name = account created. Password needed every time.</p><input id="vcLoginId" placeholder="📧 Email OR 📱 Phone e.g. you@gmail.com / 0789698042"><input id="vcPass" type="password" placeholder="🔑 Set / Enter Your Password"><input id="vcName" placeholder="Your Name (first time only)"><input id="vcSocial" placeholder="@Social Name e.g. @mukozi_256 (first time only, unique)"><button onclick="vcLogin()">🔓 Login / Create Account</button><p id="vcLoginMsg" style="font-size:12px;color:#d32f2f"></p>';
-  document.getElementById('profileModal').style.display='block';
+
+var bigHls=null;
+function openLive(i){
+  var c=allChannels[i]; if(!c) return;
+  var logo=c.logo||logoOr((c.name||'EE').charAt(0));
+  document.getElementById('mLogo').src=logo;
+  document.getElementById('mName').innerText=c.name||'EE Live';
+  document.getElementById('liveModal').classList.add('open');
+  var wrap=document.getElementById('bigWrap');
+  var stream=c.streamUrl||c.embedUrl||c.youtubeUrl||'';
+  var isR=isRadio(c);
+  if(bigHls){bigHls.destroy();bigHls=null}
+  if(isR){
+    if(!stream){ wrap.innerHTML='<div id="bigLogoBox"><img src="'+logo+'"><b>'+esc(c.name)+'</b><span style="color:#c9a227">Coming Soon</span></div>'; return; }
+    wrap.innerHTML='<div id="bigLogoBox"><img src="'+logo+'"><b>'+esc(c.name)+'</b><div class="eq"><i></i><i></i><i></i><i></i></div><audio controls autoplay style="width:90%"><source src="'+stream+'"></audio></div>';
+  } else if(isEmbed(stream)){
+    var src=stream + (stream.indexOf('?')>=0?'&':'?') + 'autoplay=1&controls=1&rel=0';
+    wrap.innerHTML='<iframe src="'+src+'" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
+  } else if(stream){
+    wrap.innerHTML='<video id="bigTV" controls autoplay playsinline style="background:#000"></video>';
+    var v=document.getElementById('bigTV');
+    if(window.Hls && Hls.isSupported() && stream.indexOf('.m3u8')>=0){ bigHls=new Hls(); bigHls.loadSource(stream); bigHls.attachMedia(v); bigHls.on(Hls.Events.MANIFEST_PARSED,function(){v.play()}); }
+    else{ v.src=stream; v.play(); }
+  } else {
+    wrap.innerHTML='<div id="bigLogoBox"><img src="'+logo+'"><b>'+esc(c.name)+'</b><span style="color:#c9a227">Coming Soon - EE Admin will add stream</span></div>';
+  }
 }
-function refreshLoginUI(){ var gate=document.getElementById('edzGate'); var main=document.getElementById('edzMain'); if(vcUser){ if(gate) gate.style.display='none'; if(main) main.style.display='block'; } else { if(gate) gate.style.display='block'; if(main) main.style.display='none'; } }
-function normId(v){ v=(v||'').trim().toLowerCase(); if(v.indexOf('@')>=0) return v; v=v.replace(/\D/g,''); if(v.indexOf('256')===0) v='0'+v.slice(3); return v; }
-function normSocial(v){ v=(v||'').trim().toLowerCase().replace(/\s/g,'_'); if(v && v.charAt(0)!=='@') v='@'+v; return v; }
-function toMs(t){ if(!t) return 0; if(t.toMillis) return t.toMillis(); if(t.seconds) return t.seconds*1000; return new Date(t).getTime(); }
-function timeLeft(expMs){ if(!expMs) return '—'; var diff=expMs-Date.now(); if(diff<=0) return '❌ EXPIRED'; var d=Math.floor(diff/86400000); var h=Math.floor((diff%86400000)/3600000); var m=Math.floor((diff%3600000)/60000); return '⏳ '+d+'d '+h+'h '+m+'m left'; }
-function isActive(acc){ if(!acc) return false; if(acc.status!=='approved') return false; var exp=toMs(acc.expiresAt); if(exp && exp<=Date.now()) return false; return true; }
-function normMovie(p){ p.isFree=(p.isFree===true||p.price===0||p.type==='free'); if(p.priceBuy==null) p.priceBuy=p.pricePremium!=null?p.pricePremium:(p.price||0); if(p.priceRent==null) p.priceRent=p.priceFamily!=null?p.priceFamily:(p.price||0); if(p.daysBuy==null) p.daysBuy=p.daysPremium!=null?p.daysPremium:30; if(p.daysRent==null) p.daysRent=p.daysFamily!=null?p.daysFamily:2; if(!p.trailer) p.trailer=p.video||''; if(!p.fullVideo) p.fullVideo=p.video||''; return p; }
-function isBadContent(text){ var t=(text||'').toLowerCase(); for(var i=0;i<BAD_WORDS.length;i++){ if(t.indexOf(BAD_WORDS[i])>=0) return true; } return false; }
-async function addStrike(reason){ if(!vcUser) return; var newStrikes=(vcUser.strikes||0)+1; vcUser.strikes=newStrikes; localStorage.setItem('vc_user',JSON.stringify(vcUser)); try{ await db.collection('vencasts_users').doc(vcUser.loginId).update({strikes:newStrikes}); await db.collection('edz_rejected').add({userId:vcUser.loginId,social:vcUser.social,reason:reason,strikes:newStrikes,createdAt:new Date()}); }catch(e){} if(newStrikes>=3){ try{ await db.collection('vencasts_users').doc(vcUser.loginId).update({status:'deleted',deletedAt:new Date()}); }catch(e){} alert('❌ Account DELETED — 3 strikes for bad videos.'); vcLogout(); } else { alert('⚠️ Upload CANCELLED — Bad content detected. Strike '+newStrikes+'/3.'); } }
-async function vcLogin(){
-  var loginId=normId(document.getElementById('vcLoginId').value); var pass=document.getElementById('vcPass').value.trim(); var name=document.getElementById('vcName').value.trim(); var social=normSocial(document.getElementById('vcSocial').value);
-  if(loginId.length<5||!pass){ document.getElementById('vcLoginMsg').innerText='❌ Enter Email or Phone + password'; return; }
-  try{ var docRef=db.collection('vencasts_users').doc(loginId); var d=await docRef.get();
-    if(!d.exists){ if(!social){ document.getElementById('vcLoginMsg').innerText='❌ First time: choose @Social Name'; return; } var q=await db.collection('vencasts_users').where('social','==',social).get(); if(!q.empty){ document.getElementById('vcLoginMsg').innerText='❌ '+social+' taken, try another'; return; } await docRef.set({loginId:loginId,phone:loginId,pass:pass,name:name||loginId,social:social,strikes:0,status:'active',createdAt:new Date()}); vcUser={loginId:loginId,phone:loginId,pass:pass,name:name||loginId,social:social,strikes:0}; localStorage.setItem('vc_user',JSON.stringify(vcUser)); alert('✅ Account created! Your @ is '+social); }
-    else { var dd=d.data(); if(dd.status==='deleted'){ document.getElementById('vcLoginMsg').innerText='❌ This account was deleted for bad videos (3 strikes).'; return; } if(dd.pass!==pass){ document.getElementById('vcLoginMsg').innerText='❌ Wrong password.'; return; } vcUser={loginId:loginId,phone:loginId,pass:pass,name:dd.name||loginId,social:dd.social||'',strikes:dd.strikes||0}; localStorage.setItem('vc_user',JSON.stringify(vcUser)); alert('✅ Welcome back '+vcUser.name); }
-    document.getElementById('vcLoginMsg').innerText=''; document.getElementById('profileModal').style.display='none'; refreshLoginUI(); load(); }catch(e){ document.getElementById('vcLoginMsg').innerText='Error: '+e.message; }
+function closeLive(){
+  document.getElementById('liveModal').classList.remove('open');
+  document.getElementById('bigWrap').innerHTML='';
+  if(bigHls){bigHls.destroy();bigHls=null}
 }
-function vcLogout(){ localStorage.removeItem('vc_user'); vcUser=null; document.getElementById('profileModal').style.display='none'; refreshLoginUI(); load(); alert('Logged out'); }
-async function getAccess(movieId){ if(!vcUser) return null; try{ var s=await db.collection('vencasts_access').where('phone','==',vcUser.loginId).where('movieId','==',movieId).get(); if(s.empty) return null; var active=null; var best=null; s.forEach(function(doc){ var item={id:doc.id, data:doc.data()}; var rec=item.data; if(isActive(rec)) active=item; else if(!best && rec.status==='pending') best=item; else if(!best) best=item; }); return active||best; }catch(e){ return null; } }
-async function showMyMovies(){ if(!vcUser){ alert('Login first'); return; } var box=document.getElementById('myMoviesBox'); if(box) box.style.display='block'; try{ var s=await db.collection('vencasts_access').where('phone','==',vcUser.loginId).get(); var h=''; for(var i=0;i<s.docs.length;i++){ var a=s.docs[i].data(); var m=await db.collection('products').doc(a.movieId).get(); if(!m.exists) continue; var exp=toMs(a.expiresAt); var act=a.status==='approved'&&exp>Date.now(); if(a.status==='approved') h+='<div style="padding:8px;border-bottom:1px solid #ccc">'+(act?'✅ ':'❌ EXPIRED ')+a.movieName+' • '+(a.package||'')+'<br><span>'+timeLeft(exp)+'</span> <button onclick="openDetail(\''+a.movieId+'\')" style="width:auto;padding:6px 10px">'+(act?'▶️ Watch':'🔒 Renew')+'</button></div>'; } document.getElementById('myMoviesList').innerHTML=h||'No unlocked movies yet.'; }catch(e){ document.getElementById('myMoviesList').innerHTML='Error: '+e.message; } }
-async function loadEETV(){
+
+async function loadLive(){
   try{
-    var s=await db.collection('products').get(); var movies=[]; s.forEach(function(doc){ var p=doc.data(); p._id=doc.id; if((p.section||'').toLowerCase().trim()==='vencasts') movies.push(normMovie(p)); });
-    eePickList=movies; var entH=''; var movH='';
-    for(var i=0;i<movies.length;i++){ var p=movies[i]; var img=p.image||'https://via.placeholder.com/300x200?text=EE'; var card='<div class="tvCard" onclick="openDetail(\''+p._id+'\')"><img src="'+img+'"><div class="t">'+p.name+'</div><div class="s">'+(p.isFree?'FREE':'UGX '+p.priceBuy)+'</div></div>'; entH+=card; movH+=card; }
-    document.getElementById('tvRowEntertain').innerHTML=entH||'No videos yet'; document.getElementById('tvRowMovies').innerHTML=movH||'No movies yet';
-    if(movies.length){ var pick=movies[Math.floor(Math.random()*movies.length)]; document.getElementById('tvHeroImg').src=pick.image||''; document.getElementById('tvHeroTitle').innerText=pick.name; document.getElementById('tvHeroSub').innerText='⭐ EE Pick — Tap to see more from EE'; window._eePick=pick; }
-    var chH='';
-    // Default channels first
-    for(var d=0;d<defaultTV.length;d++){ var dc=defaultTV[d]; chH+='<div class="chCard" onclick="playTVChannel(\''+dc.stream+'\',\''+dc.name+'\')"><div style="font-size:32px">📺</div><b>'+dc.name+'</b><span>'+dc.category+'</span></div>'; }
-    try{ var ch=await db.collection('vencasts_channels').where('active','==',true).get(); ch.forEach(function(doc){ var c=doc.data(); chH+='<div class="chCard" onclick="playTVChannel(\''+(c.streamUrl||'')+'\',\''+c.name+'\')"><img src="'+(c.logo||'https://via.placeholder.com/100x100?text=EE')+'"><b>'+c.name+'</b><span>'+(c.category||'Live')+'</span></div>'; }); }catch(e){}
-    document.getElementById('liveChannels').innerHTML=chH||'No channels yet';
-  }catch(e){ }
+    if(typeof db==='undefined'){ document.getElementById('liveGrid').innerHTML='EE Live not ready'; return; }
+    var s=await db.collection('vencasts_channels').where('active','==',true).get();
+    allChannels=[]; s.forEach(function(d){ var c=d.data(); c._id=d.id; allChannels.push(c); });
+    // If Admin has not added any yet, show EE TV placeholder (Admin will replace)
+    if(!allChannels.length){ allChannels=[{name:'EE TV',type:'tv',logo:'',streamUrl:'',desc:'EE Live'}]; }
+    renderLive();
+  }catch(e){ document.getElementById('liveGrid').innerHTML='Could not load EE Live: '+e.message; }
 }
-function openEEPick(){ var pick=window._eePick; if(!pick){ alert('EE Pick coming soon'); return; } var h='<button onclick="document.getElementById(\'eePickModal\').style.display=\'none\'" style="float:right;background:#888;width:auto;padding:6px 10px">✕</button><h2>⭐ EE Pick</h2><p style="color:#666">Random video / image set by EE. Tap any to watch more.</p><img src="'+(pick.image||'')+'" style="width:100%;border-radius:10px" onclick="openDetail(\''+pick._id+'\')"><h3>'+pick.name+'</h3><p>'+(pick.desc||'')+'</p><button onclick="document.getElementById(\'eePickModal\').style.display=\'none\';openDetail(\''+pick._id+'\')" style="background:#0d2f22">▶️ Watch This Pick</button><h3>More from EE</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'; for(var i=0;i<Math.min(6,eePickList.length);i++){ var p=eePickList[i]; h+='<div onclick="document.getElementById(\'eePickModal\').style.display=\'none\';openDetail(\''+p._id+'\')" style="cursor:pointer"><img src="'+(p.image||'')+'" style="width:100%;height:90px;object-fit:cover;border-radius:8px"><b style="font-size:12px">'+p.name+'</b></div>'; } h+='</div>'; document.getElementById('eePickBox').innerHTML=h; document.getElementById('eePickModal').style.display='block'; }
-function playChannel(id){ db.collection('vencasts_channels').doc(id).get().then(function(d){ if(!d.exists) return; var c=d.data(); playTVChannel(c.streamUrl||'',c.name); }); }
-async function load(){
-  try{ var s=await db.collection('products').get(); allProducts=[]; s.forEach(function(doc){ var p=doc.data(); p._id=doc.id; if((p.section||'').toLowerCase().trim()==='vencasts') allProducts.push(normMovie(p)); });
-    var freeH=''; var newH='';
-    for(var i=0;i<allProducts.length;i++){ var p=allProducts[i]; var img=p.image||'https://via.placeholder.com/300x200?text=EE'; var acc=await getAccess(p._id); var exp=acc?toMs(acc.data.expiresAt):0; var lock=''; if(isActive(acc?acc.data:null)) lock='<span class="badge" style="background:#4caf50;color:#fff">✅ UNLOCKED • '+(acc.data.package||'')+'</span><br><span style="font-size:12px">'+timeLeft(exp)+'</span>'; else if(acc && acc.data.status==='pending') lock='<span class="badge" style="background:#ff9800;color:#fff">⏳ WAITING FOR EE</span>'; else if(acc && acc.data.status==='approved') lock='<span class="badge" style="background:#d32f2f;color:#fff">❌ EXPIRED - RENEW</span>'; else lock='<span class="badge" style="background:#333;color:#fff">🔒 '+(p.isFree?'FREE':'BUY / RENT')+'</span>'; var card='<div class="card"><img src="'+img+'"><h3>'+p.name+'</h3><p style="font-size:13px">'+(p.desc||'Vencast content').slice(0,90)+'...</p><p>'+lock+'</p>'; if(p.isFree) card+='<p style="font-size:13px">🎞️ <b>FREE</b> - Watch Now</p>'; else card+='<p style="font-size:13px">💎 Buy: <b>UGX '+p.priceBuy+'</b> • '+p.daysBuy+' days<br>🎟️ Rent: <b>UGX '+p.priceRent+'</b> • '+p.daysRent+' days</p>'; card+='<button onclick="openDetail(\''+p._id+'\')">👀 View Details</button></div>'; if(p.isFree) freeH+=card; else newH+=card; }
-    document.getElementById('gridFree').innerHTML=freeH||'No Free Movies yet'; document.getElementById('gridNew').innerHTML=newH||'No New Movies yet - EE will add soon'; loadAdvertsTop(); loadEETV(); renderRadios(); playTVChannel('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8','EE TV (Demo)');
-  }catch(e){ var g=document.getElementById('gridFree'); if(g) g.innerHTML='Error: '+e.message; }
-}
-function selectPkg(pkg){ selectedPkg=pkg; var els=document.querySelectorAll('.pkgBox'); for(var i=0;i<els.length;i++) els[i].classList.remove('selected'); var el=document.getElementById('pkg_'+pkg); if(el) el.classList.add('selected'); var priceEl=document.getElementById('payPriceTxt'); if(priceEl && cur){ var pr=pkg==='buy'?cur.priceBuy:cur.priceRent; var dy=pkg==='buy'?cur.daysBuy:cur.daysRent; priceEl.innerHTML='Pay <b>UGX '+pr+'</b> for <b>'+pkg.toUpperCase()+' • '+dy+' days</b> to MoMo 27554906'; } }
-async function openDetail(id){ cur=null; for(var i=0;i<allProducts.length;i++){ if(allProducts[i]._id===id) cur=allProducts[i]; } if(!cur) return; selectedPkg='buy'; var dImg=document.getElementById('dImg'); dImg.style.display='block'; dImg.src=cur.image||'https://via.placeholder.com/300x200?text=EE'; document.getElementById('dName').innerText=cur.name; document.getElementById('dDesc').innerText=cur.desc||'Vencast content from EE Ventures.'; document.getElementById('dPrice').innerText=cur.isFree?'🎞️ FREE MOVIE':('💎 Buy UGX '+cur.priceBuy+' ('+cur.daysBuy+' days)  •  🎟️ Rent UGX '+cur.priceRent+' ('+cur.daysRent+' days)'); document.getElementById('dQty').value=1; var tb=document.getElementById('trailerBox'); if(cur.trailer) tb.innerHTML='<b>🎞️ FREE Trailer</b><br><video src="'+cur.trailer+'" controls style="width:100%;border-radius:10px;margin-top:6px"></video>'; else tb.innerHTML='<b>🎞️ Trailer</b><br><span style="font-size:13px;color:#666">No trailer yet.</span>'; var fb=document.getElementById('fullBox'); if(cur.isFree){ fb.innerHTML='<b>🎞️ Free Movie - Watch Now</b><div><video src="'+cur.fullVideo+'" controls style="width:100%;border-radius:10px;margin-top:6px"></video></div>'; } else if(!vcUser){ fb.innerHTML='<b>🔒 Full Movie - Login to Buy / Rent</b><p style="font-size:13px">Login with Email or Phone + password.</p><button onclick="closeDetail();openMyProfile()">🔐 Login First</button>'; } else { var acc=await getAccess(cur._id); if(acc && isActive(acc.data)){ var exp=toMs(acc.data.expiresAt); var pkg=acc.data.package||'buy'; var canDl=(pkg==='buy'); fb.innerHTML='<b>✅ Unlocked - '+pkg.toUpperCase()+'</b><br><span style="font-size:13px;font-weight:700">'+timeLeft(exp)+'</span><br><small>Expires: '+new Date(exp).toLocaleString()+'</small><div style="position:relative"><div class="watermark">👤 '+vcUser.loginId+' • EE Ventures</div><video src="'+cur.fullVideo+'" controls controlsList="nodownload" disablepictureinpicture style="width:100%;border-radius:10px;margin-top:6px"></video></div>'+(canDl?'<a href="'+cur.fullVideo+'" download target="_blank"><button style="background:#4caf50">⬇️ Download (Buy Only)</button></a>':'<p style="font-size:12px;color:#666">🎟️ Rent: Watch only, no download.</p>'); } else if(acc && acc.data.status==='pending'){ fb.innerHTML='<b>⏳ Waiting for EE</b><p style="font-size:13px">Package: '+(acc.data.package||'')+' • Txn: '+(acc.data.txnId||'')+'</p><button onclick="openDetail(\''+cur._id+'\')">🔄 Check Again</button>'; } else { fb.innerHTML='<b>🔒 Full Movie - Choose Buy or Rent</b>'+pkgSelectorHTML()+'<p style="font-size:13px" id="payPriceTxt">Pay <b>UGX '+cur.priceBuy+'</b> for <b>BUY • '+cur.daysBuy+' days</b> to <b>MoMo 27554906</b> from <b>'+vcUser.loginId+'</b></p><input id="payTxn" placeholder="Enter MoMo Transaction ID"><button onclick="requestAccess()" style="background:#ff5722">💰 I Have Paid - Request Access</button>'; } } document.getElementById('detailModal').style.display='block'; }
-function pkgSelectorHTML(){ return '<div class="pkgBox selected" id="pkg_buy" onclick="selectPkg(\'buy\')"><b>💎 BUY - UGX '+cur.priceBuy+'</b><br><small>✅ Watch + ⬇️ Download • '+cur.daysBuy+' days</small></div><div class="pkgBox" id="pkg_rent" onclick="selectPkg(\'rent\')"><b>🎟️ RENT - UGX '+cur.priceRent+'</b><br><small>✅ Watch on website • ❌ No Download • '+cur.daysRent+' days</small></div>'; }
-async function requestAccess(){ if(!vcUser){ alert('Login first'); return; } var txn=document.getElementById('payTxn').value.trim(); if(!txn){ alert('❌ Enter Transaction ID'); return; } var price=selectedPkg==='buy'?cur.priceBuy:cur.priceRent; var days=selectedPkg==='buy'?cur.daysBuy:cur.daysRent; try{ await db.collection('vencasts_access').add({phone:vcUser.loginId,loginId:vcUser.loginId,name:vcUser.name,movieId:cur._id,movieName:cur.name,price:price,package:selectedPkg,days:days,canDownload:(selectedPkg==='buy'),txnId:txn,status:'pending',createdAt:new Date()}); alert('✅ Request sent as '+selectedPkg.toUpperCase()+' ('+days+' days)! EE will confirm soon.'); openDetail(cur._id); }catch(e){ alert('Error: '+e.message); } }
-function closeDetail(){ document.getElementById('detailModal').style.display='none'; var vs=document.querySelectorAll('#detailModal video'); for(var i=0;i<vs.length;i++) vs[i].pause(); }
-function confirmAdd(){ if(!cur) return; var qty=Number(document.getElementById('dQty').value||1); var type=document.getElementById('dType').value; var label=cur.name+' - '+type; var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'); var f=null; for(var i=0;i<c.length;i++){ if(c[i].name===label) f=c[i]; } if(f) f.qty+=qty; else c.push({name:label,price:cur.price,qty:qty}); localStorage.setItem('ee_cart',JSON.stringify(c)); updateCartCount(); closeDetail(); if(confirm('Added '+label+' x '+qty+'. View Cart now?')) window.location.href='cart.html'; }
-async function uploadAdvert(){ var file=document.getElementById('adFile').files[0]; var title=document.getElementById('adTitle').value.trim(); var link=document.getElementById('adLink').value.trim(); if(!file){ document.getElementById('adMsg').innerText='❌ Choose image or video first'; return; } document.getElementById('adMsg').innerText='⏳ Uploading to Cloudinary...'; try{ var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',PRESET_AD); fd.append('folder','adverts'); fd.append('tags','adverts'); var isVid=file.type.indexOf('video')===0; var r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/'+(isVid?'video':'image')+'/upload',{method:'POST',body:fd}); var j=await r.json(); if(j.error) throw new Error(j.error.message); await db.collection('vencasts_adverts').add({title:title||'Advert',link:link||'',url:j.secure_url,type:isVid?'video':'image',createdAt:new Date(),active:true}); document.getElementById('adMsg').innerText='✅ Advert uploaded!'; loadAdverts(); loadAdvertsTop(); }catch(e){ document.getElementById('adMsg').innerText='❌ '+e.message; } }
-async function loadAdverts(){ try{ var s=await db.collection('vencasts_adverts').orderBy('createdAt','desc').limit(20).get(); var h=''; s.forEach(function(doc){ var a=doc.data(); var media=a.type==='video'?'<video src="'+a.url+'" controls></video>':'<img src="'+a.url+'">'; h+='<div class="adBox"><b>📢 '+a.title+'</b><br>'+media+(a.link?'<br><a href="'+a.link+'" target="_blank"><button style="background:#c9a227;color:#000">👉 Visit Link</button></a>':'')+'</div>'; }); var el=document.getElementById('advertsList'); if(el) el.innerHTML=h||'No adverts yet'; }catch(e){} }
-async function loadAdvertsTop(){ try{ var s=await db.collection('vencasts_adverts').orderBy('createdAt','desc').limit(2).get(); var h=''; s.forEach(function(doc){ var a=doc.data(); var media=a.type==='video'?'<video src="'+a.url+'" controls muted></video>':'<img src="'+a.url+'">'; h+='<div class="adBox"><b>📢 Sponsored: '+a.title+'</b>'+media+'</div>'; }); var el=document.getElementById('advertsTop'); if(el) el.innerHTML=h; }catch(e){} }
-function getVideoDuration(file){ return new Promise(function(res){ var v=document.createElement('video'); v.preload='metadata'; v.onloadedmetadata=function(){ URL.revokeObjectURL(v.src); res(v.duration); }; v.onerror=function(){ res(0); }; v.src=URL.createObjectURL(file); }); }
-async function uploadClip(){ if(!vcUser){ alert('Login first to upload E-d'); return; } var file=document.getElementById('clipFile').files[0]; var title=document.getElementById('clipTitle').value.trim(); if(!file){ document.getElementById('clipMsg').innerText='❌ Choose a video or image first'; return; } if(isBadContent(title)){ document.getElementById('clipMsg').innerText='❌ Bad caption — Upload cancelled.'; await addStrike('Bad caption'); return; } var isVid=file.type.indexOf('video')===0; if(isVid){ var dur=await getVideoDuration(file); if(dur>360){ document.getElementById('clipMsg').innerText='❌ Video is '+Math.round(dur)+'s — Max is 6:00.'; return; } } document.getElementById('clipMsg').innerText='⏳ Uploading E-d...'; try{ var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',PRESET); fd.append('folder','eeds'); fd.append('tags','eeds'); var r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/'+(isVid?'video':'image')+'/upload',{method:'POST',body:fd}); var j=await r.json(); if(j.error) throw new Error(j.error.message); await db.collection('vencasts_clips').add({title:title||'E-d',url:j.secure_url,author:vcUser.name||vcUser.loginId,authorId:vcUser.loginId,social:vcUser.social||'',type:isVid?'video':'image',likes:0,status:'approved',createdAt:new Date()}); document.getElementById('clipMsg').innerText='✅ E-d live! Auto-approved (clean).'; document.getElementById('clipTitle').value=''; loadClips('foryou'); }catch(e){ document.getElementById('clipMsg').innerText='❌ '+e.message; } }
-async function loadClips(mode){
-  currentEdzMode=mode||'foryou';
-  // Update FIXED top tabs - they never move
-  var tabs=['foryou','following','friends']; for(var t=0;t<tabs.length;t++){ var b=document.getElementById('edzTab-'+tabs[t]); if(b) b.classList.toggle('active',tabs[t]===currentEdzMode); }
-  if(!vcUser){ refreshLoginUI(); return; }
+async function loadMovies(){
   try{
-    var s=await db.collection('vencasts_clips').orderBy('createdAt','desc').limit(50).get();
-    var all=[]; s.forEach(function(doc){ var c=doc.data(); c.id=doc.id; if(c.status==='rejected') return; all.push(c); });
-    if(mode==='following'){ var fSnap=await db.collection('vencasts_follows').where('follower','==',vcUser.loginId).get(); var followingIds=[]; fSnap.forEach(function(d){ followingIds.push(d.data().following); }); all=all.filter(function(c){ return followingIds.indexOf(c.authorId)>=0; }); }
-    if(mode==='friends'){ var f1=await db.collection('vencasts_follows').where('follower','==',vcUser.loginId).get(); var myFollowing=[]; f1.forEach(function(d){ myFollowing.push(d.data().following); }); var f2=await db.collection('vencasts_follows').where('following','==',vcUser.loginId).get(); var myFollowers=[]; f2.forEach(function(d){ myFollowers.push(d.data().follower); }); var friends=myFollowing.filter(function(id){ return myFollowers.indexOf(id)>=0; }); all=all.filter(function(c){ return friends.indexOf(c.authorId)>=0 || c.authorId===vcUser.loginId; }); }
-    var adSnap=await db.collection('vencasts_adverts').orderBy('createdAt','desc').limit(5).get(); var ads=[]; adSnap.forEach(function(d){ ads.push(d.data()); });
-    var feed=[]; for(var i=0;i<all.length;i++){ feed.push({kind:'clip', data:all[i]}); if((i+1)%10===0 && ads.length){ var adIdx=Math.floor((i+1)/10-1)%ads.length; feed.push({kind:'advert', data:ads[adIdx]}); } }
-    var h='';
-    for(var k=0;k<feed.length;k++){ var item=feed[k]; if(item.kind==='advert'){ var a=item.data; h+='<div class="edzItem edzAd" data-idx="'+k+'"><span class="spon">Sponsored • ___dashes__</span>'+(a.type==='video'?'<video src="'+a.url+'" muted loop playsinline preload="metadata"></video>':'<img src="'+a.url+'">')+'<div class="edzInfo"><b>📢 '+(a.title||'Advert')+'</b><p>Sponsored by EE Ventures Partner</p>'+(a.link?'<button class="shopBtn" onclick="window.open(\''+a.link+'\',\'_blank\')">👉 Learn More</button>':'')+'</div><div class="edzActions"><button onclick="skipAd('+k+')">⏭️<span class="cnt">Skip</span></button></div></div>'; } else { var c=item.data; var shopBtn=''; if(c.productId) shopBtn='<button class="shopBtn" onclick="location.href=\'product.html?id='+c.productId+'\'">🛍️ Shop This Product →</button>'; else if(c.tripId) shopBtn='<button class="shopBtn" onclick="location.href=\'travels.html\'">✈️ Book This Trip →</button>'; h+='<div class="edzItem" data-idx="'+k+'" data-clipid="'+c.id+'"><div class="edzBigHeart" id="heart-'+c.id+'">❤️</div><div class="edzTop"><button onclick="showProfile(\''+c.authorId+'\')">'+(c.social||'@'+c.author)+'</button><button onclick="toggleMuteAll()">🔊 Sound</button></div>'+(c.type==='image'?'<img src="'+c.url+'" loading="lazy">':'<video src="'+c.url+'" loop playsinline preload="metadata" muted onclick="this.paused?this.play():this.pause()"></video>')+'<div class="edzActions"><button onclick="toggleLike(\''+c.id+'\')">❤️<span class="cnt" id="likeCnt-'+c.id+'">...</span></button><button onclick="openComments(\''+c.id+'\')">💬<span class="cnt" id="cmCnt-'+c.id+'">...</span></button><button onclick="shareClip(\''+c.id+'\')">↗️</button><button onclick="toggleFollow(\''+c.authorId+'\',\''+c.author+'\')">➕</button><button onclick="showProfile(\''+c.authorId+'\')">👤</button></div><div class="edzInfo" ondblclick="doubleLike(\''+c.id+'\')"><b onclick="showProfile(\''+c.authorId+'\')">'+(c.social||'@'+(c.author||'EE'))+'</b><p>'+(c.title||'')+'</p>'+shopBtn+'</div></div>'; } }
-    var inner=document.getElementById('edzFeedInner'); if(inner) inner.innerHTML=h||('No E-dz in '+mode+' yet - '+(mode==='following'?'Follow someone first':mode==='friends'?'Follow people who follow you back':'Upload the first one!'));
-    setupEdzObserver(); for(var m=0;m<feed.length;m++){ if(feed[m].kind==='clip') loadCounts(feed[m].data.id); }
-  }catch(e){ var fe=document.getElementById('edzFeedInner'); if(fe) fe.innerHTML='Error: '+e.message; }
+    var s=await db.collection('products').where('section','==','vencasts').get();
+    var h='',f='';
+    s.forEach(function(doc){ var p=doc.data(); p._id=doc.id; var img=p.image||'https://via.placeholder.com/300x200?text=EE'; var price=p.isFree?'🆓 FREE':'UGX '+(p.priceBuy||p.price||0).toLocaleString(); var card='<div class="card" onclick="location.href=\'vencasts-detail.html?id='+p._id+'\'"><img src="'+img+'"><div class="in"><b>'+esc(p.name||'Movie')+'</b><div class="cat">'+esc(p.desc||'')+'</div><div class="price">'+price+'</div></div></div>'; if(p.isFree) f+=card; else h+=card; });
+    document.getElementById('gridMovies').innerHTML=h||'No movies yet';
+    document.getElementById('gridFree').innerHTML=f||'No free movies yet';
+  }catch(e){ document.getElementById('gridMovies').innerHTML='Could not load: '+e.message; }
 }
-async function loadCounts(clipId){ try{ var l=await db.collection('vencasts_likes').where('clipId','==',clipId).get(); var el=document.getElementById('likeCnt-'+clipId); if(el) el.innerText=l.size; var cm=await db.collection('vencasts_comments').where('clipId','==',clipId).get(); var cmEl=document.getElementById('cmCnt-'+clipId); if(cmEl) cmEl.innerText=cm.size; }catch(e){} }
-function setupEdzObserver(){ if(edzObserver) edzObserver.disconnect(); edzObserver=new IntersectionObserver(function(entries){ for(var i=0;i<entries.length;i++){ var en=entries[i]; var vid=en.target.querySelector('video'); if(!vid) continue; if(en.isIntersecting && en.intersectionRatio>0.6){ var allV=document.querySelectorAll('.edzFeed video'); for(var j=0;j<allV.length;j++){ if(allV[j]!==vid) allV[j].pause(); } vid.play().catch(function(){}); } else { vid.pause(); } } },{root:document.getElementById('clipsFeed'),threshold:[0.6]}); var items=document.querySelectorAll('.edzItem'); for(var i=0;i<items.length;i++) edzObserver.observe(items[i]); var vids=document.querySelectorAll('.edzFeed video'); for(var k=0;k<vids.length;k++){ vids[k].onended=function(){ if(!autoScroll) return; var item=this.closest('.edzItem'); var nxt=item?item.nextElementSibling:null; if(nxt) nxt.scrollIntoView({behavior:'smooth'}); }; } }
-function skipAd(idx){ var feed=document.getElementById('clipsFeed'); var items=feed.querySelectorAll('.edzItem'); if(items[idx+1]) items[idx+1].scrollIntoView({behavior:'smooth'}); }
-function toggleMuteAll(){ var vids=document.querySelectorAll('.edzFeed video'); var anyMuted=false; for(var i=0;i<vids.length;i++){ if(vids[i].muted) anyMuted=true; } for(var j=0;j<vids.length;j++){ vids[j].muted=!anyMuted; } alert(anyMuted?'🔊 Sound ON':'🔇 Sound OFF'); }
-function doubleLike(clipId){ var h=document.getElementById('heart-'+clipId); if(h){ h.style.display='flex'; setTimeout(function(){ h.style.display='none'; },500); } toggleLike(clipId); }
-async function toggleLike(clipId){ if(!vcUser){ alert('Login first to like'); return; } try{ var q=await db.collection('vencasts_likes').where('clipId','==',clipId).where('userId','==',vcUser.loginId).get(); if(q.empty){ await db.collection('vencasts_likes').add({clipId:clipId,userId:vcUser.loginId,social:vcUser.social||'',createdAt:new Date()}); } else { for(var d=0;d<q.docs.length;d++){ await db.collection('vencasts_likes').doc(q.docs[d].id).delete(); } } loadCounts(clipId); }catch(e){ alert(e.message); } }
-async function toggleFollow(authorId,authorName){ if(!vcUser){ alert('Login first to follow'); return; } if(!authorId||authorId===vcUser.loginId){ alert('This is you'); return; } var q=await db.collection('vencasts_follows').where('follower','==',vcUser.loginId).where('following','==',authorId).get(); if(q.empty){ await db.collection('vencasts_follows').add({follower:vcUser.loginId,following:authorId,followingName:authorName,createdAt:new Date()}); alert('✅ Now following '+authorName); } else { for(var d=0;d<q.docs.length;d++){ await db.collection('vencasts_follows').doc(q.docs[d].id).delete(); } alert('Unfollowed'); } }
-function shareClip(clipId){ var url=location.href.split('#')[0]+'#edz-'+clipId; if(navigator.share){ navigator.share({title:'EE E-dz',text:'Watch this E-d on EE Ventures',url:url}); } else { prompt('Copy link to share:',url); } }
-async function openComments(clipId){ currentCommentClip=clipId; document.getElementById('commentSheet').classList.add('open'); var s=await db.collection('vencasts_comments').where('clipId','==',clipId).orderBy('createdAt','asc').limit(50).get(); var h=''; s.forEach(function(d){ var x=d.data(); h+='<div style="padding:6px 0;border-bottom:1px solid #eee"><b onclick="showProfile(\''+x.userId+'\')" style="cursor:pointer">'+(x.social||x.author)+':</b> '+x.text+'</div>'; }); document.getElementById('commentList').innerHTML=h||'No comments yet - be first!'; }
-function closeComments(){ document.getElementById('commentSheet').classList.remove('open'); }
-async function postComment(){ if(!vcUser){ alert('Login first'); return; } var txt=document.getElementById('commentInput').value.trim(); if(!txt) return; if(isBadContent(txt)){ alert('❌ Comment blocked - bad words.'); return; } await db.collection('vencasts_comments').add({clipId:currentCommentClip,author:vcUser.name||vcUser.loginId,userId:vcUser.loginId,social:vcUser.social||'',text:txt,createdAt:new Date()}); document.getElementById('commentInput').value=''; openComments(currentCommentClip); loadCounts(currentCommentClip); }
-async function showProfile(userId){ try{ var d=await db.collection('vencasts_users').doc(userId).get(); if(!d.exists){ alert('Profile not found'); return; } var u=d.data(); var clips=await db.collection('vencasts_clips').where('authorId','==',userId).orderBy('createdAt','desc').limit(12).get(); var followers=await db.collection('vencasts_follows').where('following','==',userId).get(); var following=await db.collection('vencasts_follows').where('follower','==',userId).get(); var likes=await db.collection('vencasts_likes').where('userId','==',userId).get(); var isMe=vcUser && vcUser.loginId===userId; var isFollowing=false; if(vcUser && !isMe){ var f=await db.collection('vencasts_follows').where('follower','==',vcUser.loginId).where('following','==',userId).get(); isFollowing=!f.empty; } var h='<button onclick="document.getElementById(\'profileModal\').style.display=\'none\'" style="float:right;background:#888;width:auto;padding:6px 10px">✕</button><div style="text-align:center"><div style="font-size:48px">👤</div><h2 style="margin:4px 0">'+(u.social||'@user')+'</h2><p style="color:#666;margin:0">'+(u.name||'')+'</p><p><b>'+followers.size+'</b> Followers • <b>'+following.size+'</b> Following • <b>'+likes.size+'</b> Likes • <b>'+clips.size+'</b> Videos</p>'; if(isMe){ h+='<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin:10px 0;text-align:left"><b>👋 Welcome, '+(u.name||'')+' ('+(u.social||'')+')</b><br><span style="font-size:13px">👤 '+(u.loginId||'')+' • Logged In • Strikes: '+(u.strikes||0)+'/3</span><br><button onclick="vcLogout()" style="background:#888;width:auto;padding:8px 14px;margin-top:6px">🚪 Logout</button> <button onclick="showMyMovies();document.getElementById(\'profileModal\').style.display=\'none\';showTab(\'free\')" style="background:#0d2f22;width:auto;padding:8px 14px;margin-top:6px">🎞️ My Movies</button> <button onclick="showMyEds()" style="background:#c9a227;color:#000;width:auto;padding:8px 14px;margin-top:6px">⚡ My E-dz</button><div id="myEdsBox" style="display:none;margin-top:10px;text-align:left"></div><hr><b>➕ Upload E-d (Max 6 mins)</b><input id="clipTitle" placeholder="E-d caption..."><input id="clipFile" type="file" accept="video/*,image/*"><button onclick="uploadClip()">📤 Upload E-d to Cloudinary</button><p id="clipMsg" style="font-size:12px"></p></div>'; } else { h+='<button onclick="toggleFollow(\''+userId+'\',\''+u.name+'\')" style="background:#0d2f22">'+(isFollowing?'✅ Following':'➕ Follow')+'</button> <button onclick="reportUser(\''+userId+'\')" style="background:#fff;color:#c00;border:1px solid #c00">🚩 Report</button>'; } h+='<h3 style="text-align:left">Videos</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">'; clips.forEach(function(doc){ var c=doc.data(); h+='<div onclick="document.getElementById(\'profileModal\').style.display=\'none\';showTab(\'clips\')" style="aspect-ratio:1/1;overflow:hidden;background:#000;border-radius:8px">'+(c.type==='image'?'<img src="'+c.url+'" style="width:100%;height:100%;object-fit:cover">':'<video src="'+c.url+'" style="width:100%;height:100%;object-fit:cover" muted></video>')+'</div>'; }); h+='</div></div>'; document.getElementById('profileBox').innerHTML=h; document.getElementById('profileModal').style.display='block'; }catch(e){ alert(e.message); } }
-async function reportUser(userId){ if(!confirm('Report this user for bad content? EE will review.')) return; await db.collection('edz_reports').add({reportedUser:userId,reporter:vcUser?vcUser.loginId:'',createdAt:new Date()}); alert('✅ Reported. EE will review.'); }
-async function showMyEds(){ if(!vcUser) return; var box=document.getElementById('myEdsBox'); if(!box) return; box.style.display='block'; var s=await db.collection('vencasts_clips').where('authorId','==',vcUser.loginId).orderBy('createdAt','desc').get(); var h='<b>⚡ My E-dz ('+s.size+')</b>'; for(var i=0;i<s.docs.length;i++){ var c=s.docs[i].data(); var likes=await db.collection('vencasts_likes').where('clipId','==',s.docs[i].id).get(); var cm=await db.collection('vencasts_comments').where('clipId','==',s.docs[i].id).get(); h+='<div style="padding:8px;border-bottom:1px solid #eee">'+c.title+' • ❤️ '+likes.size+' • 💬 '+cm.size+' • '+(c.status||'approved')+' <button onclick="deleteMyEd(\''+s.docs[i].id+'\')" style="width:auto;background:#d32f2f;padding:6px 10px">Delete</button></div>'; } box.innerHTML=h||'No E-dz yet'; }
-async function deleteMyEd(id){ if(!confirm('Delete this E-d?')) return; await db.collection('vencasts_clips').doc(id).delete(); alert('Deleted'); loadClips('foryou'); showMyEds(); }
-setInterval(function(){ var els=document.querySelectorAll('[data-exp]'); for(var i=0;i<els.length;i++){ var ms=Number(els[i].getAttribute('data-exp')); if(ms) els[i].innerText=timeLeft(ms); } },1000);
-document.addEventListener('contextmenu',function(e){ if(e.target.tagName==='VIDEO') e.preventDefault(); });
-refreshLoginUI();
-updateCartCount();
-load();
-</script>
-</body></html>
+function updateCartCount(){try{var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=0;for(var i=0;i<c.length;i++)t+=c[i].qty||1;var el=document.getElementById('cartCount');if(el)el.textContent=t}catch(e){}}
+updateCartCount(); loadLive(); loadMovies();
+</script></body></html>
