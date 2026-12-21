@@ -32,29 +32,58 @@ body{max-width:560px;margin:0 auto;background:#f2f2f2;font-family:Arial,sans-ser
 .price{color:#c00;font-weight:800;font-size:14px}
 .old{color:#999;font-size:11px;text-decoration:line-through;display:block}
 .cat{font-size:11px;color:#888}
-.bottomNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid #eee;display:flex;z-index:100}
-.bottomNav a{flex:1;text-align:center;padding:10px 2px;text-decoration:none;color:#333;font-size:11px}
+.bottomNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid #eee;display:flex;z-index:100;overflow-x:auto}
+.bottomNav a{flex:1;text-align:center;padding:10px 2px;text-decoration:none;color:#333;font-size:11px;flex-shrink:0;min-width:52px}
 .bottomNav a.active{color:#0d2f22;font-weight:800}
+.tabsBar{display:flex;gap:6px;overflow-x:auto;padding:0 10px;white-space:nowrap}
+.tabsBar button{flex-shrink:0;padding:9px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:700}
+.tabsBar button.active{background:#0d2f22;color:#fff}
+.marquee{overflow:hidden;background:#c9a227;color:#000;margin:10px;border-radius:10px;padding:8px 0;white-space:nowrap}
+.marqueeInner{display:inline-block;animation:scrollX 22s linear infinite}
+.marqueeInner img{height:60px;border-radius:8px;margin:0 6px;vertical-align:middle}
+@keyframes scrollX{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.adSlot{margin:10px;border-radius:12px;overflow:hidden;background:#fff}
+.adSlot img,.adSlot video{width:100%;display:block;max-height:220px;object-fit:cover}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:4000;overflow-y:auto}
+.modalBox{background:#fff;margin:20px auto;max-width:480px;border-radius:14px;padding:16px}
 </style></head><body>
 <div id="splash" style="position:fixed;inset:0;z-index:9999;background:#0d2f22;display:flex;align-items:center;justify-content:center"><img src="splash.png" style="width:100%;height:100%;object-fit:cover"></div>
 <script>setTimeout(function(){var s=document.getElementById('splash');if(s)s.style.display='none'},2500);</script>
-<div class="topbar"><b>EE VENTURES</b><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a></div>
+<div class="topbar"><b>EE VENTURES</b><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="profile.html">👤 Account</a></div>
 <div class="hero"><h1>EE <span>VENTURES</span></h1><p>Shop • Watch • Read • Farm • Travel — All in One Place</p><input id="homeSearch" placeholder="🔍 Search in EE Ventures..." oninput="doSearch(this.value)"></div>
+<!-- MARQUEE — Premium adverts only, no label shown to clients -->
+<div id="homeMarquee" class="marquee" style="display:none"><div class="marqueeInner" id="marqueeInner"></div></div>
 <div class="biz">
+<a href="ee-shop.html"><div style="font-size:28px">🏪</div><b>EE Shop</b><span>Retail Store</span></a>
 <a href="xposits.html"><div style="font-size:28px">🛍️</div><b>Xposits</b><span>Shop Products</span></a>
 <a href="vencasts.html"><div style="font-size:28px">📺</div><b>Vencasts</b><span>EE TV • E-dz • Movies</span></a>
 <a href="olebooks.html"><div style="font-size:28px">📚</div><b>Ole Books</b><span>Books & Courses</span></a>
 <a href="agrofarm.html"><div style="font-size:28px">🌾</div><b>Agrofarm</b><span>Farm Products</span></a>
 <a href="travels.html"><div style="font-size:28px">✈️</div><b>Travels</b><span>Trips & Tours</span></a>
-<a href="cart.html"><div style="font-size:28px">🛒</div><b>Cart</b><span>Checkout</span></a>
 </div>
+<!-- TABS — Businesses -->
+<div class="tabsBar" id="homeTabs">
+<button class="active" onclick="setHomeTab('all',this)">All</button>
+<button onclick="setHomeTab('ee-shop',this)">🏪 EE Shop</button>
+<button onclick="setHomeTab('xposits',this)">🛍️ Xposits</button>
+<button onclick="setHomeTab('vencasts',this)">🎬 Vencasts</button>
+<button onclick="setHomeTab('olebooks',this)">📚 Ole Books</button>
+<button onclick="setHomeTab('agrofarm',this)">🌾 Agrofarm</button>
+<button onclick="setHomeTab('travels',this)">✈️ Travels</button>
+<button onclick="setHomeTab('about',this)">ℹ️ About</button>
+</div>
+<div id="aboutSec" class="sec" style="display:none"><h2>About EE Ventures</h2><p>EE Ventures is your all-in-one place in Uganda — Shop, Watch, Read, Farm and Travel.<br><br>• <b>EE Shop & Xposits</b> — Phones, Fashion, Grocery, Beauty, Home & more. Pay Half Now, Half on Delivery.<br>• <b>Vencasts</b> — Movies, Live TV / Radio, E-dz short clips.<br>• <b>Ole Books</b> — Books & Courses.<br>• <b>Agrofarm</b> — Farm products.<br>• <b>Travels</b> — Trips & Tours.<br><br>WhatsApp: 0789698042 • MoMo Merchant: 27554906</p></div>
+<!-- ADVERT SPACES — At least 2, Premium only, no package label -->
+<div id="adSpace1" class="adSlot" style="display:none"></div>
 <div class="sec"><h2>🔥 Featured in EE Ventures</h2><div class="grid" id="gridFeatured">Loading...</div></div>
+<div id="adSpace2" class="adSlot" style="display:none"></div>
 <div class="sec"><h2>🆕 New Arrivals</h2><div class="grid" id="gridNew">Loading...</div></div>
 <div class="sec"><h2>📺 From Vencasts</h2><div class="grid" id="gridVencasts">Loading...</div><button onclick="location.href='vencasts.html'" style="background:#0d2f22">▶️ Open Vencasts</button></div>
 <div class="sec"><h2>📚 From Ole Books</h2><div class="grid" id="gridBooks">Loading...</div><button onclick="location.href='olebooks.html'" style="background:#0d2f22">📚 Open Ole Books</button></div>
-<div class="bottomNav"><a href="index.html" class="active">🏠<br>Home</a><a href="xposits.html">🛍️<br>Xposits</a><a href="vencasts.html">📺<br>Vencasts</a><a href="olebooks.html">📚<br>Ole Books</a><a href="cart.html">🛒<br>Cart</a></div>
+<div class="bottomNav"><a href="index.html" class="active">🏠<br>Home</a><a href="ee-shop.html">🏪<br>EE Shop</a><a href="xposits.html">🛍️<br>Xposits</a><a href="vencasts.html">📺<br>Vencasts</a><a href="olebooks.html">📚<br>Ole Books</a><a href="agrofarm.html">🌾<br>Agrofarm</a><a href="travels.html">✈️<br>Travels</a><a href="cart.html">🛒<br>Cart</a><a href="profile.html">👤<br>Account</a></div>
+<div id="modal" class="modal"><div class="modalBox" id="modalBox"></div></div>
 <script>
-var allP=[];
+var allP=[]; var homeTab='all'; var homeAdverts=[];
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmt(n){return 'UGX '+Number(n||0).toLocaleString()}
 function cardHTML(p){
@@ -64,31 +93,68 @@ var old=p.oldPrice||0;
 var priceHtml='';
 if(price>0){priceHtml='<div class="price">'+fmt(price)+'</div>'+(old>price?'<span class="old">'+fmt(old)+'</span>':'')}
 else{priceHtml='<div class="price" style="color:#888">Price on Call</div>'}
-var link='product.html?id='+p._id;
-if((p.section||'').toLowerCase()==='vencasts')link='vencasts.html';
-if((p.section||'').toLowerCase()==='olebooks')link='olebooks.html';
-return '<div class="card" onclick="location.href=\''+link+'\'"><img src="'+img+'"><div class="in"><b>'+esc(p.name||'Product')+'</b><div class="cat">'+esc(p.category||p.section||'EE')+'</div>'+priceHtml+'</div></div>';
+return '<div class="card" onclick="openHomeProduct(\''+p._id+'\')"><img src="'+img+'"><div class="in"><b>'+esc(p.name||'Product')+'</b><div class="cat">'+esc(p.category||p.section||'EE')+'</div>'+priceHtml+'</div></div>';
 }
 function updateCartCount(){try{var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=0;for(var i=0;i<c.length;i++)t+=c[i].qty||1;var el=document.getElementById('cartCount');if(el)el.textContent=t}catch(e){}}
+function setHomeTab(tab,btn){homeTab=tab;document.querySelectorAll('#homeTabs button').forEach(function(b){b.classList.remove('active')});if(btn)btn.classList.add('active');document.getElementById('aboutSec').style.display=(tab==='about'?'block':'none');renderHome();}
+function renderHome(){
+  var list=homeTab==='all'?allP.slice():allP.filter(function(p){return (p.section||'').toLowerCase().trim()===homeTab;});
+  var feat='',nw='',ven='',books='';
+  list.forEach(function(p){var sec=(p.section||'').toLowerCase().trim(); if(sec==='vencasts'){if(ven.split('card').length<7)ven+=cardHTML(p)} else if(sec==='olebooks'){if(books.split('card').length<7)books+=cardHTML(p)} else {if(feat.split('card').length<9)feat+=cardHTML(p); if(nw.split('card').length<9)nw+=cardHTML(p)}});
+  document.getElementById('gridFeatured').innerHTML=feat||'No products yet - EE will add soon';
+  document.getElementById('gridNew').innerHTML=nw||'No new arrivals yet';
+  document.getElementById('gridVencasts').innerHTML=ven||'No Vencasts yet';
+  document.getElementById('gridBooks').innerHTML=books||'No books yet';
+}
 function doSearch(q){
 q=(q||'').toLowerCase().trim();
-if(!q){load();return}
+if(!q){renderHome();return}
 var f=allP.filter(function(p){return (p.name||'').toLowerCase().indexOf(q)>=0||(p.desc||'').toLowerCase().indexOf(q)>=0||(p.category||'').toLowerCase().indexOf(q)>=0});
 var h='';for(var i=0;i<f.length;i++)h+=cardHTML(f[i]);
 document.getElementById('gridFeatured').innerHTML=h||'No results for "'+esc(q)+'"';
 document.getElementById('gridNew').innerHTML='';
+}
+function openHomeProduct(id){
+  var p=allP.find(function(x){return x._id===id}); if(!p) return;
+  var sec=(p.section||'').toLowerCase();
+  if(sec==='vencasts'){location.href='vencasts.html';return;}
+  var imgs=(p.images&&p.images.length?p.images:[p.image]).filter(Boolean);
+  var gal=imgs.map(function(im){return '<img src="'+im+'" style="width:100%;border-radius:10px;margin:4px 0">'}).join('');
+  var vid=p.video?'<video src="'+p.video+'" controls style="width:100%;border-radius:10px"></video>':'';
+  var price=(p.price||0)===0?'Price on Call':fmt(p.price);
+  document.getElementById('modalBox').innerHTML='<span style="float:right;cursor:pointer;font-size:22px" onclick="closeHomeModal()">✕</span>'+gal+vid+'<h2>'+esc(p.name||'')+'</h2><p>'+esc(p.desc||'')+'</p><p><b style="font-size:18px;color:#c00">'+price+'</b></p><button onclick="homeAddToCart(\''+p._id+'\')" style="background:#0d2f22">🛒 Add to Cart</button><button onclick="closeHomeModal();location.href=\'cart.html\'" style="background:#c9a227;color:#000;margin-top:8px">🛒 Go to Cart</button>';
+  document.getElementById('modal').style.display='block';
+}
+function closeHomeModal(){document.getElementById('modal').style.display='none';}
+function homeAddToCart(id){
+  var p=allP.find(function(x){return x._id===id}); if(!p) return;
+  var cart=JSON.parse(localStorage.getItem('ee_cart')||'[]');
+  var ex=cart.find(function(c){return c.id===id});
+  if(ex) ex.qty=(ex.qty||1)+1; else cart.push({id:id,name:p.name,price:p.price||0,image:p.image||'',qty:1,section:p.section||'ee-shop',category:p.category||'all'});
+  localStorage.setItem('ee_cart',JSON.stringify(cart)); updateCartCount(); alert('✅ Added to cart!'); closeHomeModal();
+}
+function adHtml(a){ var inner=(a.type==='video')?'<video src="'+a.url+'" autoplay muted loop playsinline></video>':'<img src="'+a.url+'">'; var wrap='<div onclick="location.href=\''+(a.link||'#')+'\'" style="cursor:pointer">'+inner+'<div style="padding:8px"><b>'+esc(a.title||'')+'</b></div></div>'; return wrap; }
+async function loadAdvertsHome(){
+  try{
+    var s=await db.collection('vencasts_adverts').get(); var now=Date.now(); var list=[];
+    s.forEach(function(doc){var a=doc.data(); a._id=doc.id; if(a.active===false) return; if((a.package||'')!=='premium') return; var st=a.startDate?(a.startDate.toMillis?a.startDate.toMillis():new Date(a.startDate).getTime()):0; var en=a.endDate?(a.endDate.toMillis?a.endDate.toMillis():new Date(a.endDate).getTime()):0; if(st&&now<st) return; if(en&&now>en) return; list.push(a);});
+    homeAdverts=list;
+    if(list.length){
+      document.getElementById('homeMarquee').style.display='block';
+      var m=list.map(function(a){return a.type==='video'?'<video src="'+a.url+'" autoplay muted loop playsinline></video>':'<img src="'+a.url+'">';}).join('');
+      document.getElementById('marqueeInner').innerHTML=m+m;
+      if(list[0]){document.getElementById('adSpace1').style.display='block'; document.getElementById('adSpace1').innerHTML=adHtml(list[0]);}
+      if(list[1]){document.getElementById('adSpace2').style.display='block'; document.getElementById('adSpace2').innerHTML=adHtml(list[1]);}
+      else if(list[0]){document.getElementById('adSpace2').style.display='block'; document.getElementById('adSpace2').innerHTML=adHtml(list[0]);}
+    }
+  }catch(e){}
 }
 async function load(){
 if(typeof db==='undefined'){document.getElementById('gridFeatured').innerHTML='Firebase not ready - reload';return}
 try{
 var s=await db.collection('products').get();
 allP=[];s.forEach(function(doc){var p=doc.data();p._id=doc.id;allP.push(p)});
-var feat='';var nw='';var ven='';var books='';
-for(var i=0;i<allP.length;i++){var p=allP[i];var sec=(p.section||'').toLowerCase().trim();if(sec==='vencasts'){if(ven.split('card').length<7)ven+=cardHTML(p)}else if(sec==='olebooks'){if(books.split('card').length<7)books+=cardHTML(p)}else{if(feat.split('card').length<9)feat+=cardHTML(p);if(nw.split('card').length<9)nw+=cardHTML(p)}}
-document.getElementById('gridFeatured').innerHTML=feat||'No products yet - EE will add soon';
-document.getElementById('gridNew').innerHTML=nw||'No new arrivals yet';
-document.getElementById('gridVencasts').innerHTML=ven||'No Vencasts yet';
-document.getElementById('gridBooks').innerHTML=books||'No books yet';
+renderHome(); loadAdvertsHome();
 }catch(e){document.getElementById('gridFeatured').innerHTML='Could not load: '+e.message}
 }
 updateCartCount();
