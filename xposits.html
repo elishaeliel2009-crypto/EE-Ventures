@@ -15,7 +15,6 @@
 .chip-row{display:flex;gap:6px;overflow-x:auto;padding:0 10px 6px;scrollbar-width:none}
 .chip-row::-webkit-scrollbar{display:none}
 .chip{flex-shrink:0}
-/* ===== WHATSAPP MEDIA SHELF - 4 PER ROW, TIGHT, NO GAPS ===== */
 .wa-shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:2px;background:#fff}
 .wa-tile{position:relative;aspect-ratio:1/1;overflow:hidden;background:#eee;cursor:pointer}
 .wa-tile img,.wa-tile video{width:100%;height:100%;object-fit:cover;display:block}
@@ -24,16 +23,14 @@
 .wa-tile .priceTag{position:absolute;bottom:3px;left:3px;background:#c00;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:10px}
 .wa-tile .nameTag{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:9px;padding:14px 4px 3px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:600px){.wa-shelf{grid-template-columns:repeat(6,1fr)}}
+.detail-gallery{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.detail-gallery img,.detail-gallery video{width:120px;height:120px;object-fit:cover;border-radius:8px;flex-shrink:0}
 </style>
 </head><body>
-
-<!-- TOP BAR - SAME AS YOURS -->
 <div class="topbar">
 <div class="logo">EE <span>VENTURES</span></div>
 <div class="search"><input id="topSearch" placeholder="Search in Xposits..."><button onclick="doSearch()">🔍</button></div>
 </div>
-
-<!-- CATEGORIES - SAME AS YOURS -->
 <div class="cat-scroll">
 <div class="cat-item" onclick="setCat('all',this)"><div class="cat-icon">🛍️</div><span>All</span></div>
 <div class="cat-item" onclick="setCat('fashion',this)"><div class="cat-icon">👗</div><span>Fashion</span></div>
@@ -43,8 +40,6 @@
 <div class="cat-item" onclick="setCat('food',this)"><div class="cat-icon">🍲</div><span>Food</span></div>
 <div class="cat-item" onclick="setCat('other',this)"><div class="cat-icon">📦</div><span>Other</span></div>
 </div>
-
-<!-- FILTERS - SAME AS YOURS -->
 <div class="filter-row">
 <select id="sortBox" onchange="filterProducts()">
 <option value="new">✨ Newest First</option>
@@ -53,35 +48,30 @@
 <option value="name">🔤 Name A-Z</option>
 </select>
 </div>
-
 <h2 id="resultTitle">All Products</h2>
-<!-- WHATSAPP SHELF - REPLACES grid-2 -->
 <div id="productsList" class="wa-shelf">Loading products...</div>
-
-<!-- AI REMOVED - REPLACED WITH CONTACT -->
 <div style="text-align:center;padding:14px">
 <p class="muted">Can't find what you want? WhatsApp us 👇</p>
-<button class="btn btn-gold" onclick="location.href='https://wa.me/256700000000'">💬 WhatsApp Us</button>
+<button class="btn btn-gold" onclick="location.href='https://wa.me/256789698042'">💬 WhatsApp Us</button>
 </div>
-
 <div class="section"><h3 style="margin:0">💳 Payment</h3><p>MTN MoMo Merchant <b>27554906</b><br>Delivery in Kampala • Pay on Delivery available</p></div>
 <footer>© 2026 EE Ventures • Xposits</footer>
-
-<!-- QUICK VIEW POPUP - STEP 1 -->
 <div id="modalOverlay" class="modal-overlay" onclick="if(event.target===this) closeModal()">
 <div class="modal-wrap"><button class="modal-close" onclick="closeModal()">✕</button><div class="modal" id="modalContent"></div></div>
 </div>
 <div id="toast" class="toast"></div>
-
-<!-- BOTTOM NAV - AI REMOVED, TRAVELS ADDED -->
-<nav class="bottom-nav">
+<!-- FIXED BOTTOM NAV — ALL BUSINESSES + ACCOUNT -->
+<nav class="bottom-nav" style="overflow-x:auto;white-space:nowrap">
 <a href="index.html"><span class="ico">🏠</span>Home</a>
-<a href="xposits.html" class="active"><span class="ico">🛍️</span>Shop</a>
+<a href="xposits.html" class="active"><span class="ico">🛍️</span>Xposits</a>
 <a href="olebooks.html"><span class="ico">📚</span>Books</a>
+<a href="agrofarm.html"><span class="ico">🌾</span>Agrofarm</a>
+<a href="travels.html"><span class="ico">✈️</span>Travels</a>
+<a href="vencasts.html"><span class="ico">🎬</span>Vencasts</a>
 <a href="cart.html" class="nav-item"><span class="ico">🛒</span>Cart<span class="cart-badge" id="cartBadge" style="display:none">0</span></a>
-<a href="vencasts.html"><span class="ico">🎬</span>Videos</a>
+<a href="profile.html"><span class="ico">👤</span>Account</a>
+<a href="my-orders.html"><span class="ico">📦</span>My Orders</a>
 </nav>
-
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 function showToast(t){var el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',2000)}
@@ -92,100 +82,47 @@ function updateCart(){try{var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'
 updateCart();
 var allProducts=[];
 var currentCat='all';
-function setCat(cat,el){
-  currentCat=cat;
-  document.querySelectorAll('.cat-item').forEach(c=>c.style.opacity='1');
-  if(el) el.style.opacity='.6';
-  filterProducts();
-}
+function setCat(cat,el){currentCat=cat;document.querySelectorAll('.cat-item').forEach(c=>c.style.opacity='1');if(el) el.style.opacity='.6';filterProducts();}
 document.getElementById('topSearch').addEventListener('input',filterProducts);
-
-/* ===== CLOUDINARY MEDIA HELPERS - VIDEO + IMAGE IN SAME SHELF ===== */
-function isVideoUrl(u){
-  if(!u) return false;
-  u=u.toLowerCase();
-  return u.includes('/video/') || u.endsWith('.mp4') || u.endsWith('.webm') || u.endsWith('.mov') || u.includes('video/upload');
-}
-function getMediaList(p){
-  var list=[];
-  if(p.media && Array.isArray(p.media)){
-    p.media.forEach(function(m){
-      if(typeof m==='string') list.push({url:m, isVideo:isVideoUrl(m)});
-      else if(m && m.url) list.push({url:m.url, isVideo:(m.type==='video' || isVideoUrl(m.url))});
-    });
-  }
-  if(p.video) list.push({url:p.video, isVideo:true});
-  if(p.videos && Array.isArray(p.videos)) p.videos.forEach(function(u){list.push({url:u, isVideo:true})});
-  if(p.images && Array.isArray(p.images)) p.images.forEach(function(u){list.push({url:u, isVideo:isVideoUrl(u)})});
-  if(p.image) list.unshift({url:p.image, isVideo:isVideoUrl(p.image)});
-  // Remove duplicates
-  var seen={}, out=[];
-  list.forEach(function(m){if(!seen[m.url]){seen[m.url]=1;out.push(m)}});
-  return out;
-}
-function getCover(p){
-  var m=getMediaList(p);
-  return m.length? m[0] : {url:'https://via.placeholder.com/300x300?text=EE', isVideo:false};
-}
-
+function isVideoUrl(u){if(!u) return false;u=u.toLowerCase();return u.includes('/video/')||u.endsWith('.mp4')||u.endsWith('.webm')||u.endsWith('.mov')||u.includes('video/upload');}
+function getMediaList(p){var list=[];if(p.media&&Array.isArray(p.media)){p.media.forEach(function(m){if(typeof m==='string') list.push({url:m,isVideo:isVideoUrl(m)});else if(m&&m.url) list.push({url:m.url,isVideo:(m.type==='video'||isVideoUrl(m.url))});});}if(p.video) list.push({url:p.video,isVideo:true});if(p.videos&&Array.isArray(p.videos)) p.videos.forEach(function(u){list.push({url:u,isVideo:true})});if(p.images&&Array.isArray(p.images)) p.images.forEach(function(u){list.push({url:u,isVideo:isVideoUrl(u)})});if(p.image) list.unshift({url:p.image,isVideo:isVideoUrl(p.image)});var seen={},out=[];list.forEach(function(m){if(!seen[m.url]){seen[m.url]=1;out.push(m)}});return out;}
+function getCover(p){var m=getMediaList(p);return m.length?m[0]:{url:'https://via.placeholder.com/300x300?text=EE',isVideo:false};}
 async function loadProducts(){
   try{
-    var s=await db.collection('products').get();
-    allProducts=[];
-    s.forEach(function(doc){
-      var p=doc.data();p._id=doc.id;
-      var sec=(p.section||'').toLowerCase().trim();
-      if(sec==='olebooks'||sec==='ole books') return;
-      allProducts.push(p);
-    });
+    var s=await db.collection('products').where('section','==','xposits').get();
+    allProducts=[]; s.forEach(function(doc){var p=doc.data();p._id=doc.id;allProducts.push(p);});
     filterProducts();
   }catch(e){document.getElementById('productsList').innerHTML='<p style="padding:12px">Could not load products. Check internet.</p>'}
 }
 function filterProducts(){
   var q=(document.getElementById('topSearch').value||'').toLowerCase().trim();
   var sort=document.getElementById('sortBox').value;
-  var list=allProducts.filter(function(p){
-    var cat=(p.category||p.section||'other').toLowerCase();
-    var name=(p.name||'').toLowerCase();
-    var desc=(p.desc||'').toLowerCase();
-    if(currentCat!=='all' && !cat.includes(currentCat)) return false;
-    if(q && !name.includes(q) && !desc.includes(q) && !cat.includes(q)) return false;
-    return true;
-  });
+  var list=allProducts.filter(function(p){var cat=(p.category||p.section||'other').toLowerCase();var name=(p.name||'').toLowerCase();var desc=(p.desc||'').toLowerCase();if(currentCat!=='all'&&!cat.includes(currentCat)) return false;if(q&&!name.includes(q)&&!desc.includes(q)&&!cat.includes(q)) return false;return true;});
   if(sort==='low') list.sort((a,b)=>(a.price||0)-(b.price||0));
   if(sort==='high') list.sort((a,b)=>(b.price||0)-(a.price||0));
   if(sort==='name') list.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   document.getElementById('resultTitle').textContent=list.length+' Products'+(q?' for "'+q+'"':'');
   if(!list.length){document.getElementById('productsList').innerHTML='<div style="grid-column:1/-1;background:#fff;padding:20px;text-align:center">😔 No products found.<br><span class="muted">Try another search or category.</span></div>';return}
   var h='';
-  list.forEach(function(p){
-    var cover=getCover(p);
-    var price=p.price||p.priceBuy||0;
-    if(cover.isVideo){
-      h+='<div class="wa-tile" onclick="viewProduct(\''+p._id+'\')"><video src="'+cover.url+'" muted playsinline preload="metadata"></video><div class="playBadge">▶️</div><div class="vidLabel">▶ Video</div><div class="priceTag">UGX '+Number(price).toLocaleString()+'</div><div class="nameTag">'+escapeHtml(p.name||'Product')+'</div></div>';
-    } else {
-      h+='<div class="wa-tile" onclick="viewProduct(\''+p._id+'\')"><img src="'+cover.url+'" loading="lazy"><div class="priceTag">UGX '+Number(price).toLocaleString()+'</div><div class="nameTag">'+escapeHtml(p.name||'Product')+'</div></div>';
-    }
-  });
+  list.forEach(function(p){var cover=getCover(p);var price=p.price||p.priceBuy||0;if(cover.isVideo){h+='<div class="wa-tile" onclick="viewProduct(\''+p._id+'\')"><video src="'+cover.url+'" muted playsinline preload="metadata"></video><div class="playBadge">▶️</div><div class="vidLabel">▶ Video</div><div class="priceTag">UGX '+Number(price).toLocaleString()+'</div><div class="nameTag">'+escapeHtml(p.name||'Product')+'</div></div>';}else{h+='<div class="wa-tile" onclick="viewProduct(\''+p._id+'\')"><img src="'+cover.url+'" loading="lazy"><div class="priceTag">UGX '+Number(price).toLocaleString()+'</div><div class="nameTag">'+escapeHtml(p.name||'Product')+'</div></div>';}});
   document.getElementById('productsList').innerHTML=h;
 }
 function escapeHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-
-/* ===== STEP 1: QUICK VIEW POPUP ===== */
 function viewProduct(id){
   var p=allProducts.find(x=>x._id===id);if(!p)return;
-  var cover=getCover(p);
   var price=p.price||p.priceBuy||0;
-  var mediaHtml='';
-  if(cover.isVideo) mediaHtml='<video src="'+cover.url+'" controls playsinline style="width:100%;height:220px;object-fit:cover;background:#000"></video>';
-  else mediaHtml='<img src="'+cover.url+'" style="width:100%;height:220px;object-fit:cover">';
-  openModal(mediaHtml+'<div class="modal-body"><h3>'+escapeHtml(p.name||'Product')+'</h3><p><span class="price" style="font-size:18px!important">UGX '+Number(price).toLocaleString()+'</span>'+(p.oldPrice?' <span class="old-price">UGX '+Number(p.oldPrice).toLocaleString()+'</span>':'')+'</p><p class="muted">'+escapeHtml((p.desc||'').slice(0,120))+'</p><button class="btn btn-block" onclick="location.href=\'product.html?id='+p._id+'\'" style="background:#c9a227;color:#000">👀 View Details → Full Photos, Video & Description</button><button class="btn btn-block" style="margin-top:8px" onclick="addToCart(\''+p._id+'\')">🛒 Add to Cart</button></div>');
+  var media=getMediaList(p);
+  var gal='';
+  media.forEach(function(m){ if(m.isVideo) gal+='<video src="'+m.url+'" controls playsinline style="width:100%;height:220px;object-fit:cover;background:#000"></video>'; else gal+='<img src="'+m.url+'" style="width:100%;height:220px;object-fit:cover">'; });
+  var thumbs='<div class="detail-gallery">'+media.map(function(m){return m.isVideo?'<video src="'+m.url+'" muted preload="metadata"></video>':'<img src="'+m.url+'">'}).join('')+'</div>';
+  var priceTxt=price===0?'Price on Call':'UGX '+Number(price).toLocaleString();
+  openModal(gal+'<div class="modal-body"><h3>'+escapeHtml(p.name||'Product')+'</h3><p><span class="price" style="font-size:18px!important">'+priceTxt+'</span>'+(p.oldPrice?' <span class="old-price">UGX '+Number(p.oldPrice).toLocaleString()+'</span>':'')+'</p><p class="muted">'+escapeHtml(p.desc||'No description')+'</p><p class="muted">Category: '+escapeHtml(p.category||'—')+' • Colors: '+escapeHtml(p.colors||'—')+' • Sizes: '+escapeHtml(p.sizes||'—')+' • Types: '+escapeHtml(p.types||'—')+' • Sold: '+(p.sold||0)+'</p>'+thumbs+'<button class="btn btn-block" style="background:#c9a227;color:#000" onclick="addToCart(\''+p._id+'\')">🛒 Add to Cart</button><button class="btn btn-block" style="margin-top:8px" onclick="closeModal();location.href=\'cart.html\'">🛒 Go to Cart → Checkout</button></div>');
 }
 function addToCart(id){
   var p=allProducts.find(x=>x._id===id);if(!p)return;
   var cart=JSON.parse(localStorage.getItem('ee_cart')||'[]');
   var f=cart.find(c=>c.id===id);
-  if(f)f.qty=(f.qty||1)+1;else cart.push({id:id,name:p.name||'Product',price:p.price||p.priceBuy||0,image:getCover(p).url||'',qty:1});
+  if(f){f.qty=(f.qty||1)+1; f.section=p.section||'xposits';} else cart.push({id:id,name:p.name||'Product',price:p.price||p.priceBuy||0,image:getCover(p).url||'',qty:1,section:p.section||'xposits'});
   localStorage.setItem('ee_cart',JSON.stringify(cart));updateCart();showToast('Added to cart 🛒');closeModal();
 }
 loadProducts();
