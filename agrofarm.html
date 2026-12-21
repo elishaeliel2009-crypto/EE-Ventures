@@ -8,19 +8,34 @@
 #toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
 #toolbar a.active{background:#c9a227;color:#000}
 #cartCount{background:#ff0000;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:2px;display:none}
-body{padding-top:54px}
+body{padding-top:54px;padding-bottom:70px}
 input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 #detailModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:4000;overflow-y:auto;padding:12px}
-#farmBox{background:#fff;border:2px solid #2e7d32;border-radius:12px;padding:12px;margin:12px 0}
-#farmChat{max-height:220px;overflow-y:auto;background:#f9f9f9;padding:8px;border-radius:8px}
+#farmBox,#geminiBox{background:#fff;border:2px solid #2e7d32;border-radius:12px;padding:12px;margin:12px 0}
+#farmChat,#geminiChat{max-height:220px;overflow-y:auto;background:#f9f9f9;padding:8px;border-radius:8px}
 .msg{padding:8px 10px;border-radius:10px;margin:6px 0;font-size:14px}.me{background:#2e7d32;color:#fff;text-align:right}.ai{background:#e8f5e9}
 .chip{display:inline-block;background:#e8f5e9;padding:6px 10px;border-radius:20px;font-size:12px;margin:2px;cursor:pointer;border:1px solid #2e7d32}
+.catBar{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;white-space:nowrap}
+.catBar button{flex-shrink:0;padding:9px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;font-weight:700}
+.catBar button.active{background:#0d2f22;color:#fff}
+.marquee{overflow:hidden;background:#c9a227;color:#000;margin:10px;border-radius:10px;padding:8px 0;white-space:nowrap}
+.marqueeInner{display:inline-block;animation:scrollX 22s linear infinite}
+.marqueeInner img,.marqueeInner video{height:60px;border-radius:8px;margin:0 6px;vertical-align:middle}
+@keyframes scrollX{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.bottom-nav{display:flex;gap:2px;overflow-x:auto;white-space:nowrap;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;z-index:3000;padding:6px}
+.bottom-nav a{flex-shrink:0;text-align:center;text-decoration:none;color:#333;font-size:11px;padding:6px 10px}
+.bottom-nav a.active{color:#0d2f22;font-weight:800}
 </style></head><body>
-<div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
-<a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html" class="active">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="index.html">🔔</a></div>
+<div id="toolbar"><span style="font-weight:700;font-size:16px;padding:8px 4px">EE</span>
+<a href="index.html">🏠 Home</a><a href="ee-shop.html">🏪 EE Shop</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html" class="active">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html">🛒 Cart <span id="cartCount">0</span></a><a href="my-orders.html">📦 My Orders</a><a href="profile.html">👤 Account</a></div>
 <header><h1>EE <span class="gold">VENTURES</span></h1><p>🌾 Agrofarm - Produce + Farm Help</p></header>
-
-<div class="section"><div id="farmBox"><h3>🐄🌾 Farm Help AI - Ask About Your Animals / Crops</h3>
+<div id="agroMarquee" class="marquee" style="display:none"><div class="marqueeInner" id="agroMarqueeInner"></div></div>
+<!-- AI SECTION — All hidden unless Admin General Switch is ON -->
+<div id="aiSection" style="display:none">
+<!-- GEMINI AI — Shows only if General ON + Gemini ON -->
+<div class="section" id="geminiWrap" style="display:none"><div id="geminiBox"><h3>🤖 Farm Help — Smart Assistant</h3><p style="font-size:13px">Ask anything about animals, crops, feeds, diseases.</p><div id="geminiChat"><div class="msg ai">👋 Hello Farmer! Ask me anything about your farm.</div></div><input id="geminiInput" placeholder="e.g. My goat is coughing, what do I do?"><button onclick="askGeminiFarm()" style="background:#0d2f22">Ask →</button><p><small>⚠️ For serious sickness, also call a vet near you.</small></p></div></div>
+<!-- OFFLINE AI — Shows only if General ON + Offline ON — Your original answers, kept -->
+<div class="section" id="offlineWrap" style="display:none"><div id="farmBox"><h3>🐄🌾 Farm Help AI - Ask About Your Animals / Crops</h3>
 <p style="font-size:13px">Tap a quick question or type your own:</p>
 <span class="chip" onclick="quickFarm('My cow is sick, not eating')">🐄 Cow not eating</span>
 <span class="chip" onclick="quickFarm('My chicken has disease')">🐔 Chicken disease</span>
@@ -32,26 +47,33 @@ input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-r
 <button onclick="askFarm()" style="background:#2e7d32">Ask Farm AI →</button>
 <p><small>⚠️ For serious animal sickness, also call a veterinary doctor near you. This AI gives first guidance.</small></p>
 </div></div>
-
-<div class="section"><h2>🌾 Agrofarm Products</h2><input id="search" placeholder="🔍 Search farm products..." oninput="load()"><div class="grid" id="grid">Loading...</div></div>
+</div>
+<div class="section"><h2>🌾 Agrofarm Products</h2><div class="catBar" id="catBar"></div><input id="search" placeholder="🔍 Search farm products..." oninput="load()"><div class="grid" id="grid">Loading...</div></div>
 <div id="detailModal"><div style="background:#fff;max-width:520px;margin:20px auto;border-radius:14px;padding:16px">
 <button onclick="closeDetail()" style="background:#888">✕ Close</button>
-<img id="dImg" style="width:100%;border-radius:10px"><h2 id="dName"></h2><p id="dDesc"></p><p><b id="dPrice"></b></p>
-<p><b>Unit / Type:</b> <span id="dType"></span></p>
+<div id="dGallery"></div><div id="dVideoWrap"></div><h2 id="dName"></h2><p id="dDesc"></p><p><b id="dPrice"></b></p>
+<p><b>Unit / Type:</b> <span id="dType"></span> • <b>Category:</b> <span id="dCat"></span> • <b>Stock:</b> <span id="dStock"></span></p>
 <label>Quantity / Amount (kg / bags / pieces)</label><input id="dQty" type="number" value="1" min="1">
 <button onclick="confirmAdd()">🛒 Add to Cart</button></div></div>
+<nav class="bottom-nav">
+<a href="index.html">🏠<br>Home</a><a href="ee-shop.html">🏪<br>EE Shop</a><a href="xposits.html">🛍️<br>Xposits</a><a href="olebooks.html">📚<br>Books</a><a href="agrofarm.html" class="active">🌾<br>Agrofarm</a><a href="travels.html">✈️<br>Travels</a><a href="vencasts.html">🎬<br>Vencasts</a><a href="cart.html">🛒<br>Cart</a><a href="profile.html">👤<br>Account</a>
+</nav>
 <footer>© 2026 EE Ventures • Pay: MTN MoMo Merchant 27554906</footer>
 <script>
-var allProducts=[], cur=null;
-function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+i.qty},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
-async function load(){ try{ if(!allProducts.length){ let s=await db.collection('products').where('section','==','agrofarm').get(); s.forEach(function(doc){ let p=doc.data(); p._id=doc.id; allProducts.push(p); }); } let q=(document.getElementById('search').value||'').toLowerCase(); let list=allProducts.filter(function(p){ return !q || (p.name||'').toLowerCase().includes(q); }); let h=""; list.forEach(function(p){ let img=p.image||'https://via.placeholder.com/300x200?text=EE+Farm'; h+=`<div class="card"><img src="${img}"><h3>${p.name}</h3><p style="font-size:13px">${(p.desc||'Fresh from EE Agrofarm').slice(0,90)}...</p><p><b>UGX ${p.price}</b></p><button onclick="openDetail('${p._id}')">👀 View Details & Qty</button></div>`; }); document.getElementById('grid').innerHTML=h||"No Agrofarm products yet"; }catch(e){ document.getElementById('grid').innerHTML="Error: "+e.message; } }
-function openDetail(id){ cur=allProducts.find(function(p){return p._id===id}); if(!cur) return; document.getElementById('dImg').src=cur.image||'https://via.placeholder.com/300x200?text=EE+Farm'; document.getElementById('dName').innerText=cur.name; document.getElementById('dDesc').innerText=cur.desc||"Fresh farm product. Choose quantity below."; document.getElementById('dPrice').innerText="UGX "+cur.price; document.getElementById('dType').innerText=cur.unit||cur.types||"Per unit"; document.getElementById('dQty').value=1; document.getElementById('detailModal').style.display='block'; }
+var allProducts=[], cur=null, curCat='all';
+var defaultCats=[{key:'all',label:'🌾 All'},{key:'vegetables',label:'🥬 Vegetables'},{key:'fruits',label:'🍌 Fruits'},{key:'poultry',label:'🐔 Poultry'},{key:'dairy',label:'🥛 Dairy'},{key:'grains',label:'🌽 Grains'},{key:'seeds',label:'🌱 Seeds'},{key:'other',label:'📦 Other'}];
+function updateCartCount(){var c=JSON.parse(localStorage.getItem('ee_cart')||'[]');var t=c.reduce(function(a,i){return a+(i.qty||1)},0);var el=document.getElementById('cartCount');if(t>0){el.style.display='inline';el.innerText=t;}}
+function setCat(c,btn){curCat=c;document.querySelectorAll('.catBar button').forEach(function(b){b.classList.remove('active')});if(btn)btn.classList.add('active');load();}
+async function loadCategories(){var cats=defaultCats; try{var d=await db.collection('settings').doc('agroCategories').get(); if(d.exists&&d.data().list&&d.data().list.length){cats=[{key:'all',label:'🌾 All'}].concat(d.data().list.map(function(x){return {key:String(x.key||x).toLowerCase(),label:String(x.label||x)};}));}}catch(e){} document.getElementById('catBar').innerHTML=cats.map(function(c){return '<button class="'+(c.key==='all'?'active':'')+'" onclick="setCat(\''+c.key+'\',this)">'+c.label+'</button>'}).join('');}
+async function load(){ try{ if(!allProducts.length){ let s=await db.collection('products').where('section','==','agrofarm').get(); s.forEach(function(doc){ let p=doc.data(); p._id=doc.id; allProducts.push(p); }); } let q=(document.getElementById('search').value||'').toLowerCase(); let list=allProducts.filter(function(p){ var okCat=curCat==='all'||String(p.category||'other').toLowerCase()===curCat; var okQ=!q||(p.name||'').toLowerCase().includes(q)||(p.desc||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q); return okCat&&okQ; }); let h=""; list.forEach(function(p){ let img=p.image||'https://via.placeholder.com/300x200?text=EE+Farm'; var stock=p.stock!=null?Number(p.stock):null; var stockTxt=stock==null?'':(stock<=0?'<span style="color:#c00">❌ Out of Stock</span>':'<span style="color:#2e7d32">✅ In Stock: '+stock+'</span>'); var priceTxt=(p.price||0)===0?'Price on Call':'UGX '+Number(p.price||0).toLocaleString(); h+='<div class="card"><img src="'+img+'"><h3>'+p.name+'</h3><p style="font-size:13px">'+((p.desc||'Fresh from EE Agrofarm').slice(0,90))+'...</p><p>'+stockTxt+'</p><p><b>'+priceTxt+'</b></p><button onclick="openDetail(\''+p._id+'\')">👀 View Details & Qty</button></div>'; }); document.getElementById('grid').innerHTML=h||"No Agrofarm products yet"; }catch(e){ document.getElementById('grid').innerHTML="Error: "+e.message; } }
+function openDetail(id){ cur=allProducts.find(function(p){return p._id===id}); if(!cur) return; var imgs=(cur.images&&cur.images.length?cur.images:[cur.image]).filter(Boolean); document.getElementById('dGallery').innerHTML=imgs.map(function(im){return '<img src="'+im+'" style="width:100%;border-radius:10px;margin:4px 0">';}).join(''); document.getElementById('dVideoWrap').innerHTML=cur.video?'<video src="'+cur.video+'" controls style="width:100%;border-radius:10px"></video>':''; document.getElementById('dName').innerText=cur.name; document.getElementById('dDesc').innerText=cur.desc||"Fresh farm product. Choose quantity below."; document.getElementById('dPrice').innerText=(cur.price||0)===0?"Price on Call":"UGX "+Number(cur.price||0).toLocaleString(); document.getElementById('dType').innerText=cur.unit||cur.types||cur.type||"Per unit"; document.getElementById('dCat').innerText=cur.category||'—'; document.getElementById('dStock').innerText=cur.stock!=null?cur.stock:'—'; document.getElementById('dQty').value=1; document.getElementById('detailModal').style.display='block'; }
 function closeDetail(){ document.getElementById('detailModal').style.display='none'; }
-function confirmAdd(){ if(!cur) return; var qty=Number(document.getElementById('dQty').value||1); if(qty<1) qty=1; var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'); var f=c.find(function(i){return i.name===cur.name}); if(f) f.qty+=qty; else c.push({name:cur.name, price:cur.price, qty:qty}); localStorage.setItem('ee_cart',JSON.stringify(c)); updateCartCount(); closeDetail(); if(confirm("Added "+cur.name+" x "+qty+". View Cart now?")) window.location.href='cart.html'; }
+function confirmAdd(){ if(!cur) return; var qty=Number(document.getElementById('dQty').value||1); if(qty<1) qty=1; if(cur.stock!=null&&qty>Number(cur.stock)){alert('❌ Only '+cur.stock+' in stock');return;} if(cur.stock!=null&&Number(cur.stock)<=0){alert('❌ Out of Stock');return;} var c=JSON.parse(localStorage.getItem('ee_cart')||'[]'); var f=c.find(function(i){return i.id===cur._id}); if(f){ if(cur.stock!=null&&f.qty+qty>Number(cur.stock)){alert('❌ Only '+cur.stock+' in stock, you already have '+f.qty+' in cart');return;} f.qty+=qty; } else c.push({id:cur._id,name:cur.name,price:cur.price||0,image:cur.image||'',qty:qty,section:'agrofarm',category:cur.category||'other',unit:cur.unit||cur.types||''}); localStorage.setItem('ee_cart',JSON.stringify(c)); updateCartCount(); closeDetail(); if(confirm("Added "+cur.name+" x "+qty+". View Cart now?")) window.location.href='cart.html'; }
+/* OFFLINE AI — Your original answers, unchanged */
 function quickFarm(q){ document.getElementById('farmInput').value=q; askFarm(); }
 function askFarm(){
   let q=document.getElementById('farmInput').value.trim(); if(!q) return;
-  let chat=document.getElementById('farmChat'); chat.innerHTML+=`<div class="msg me">${q}</div>`; document.getElementById('farmInput').value="";
+  let chat=document.getElementById('farmChat'); chat.innerHTML+='<div class="msg me">'+q+'</div>'; document.getElementById('farmInput').value="";
   let low=q.toLowerCase(); let ans="";
   if(low.includes("cow") && (low.includes("not eating")||low.includes("sick"))) ans="🐄 Cow not eating: 1) Check if it has fever / diarrhoea / bloating. 2) Give clean water + dry grass, remove spoiled feed. 3) If bloated, do NOT give more feed. 4) If no improvement in 24hrs, call a vet - it could be East Coast Fever or worms. Deworm regularly.";
   else if(low.includes("chicken")||low.includes("hen")) ans="🐔 Chicken disease: Keep sick birds separate. Clean water + feed daily. Vaccinate against Newcastle (the big killer). If birds are drooping, not laying, with green diarrhoea - isolate them and call a vet quickly. Keep house dry and clean.";
@@ -60,7 +82,24 @@ function askFarm(){
   else if(low.includes("milk")) ans="🥛 Increase milk: 1) Enough clean water (cow drinks 40-60L/day), 2) Good grass + dairy meal + mineral salt, 3) Milk at same time daily, 4) Deworm + keep cow comfortable & stress-free. Record milk daily to see progress.";
   else if(low.includes("pig")) ans="🐖 Pig care: Clean dry house, clean water, balanced feed (maize bran + greens + protein). Vaccinate, deworm, and keep piglets warm. Separate sick pigs quickly.";
   else ans="🌾 Good question! Tell me: 1) Which animal/crop? 2) What symptoms / problem? 3) How long? Example: 'My cow has diarrhoea for 2 days'. I will give you step-by-step first help, and tell you when to call a vet.";
-  setTimeout(function(){ chat.innerHTML+=`<div class="msg ai">🤖 ${ans}</div>`; chat.scrollTop=chat.scrollHeight; },400);
+  setTimeout(function(){ chat.innerHTML+='<div class="msg ai">🤖 '+ans+'</div>'; chat.scrollTop=chat.scrollHeight; },400);
 }
-updateCartCount();load();
+/* GEMINI AI — Real AI, uses key from Admin Settings */
+async function askGeminiFarm(){
+  var q=document.getElementById('geminiInput').value.trim(); if(!q) return;
+  var chat=document.getElementById('geminiChat'); chat.innerHTML+='<div class="msg me">'+q+'</div>'; document.getElementById('geminiInput').value='';
+  chat.innerHTML+='<div class="msg ai" id="gemTmp">⏳ Thinking...</div>'; chat.scrollTop=chat.scrollHeight;
+  try{
+    var s=await db.collection('settings').doc('main').get(); var key=s.exists?s.data().gemini:'';
+    if(!key){document.getElementById('gemTmp').innerText='❌ AI key not set. Admin will set it soon.';return;}
+    var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'You are a helpful farm assistant for EE Ventures Uganda. Answer briefly, in simple English, with steps. Always say to call a vet for serious animal sickness. Question: '+q}]}]})});
+    var j=await r.json(); if(j.error) throw new Error(j.error.message||'AI error');
+    var t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts[0]?j.candidates[0].content.parts[0].text:'No answer';
+    document.getElementById('gemTmp').innerText='🤖 '+t; document.getElementById('gemTmp').removeAttribute('id');
+  }catch(e){var el=document.getElementById('gemTmp'); if(el) el.innerText='❌ '+e.message;}
+}
+/* SWITCHES — Read from Admin: settings/agroAI = {enabled, gemini, offline} */
+async function checkAgroAI(){ try{var d=await db.collection('settings').doc('agroAI').get(); var cfg=d.exists?d.data():{enabled:false,gemini:false,offline:false}; var gen=cfg.enabled===true; document.getElementById('aiSection').style.display=gen?'block':'none'; document.getElementById('geminiWrap').style.display=(gen&&cfg.gemini===true)?'block':'none'; document.getElementById('offlineWrap').style.display=(gen&&cfg.offline===true)?'block':'none';}catch(e){document.getElementById('aiSection').style.display='none';} }
+async function loadMarquee(){try{var s=await db.collection('vencasts_adverts').get(); var now=Date.now(); var list=[]; s.forEach(function(doc){var a=doc.data(); if(a.active===false) return; var pkg=(a.package||'').toLowerCase(); if(pkg!=='premium'&&pkg!=='vid') return; var st=a.startDate?(a.startDate.toMillis?a.startDate.toMillis():new Date(a.startDate).getTime()):0; var en=a.endDate?(a.endDate.toMillis?a.endDate.toMillis():new Date(a.endDate).getTime()):0; if(st&&now<st) return; if(en&&now>en) return; list.push(a);}); if(list.length){document.getElementById('agroMarquee').style.display='block'; var m=list.map(function(a){return a.type==='video'?'<video src="'+a.url+'" autoplay muted loop playsinline></video>':'<img src="'+a.url+'">';}).join(''); document.getElementById('agroMarqueeInner').innerHTML=m+m;}}catch(e){}}
+loadCategories(); updateCartCount(); load(); checkAgroAI(); loadMarquee();
 </script></body></html>
