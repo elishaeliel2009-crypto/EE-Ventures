@@ -122,7 +122,7 @@ body.dark .cat{color:#aaa}
 <div id="ownerProfile">
 <div class="head"><button onclick="closeOwnerProfile()" style="position:absolute;left:10px;top:10px;background:#ffffff22;color:#fff;border:0;border-radius:20px;padding:6px 12px">← Back</button>
 <button onclick="toggleDarkMode()" style="position:absolute;right:10px;top:10px;background:#c9a227;color:#000;border:0;border-radius:20px;padding:6px 12px;font-weight:800">🌙 Dark Mode</button>
-<img id="opPhoto" src="https://via.placeholder.com/100"><h2 id="opName" style="margin:8px 0 4px">Owner</h2><p id="opHandle" style="color:#ddd;margin:0;font-size:12px"></p></div>
+<img id="opPhoto" src="" onerror="this.style.display='none'"><h2 id="opName" style="margin:8px 0 4px">Owner</h2><p id="opHandle" style="color:#ddd;margin:0;font-size:12px"></p></div>
 <div class="psec"><b>📝 Bio</b><p id="opBio" style="font-size:13px"></p></div>
 <div class="psec"><b>🎬 Their Posts</b><div id="opPosts">Loading...</div></div>
 <div style="padding:0 10px">
@@ -138,7 +138,7 @@ body.dark .cat{color:#aaa}
 <video id="edzVideo" controls playsinline loop></video>
 <img id="edzImage" alt="E-dz image">
 <div class="edzSide">
-<div><img id="edzOwnerImg" src="https://via.placeholder.com/50" style="width:50px;height:50px;border-radius:50%;border:2px solid #fff;object-fit:cover" onclick="openOwnerProfile()"><button id="followBtn" onclick="toggleFollow()" style="font-size:14px;background:#c9a227;color:#000;border-radius:20px;padding:4px 10px;margin-top:4px">➕ Follow</button></div>
+<div><img id="edzOwnerImg" src="" onerror="this.style.display='none'" style="width:50px;height:50px;border-radius:50%;border:2px solid #fff;object-fit:cover" onclick="openOwnerProfile()"><button id="followBtn" onclick="toggleFollow()" style="font-size:14px;background:#c9a227;color:#000;border-radius:20px;padding:4px 10px;margin-top:4px">➕ Follow</button></div>
 <!-- FIX 3: BIO BUTTON ALIGNED WITH LIKE/FOLLOW -->
 <button id="bioBtn" onclick="openOwnerProfile()">👤<small>Bio</small></button>
 <button onclick="toggleLike()">❤️<small id="likeCount">0</small></button>
@@ -146,7 +146,7 @@ body.dark .cat{color:#aaa}
 <button onclick="shareEdz()">↗️<small>Share</small></button>
 <button onclick="downloadEdz()">⬇️<small>Save</small></button>
 </div>
-<div class="edzOwner"><div style="display:flex;gap:8px;align-items:center"><img id="edzOwnerImg2" src="" onclick="openOwnerProfile()"><b id="edzOwnerName" onclick="openOwnerProfile()">Owner</b></div><p id="edzOwnerBio" onclick="openOwnerProfile()"></p><p id="edzTitle"></p></div>
+<div class="edzOwner"><div style="display:flex;gap:8px;align-items:center"><img id="edzOwnerImg2" src="" onerror="this.style.display='none'" onclick="openOwnerProfile()"><b id="edzOwnerName" onclick="openOwnerProfile()">Owner</b></div><p id="edzOwnerBio" onclick="openOwnerProfile()"></p><p id="edzTitle"></p></div>
 <div class="edzActions"><button onclick="nextEdz()" style="background:#ffffff22;color:#fff;width:100%;padding:10px;border:0;border-radius:10px">⬇️ Next Video ⬇️</button></div>
 <div id="commentBox"><div style="display:flex;justify-content:space-between"><b>💬 Comments</b><button onclick="closeComments()" style="width:auto;background:#d32f2f;color:#fff;border:0;border-radius:10px;padding:6px 12px">✕</button></div><div id="commentList" style="margin:10px 0"></div><input id="commentInput" placeholder="Write a comment..."><button onclick="sendComment()" style="background:#0d2f22;color:#fff;width:100%;padding:10px;border:0;border-radius:10px">Send Comment</button></div>
 </div>
@@ -157,6 +157,12 @@ var edzAll=[], edzFeed=[], edzIndex=0, edzMode='foryou', currentUser=null, liked
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function toMs(t){if(!t) return 0; if(t.toMillis) return t.toMillis(); if(t.seconds) return t.seconds*1000; return new Date(t).getTime()}
 function getUser(){ try{return JSON.parse(localStorage.getItem('ee_edz_user')||'null')}catch(e){return null} }
+/* ADJUSTED: real photo check - hides 30x50 placeholder */
+function hasRealPhoto(p){ return !!(p && p.indexOf('via.placeholder')<0 && p.indexOf('50x50')<0 && p.indexOf('30x50')<0 && p.indexOf('placeholder')<0); }
+function setOwnerPhotos(ph){ var ok=hasRealPhoto(ph); ['edzOwnerImg','edzOwnerImg2'].forEach(function(id){ var el=document.getElementById(id); el.style.display=ok?'block':'none'; if(ok) el.src=ph; }); var op=document.getElementById('opPhoto'); if(op){ op.style.display=ok?'block':'none'; if(ok) op.src=ph; } }
+/* ADJUSTED: advert direct file - detect MP4 vs Image from url / type / mediaType */
+function isAdVideo(ad){ var u=(ad.url||'').toLowerCase(); var t=(ad.type||ad.mediaType||'').toLowerCase(); if(t==='video'||t==='mp4') return true; if(t==='image'||t==='img') return false; return /\.(mp4|mov|webm|m4v)(\?|#|$)/.test(u) || u.indexOf('/video/')>=0; }
+function adMedia(ad){ var u=ad.url||''; if(isAdVideo(ad)) return '<video controls playsinline preload="metadata" src="'+u+'" style="width:100%;border-radius:10px"></video>'; return '<img src="'+u+'" style="width:100%;border-radius:10px">'; }
 /* FIX 4: DARK MODE - saved per person (per phone/browser) */
 function applyDarkMode(){ var on=localStorage.getItem('ee_dark_mode')==='1'; document.body.classList.toggle('dark',on); var b=document.getElementById('darkTopBtn'); if(b) b.innerText=on?'☀️ Light':'🌙 Dark'; }
 function toggleDarkMode(){ var on=localStorage.getItem('ee_dark_mode')==='1'; localStorage.setItem('ee_dark_mode',on?'0':'1'); applyDarkMode(); }
@@ -166,7 +172,7 @@ function checkEdzLogin(){ currentUser=getUser(); if(currentUser){ document.getEl
 async function doEdzLogin(){
   var n=document.getElementById('lgName').value.trim(), p=document.getElementById('lgPhone').value.trim(), h=document.getElementById('lgHandle').value.trim();
   if(!n||!p||!h){document.getElementById('lgMsg').innerText='❌ Fill Name + Phone + @handle';return}
-  var u={name:n,phone:p,social:h,photo:document.getElementById('lgPhoto').value.trim()||'https://via.placeholder.com/100',loginId:p,createdAt:new Date()};
+  var u={name:n,phone:p,social:h,photo:document.getElementById('lgPhoto').value.trim()||'',loginId:p,createdAt:new Date()};
   try{ var q=await db.collection('vencasts_users').where('phone','==',p).get(); if(q.empty){ var ref=await db.collection('vencasts_users').add(u); u._id=ref.id; } else { q.forEach(function(doc){u._id=doc.id; u=Object.assign(doc.data(),{_id:doc.id});}); } }catch(e){}
   localStorage.setItem('ee_edz_user',JSON.stringify(u)); localStorage.setItem('ee_phone',p); currentUser=u; document.getElementById('lgMsg').innerText='✅ Welcome '+n; checkEdzLogin(); loadEdz();
 }
@@ -179,22 +185,30 @@ function renderLive(list,elId){ var h=''; list.forEach(function(c){ var icon=c.t
 /* FIX 1: UPLOAD */
 function openUpload(){ if(!getUser()){alert('🔐 Login to upload'); showTab('edz',document.querySelectorAll('.tabs button')[2]); return} document.getElementById('uploadModal').style.display='flex'; }
 function closeUpload(){ document.getElementById('uploadModal').style.display='none'; }
+/* ADJUSTED: upload to preset ee_vencasts, UI shows only Uploading... */
 function submitUpload(){
   var type=document.getElementById('upType').value, title=document.getElementById('upTitle').value.trim(), bio=document.getElementById('upBio').value.trim(), file=document.getElementById('upFile').files[0], msg=document.getElementById('upMsg');
   var u=getUser(); if(!u){alert('🔐 Login first');return}
   if(!title||!file){msg.innerText='❌ Add Title + choose Video/Image';return}
   if(type==='video' && file.type.indexOf('video')!==0){msg.innerText='❌ Choose a video file';return}
   if(type==='image' && file.type.indexOf('image')!==0){msg.innerText='❌ Choose an image file';return}
-  msg.innerText='⏳ Checking / Uploading...';
-  var done=function(dataUrl){
-    var clip={title:title,bio:bio,desc:bio,social:u.social,author:u.social,ownerPhoto:u.photo,photo:u.photo,likes:0,commentsCount:0,createdAt:new Date(),status:'approved',mediaType:type};
-    if(type==='video'){clip.video=dataUrl;clip.url=dataUrl}else{clip.image=dataUrl;clip.video='';clip.url=dataUrl}
-    db.collection('vencasts_clips').add(clip).then(function(){ msg.innerText='✅ Published!'; document.getElementById('upTitle').value=''; document.getElementById('upBio').value=''; document.getElementById('upFile').value=''; setTimeout(function(){closeUpload(); loadEdz();},600); }).catch(function(e){msg.innerText='❌ '+e.message});
+  msg.style.color='#0d2f22'; msg.innerText='⏳ Uploading...';
+  var saveClip=function(downloadUrl){
+    var clip={title:title,bio:bio,desc:bio,social:u.social,author:u.social,ownerPhoto:u.photo||'',photo:u.photo||'',likes:0,commentsCount:0,createdAt:new Date(),status:'approved',mediaType:type};
+    if(type==='video'){clip.video=downloadUrl;clip.url=downloadUrl}else{clip.image=downloadUrl;clip.video='';clip.url=downloadUrl}
+    db.collection('vencasts_clips').add(clip).then(function(){ msg.style.color='green'; msg.innerText='✅ Published!'; document.getElementById('upTitle').value=''; document.getElementById('upBio').value=''; document.getElementById('upFile').value=''; setTimeout(function(){closeUpload(); loadEdz();},600); }).catch(function(e){msg.style.color='#c00'; msg.innerText='❌ '+e.message});
   };
-  var reader=new FileReader();
+  var doUpload=function(){
+    var fd=new FormData(); fd.append('file',file); fd.append('upload_preset','ee_vencasts');
+    var xhr=new XMLHttpRequest(); xhr.open('POST','https://api.cloudinary.com/v1_1/raof0tgy/auto/upload',true);
+    xhr.upload.onprogress=function(e){ if(e.lengthComputable){ msg.innerText='⏳ Uploading... '+Math.round((e.loaded/e.total)*100)+'%'; } };
+    xhr.onload=function(){ try{ var r=JSON.parse(xhr.responseText); if(r.secure_url){ saveClip(r.secure_url); } else { msg.style.color='#c00'; msg.innerText='❌ Upload failed - try again'; } }catch(e){ msg.style.color='#c00'; msg.innerText='❌ Upload failed - try again'; } };
+    xhr.onerror=function(){ msg.style.color='#c00'; msg.innerText='❌ Upload failed - check internet'; };
+    xhr.send(fd);
+  };
   if(type==='video'){
-    var tmp=document.createElement('video'); tmp.preload='metadata'; tmp.onloadedmetadata=function(){ URL.revokeObjectURL(tmp.src); if(tmp.duration>360){msg.innerText='❌ Video is '+Math.round(tmp.duration)+' sec — max 6 min (360 sec). Trim it and try again.'; return} reader.onload=function(){done(reader.result)}; reader.readAsDataURL(file); }; tmp.src=URL.createObjectURL(file);
-  } else { reader.onload=function(){done(reader.result)}; reader.readAsDataURL(file); }
+    var tmp=document.createElement('video'); tmp.preload='metadata'; tmp.onloadedmetadata=function(){ URL.revokeObjectURL(tmp.src); if(tmp.duration>360){msg.style.color='#c00'; msg.innerText='❌ Video is '+Math.round(tmp.duration)+' sec — max 6 min (360 sec). Trim it and try again.'; return} doUpload(); }; tmp.src=URL.createObjectURL(file);
+  } else { doUpload(); }
 }
 // --- E-DZ ---
 function setEdzFeed(mode,btn){ edzMode=mode; document.querySelectorAll('.edzTop button').forEach(function(b){b.classList.remove('active')}); if(btn)btn.classList.add('active'); buildFeed(); edzIndex=0; showEdzCurrent(); }
@@ -222,15 +236,14 @@ function openEdzFull(idx){ if(!getUser()){ alert('🔐 Login to use E-dz'); show
 function closeEdzFull(){ document.getElementById('edzFull').style.display='none'; var v=document.getElementById('edzVideo'); v.pause(); v.src=''; document.getElementById('commentBox').style.display='none'; }
 function showEdzCurrent(){
   var item=edzFeed[edzIndex]; if(!item){ document.getElementById('edzVideo').src=''; return; }
-  if(item.kind==='advert'){ var ad=item.data; document.getElementById('edzVideo').src=''; document.getElementById('edzVideo').style.display='none'; document.getElementById('edzImage').style.display='none'; document.getElementById('edzTitle').innerText='📢 Sponsored - '+(ad.title||'Advert'); document.getElementById('edzOwnerName').innerText='EE Adverts'; document.getElementById('edzOwnerBio').innerText='Tap to open advert link'; document.getElementById('likeCount').innerText='—'; document.getElementById('commentCount').innerText='—'; document.getElementById('edzOwnerImg').src='https://via.placeholder.com/50'; document.getElementById('edzOwnerImg2').src='https://via.placeholder.com/50'; return; }
+  if(item.kind==='advert'){ var ad=item.data; document.getElementById('edzVideo').src=''; document.getElementById('edzVideo').style.display='none'; document.getElementById('edzImage').style.display='none'; document.getElementById('edzTitle').innerText='📢 Sponsored - '+(ad.title||'Advert'); document.getElementById('edzOwnerName').innerText='EE Adverts'; document.getElementById('edzOwnerBio').innerText='Tap to open advert link'; document.getElementById('likeCount').innerText='—'; document.getElementById('commentCount').innerText='—'; setOwnerPhotos(''); return; }
   var c=item.data; var v=document.getElementById('edzVideo'); var im=document.getElementById('edzImage');
   if(c.mediaType==='image'){ v.pause(); v.src=''; v.style.display='none'; im.src=c.image||c.url||''; im.style.display='block'; }
   else { im.style.display='none'; im.src=''; v.style.display='block'; v.src=c.video||c.url||''; v.play().catch(function(){}); }
   document.getElementById('edzTitle').innerText=c.title||'';
   document.getElementById('edzOwnerName').innerText=c.social||c.author||'Owner';
   document.getElementById('edzOwnerBio').innerText=c.bio||c.desc||'';
-  document.getElementById('edzOwnerImg').src=c.ownerPhoto||c.photo||'https://via.placeholder.com/50';
-  document.getElementById('edzOwnerImg2').src=c.ownerPhoto||c.photo||'https://via.placeholder.com/50';
+  setOwnerPhotos(c.ownerPhoto||c.photo||'');
   document.getElementById('likeCount').innerText=c.likes||0;
   document.getElementById('commentCount').innerText=c.commentsCount||0;
   var following=JSON.parse(localStorage.getItem('ee_following')||'[]');
@@ -242,7 +255,7 @@ function nextEdz(){ edzIndex++; if(edzIndex>=edzFeed.length) edzIndex=0; showEdz
 function openOwnerProfile(){
   var c=window._currentClip; if(!c) return;
   try{ sessionStorage.setItem('ee_return_video', JSON.stringify({index:edzIndex,mode:edzMode,clipId:c._id})); }catch(e){}
-  document.getElementById('opPhoto').src=c.ownerPhoto||c.photo||'https://via.placeholder.com/100';
+  setOwnerPhotos(c.ownerPhoto||c.photo||'');
   document.getElementById('opName').innerText=c.social||c.author||'Owner';
   document.getElementById('opHandle').innerText=c.social||c.author||'';
   document.getElementById('opBio').innerText=c.bio||c.desc||'No bio yet.';
@@ -273,7 +286,7 @@ async function load(){
     document.getElementById('gridNew').innerHTML=nw||'No New Releases yet'; document.getElementById('gridFree').innerHTML=fr||'No Free Movies yet'; document.getElementById('gridAll').innerHTML=al||'No Movies yet';
     try{ var d=await db.collection('settings').doc('eePick').get(); var pick=null; if(d.exists && d.data().movieId){ pick=allMovies.find(function(x){return x._id===d.data().movieId}) } if(!pick && allMovies.length) pick=allMovies[Math.floor(Math.random()*allMovies.length)]; if(pick){ heroMovie=pick; document.getElementById('heroImg').src=pick.image||''; document.getElementById('heroTitle').innerText='⭐ EE Pick - '+pick.name; document.getElementById('heroDesc').innerText=pick.desc||''; } var pk=''; if(pick) pk+=movieCard(pick); var rest=allMovies.filter(function(x){return !pick||x._id!==pick._id}).slice(0,6); rest.forEach(function(p){pk+=movieCard(p)}); document.getElementById('gridPick').innerHTML=pk||'No EE Pick yet'; }catch(e){}
     try{ var ch=await db.collection('vencasts_channels').get(); liveArr=[]; ch.forEach(function(doc){var c=doc.data(); if(c.active===false) return; liveArr.push(c)}); renderLive(liveArr.filter(function(c){return (c.type||'tv')==='tv'}),'gridLiveTV'); renderLive(liveArr.filter(function(c){return c.type==='radio'}),'gridRadio'); renderLive(liveArr.filter(function(c){return c.type==='youtube'}),'gridYT'); }catch(e){}
-    try{ var a=await db.collection('vencasts_adverts').limit(50).get(); var adArr=[]; a.forEach(function(doc){var ad=doc.data(); if(ad.active!==false) adArr.push(ad)}); adArr.sort(function(a,b){return toMs(b.createdAt)-toMs(a.createdAt)}); var ah='', top=''; var i=0; adArr.forEach(function(ad){ var media=ad.type==='video'?'<video controls src="'+ad.url+'" style="width:100%;border-radius:10px"></video>':'<img src="'+ad.url+'" style="width:100%;border-radius:10px">'; ah+='<div style="margin:10px 0"><a href="'+(ad.link||'#')+'" target="_blank">'+media+'</a><b>'+esc(ad.title||'Advert')+'</b></div>'; if(i<2) top+='<div style="margin-bottom:10px"><a href="'+(ad.link||'#')+'" target="_blank">'+media+'</a></div>'; i++; }); document.getElementById('advertsList').innerHTML=ah||'No Adverts yet'; document.getElementById('topAdverts').innerHTML=top; }catch(e){}
+    try{ var a=await db.collection('vencasts_adverts').limit(50).get(); var adArr=[]; a.forEach(function(doc){var ad=doc.data(); if(ad.active!==false) adArr.push(ad)}); adArr.sort(function(a,b){return toMs(b.createdAt)-toMs(a.createdAt)}); var ah='', top=''; var i=0; adArr.forEach(function(ad){ var media=adMedia(ad); ah+='<div style="margin:10px 0"><a href="'+(ad.link||'#')+'" target="_blank">'+media+'</a><b>'+esc(ad.title||'Advert')+'</b></div>'; if(i<2) top+='<div style="margin-bottom:10px"><a href="'+(ad.link||'#')+'" target="_blank">'+media+'</a></div>'; i++; }); document.getElementById('advertsList').innerHTML=ah||'No Adverts yet'; document.getElementById('topAdverts').innerHTML=top; }catch(e){}
     checkEdzLogin(); loadEdz();
   }catch(e){ console.log(e); }
 }
