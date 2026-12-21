@@ -9,7 +9,7 @@
 #toolbar{position:fixed;top:0;left:0;right:0;z-index:3000;background:#0d2f22;color:#fff;display:flex;align-items:center;gap:4px;padding:8px;overflow-x:auto;white-space:nowrap}
 #toolbar a{color:#fff;text-decoration:none;font-family:Arial;font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#ffffff15;flex-shrink:0}
 #toolbar a.active{background:#c9a227;color:#000}
-body{padding-top:54px}
+body{padding-top:54px;padding-bottom:70px}
 input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 .payOpt{border:2px solid #ddd;border-radius:10px;padding:12px;margin:6px 0;cursor:pointer;background:#fff}
 .payOpt.sel{border-color:#0d4a2e;background:#e8f5e9}
@@ -22,182 +22,155 @@ input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc
 .payStep.mtn{border-left-color:#ffcc00;background:#fffde7}
 .payStep.airtel{border-left-color:#e60000;background:#ffebee}
 .copyBtn{background:#0d2f22 !important;width:auto !important;padding:6px 12px !important;font-size:12px !important;display:inline-block;margin:2px}
+.bottom-nav{display:flex;gap:2px;overflow-x:auto;white-space:nowrap;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;z-index:3000;padding:6px}
+.bottom-nav a{flex-shrink:0;text-align:center;text-decoration:none;color:#333;font-size:11px;padding:6px 10px}
+.bottom-nav a.active{color:#0d2f22;font-weight:800}
 </style></head><body>
 <div id="toolbar"><span style="font-family:Georgia,serif;font-weight:700;font-size:16px;padding:8px 4px">EE</span>
-<a href="index.html">🏠 Home</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html" class="active">🛒 Cart</a><a href="my-orders.html">📦 My Orders</a></div>
+<a href="index.html">🏠 Home</a><a href="ee-shop.html">🏪 EE Shop</a><a href="xposits.html">🛍️ Xposits</a><a href="vencasts.html">🎬 Vencasts</a><a href="olebooks.html">📚 Ole Books</a><a href="agrofarm.html">🌾 Agrofarm</a><a href="travels.html">✈️ Travels</a><a href="cart.html" class="active">🛒 Cart</a><a href="my-orders.html">📦 My Orders</a><a href="profile.html">👤 Account</a></div>
 <header><h1>EE <span class="gold">VENTURES</span></h1><p>🛒 Your Cart - Pay Half Now or Full Now. No Pay on Delivery.</p></header>
-
 <div class="section"><h2>🛒 Cart</h2><div id="cartList">Loading...</div>
 <p style="font-size:18px"><b>Total (Products): UGX <span id="total">0</span></b></p>
-<p style="font-size:12px;color:#666">Delivery / boda fee is confirmed on WhatsApp by Admin depending on your pin. Delivery fee is NOT refundable.</p>
+<p><b>Delivery Fee: UGX <span id="delFeeTxt">0</span></b> <span id="delFeeNote" style="font-size:12px;color:#666"></span></p>
+<p style="font-size:18px"><b>Grand Total (Products + Delivery): UGX <span id="grandTotal">0</span></b></p>
 <p id="halfInfo" style="background:#fff3cd;padding:10px;border-radius:8px;display:none"></p>
 </div>
-
 <div class="section"><h2>📝 Your Details</h2>
 <input id="name" placeholder="Your Name *"><input id="phone" placeholder="Phone e.g. 0789698042 *"><input id="address" placeholder="Your Physical Location / Area *">
-<p class="small">📍 <b>Your Location Pin (where you are now)</b> - Tap map below</p>
-<div class="mapHint">👆 Tap on the map to drop your pin. Drag pin to move it. Map is live inside Cart - no need to open Google Maps app.</div>
-<div id="clientMap" class="mapBox"></div>
-<div style="display:flex;gap:6px"><button onclick="useMyLocation('client')" style="background:#25D366;flex:1">📍 Use My Current GPS</button><button onclick="centerMap('client')" style="background:#0d2f22;flex:1">🎯 Center To Kampala</button></div>
-<p id="clientPin"></p>
-<label><input type="checkbox" id="diffCheck" onchange="document.getElementById('diffBox').style.display=this.checked?'block':'none'; if(this.checked){ setTimeout(function(){ initDelMap(); },200); }" style="width:auto"> Deliver to a different location?</label>
-<div id="diffBox" style="display:none">
-<input id="delAddress" placeholder="Delivery Address / Landmark e.g. Sonide, Namugongo near Shell">
-<p class="small"><b>📍 Delivery Pin - Tap Map Below:</b><br>Tap exactly where boda should deliver. Pin saves automatically. No link to copy!</p>
-<div id="delMap" class="mapBox"></div>
-<div style="display:flex;gap:6px"><button onclick="useMyLocation('del')" style="background:#25D366;flex:1">📍 Use My Current GPS As Delivery Pin</button><button onclick="centerMap('del')" style="background:#0d2f22;flex:1">🎯 Center To Kampala</button></div>
-<p id="delPin"></p>
-<p class="small">Old method still works if you want it (optional):</p>
-<input id="delMapsLink" placeholder="Paste Google Maps link (optional)">
-<button onclick="parseMapsLink('del')" style="background:#888">✅ Confirm From Link (Optional)</button>
-</div>
+<h3>🚚 Delivery — Pick Region, Then Area, Then Drop Pin</h3>
+<label>Region *</label><select id="delRegion" onchange="onRegionChange()"><option value="">— Pick Region —</option></select>
+<label>Area *</label><select id="delArea" onchange="onAreaChange()"><option value="">— Pick Area First —</option></select>
+<p id="delFeeBox" style="background:#e8f5e9;padding:10px;border-radius:8px">Pick Region + Area to see delivery fee.</p>
+<div id="contactEEBox" style="display:none;background:#fff3cd;padding:10px;border-radius:8px">Delivery fee not set for this area yet.<br>Contact EE: <a href="https://wa.me/256789698042">WhatsApp 0789698042</a> • <a href="mailto:eeventureslimited1@gmail.com">eeventureslimited1@gmail.com</a><br>Admin will confirm fee on WhatsApp. You can still order — fee will be added by Admin.</div>
+<p class="small">📍 <b>ONE Map — Delivery Pin</b> — Pick Region + Area first, then map opens here.</p>
+<div style="display:flex;gap:6px"><button onclick="switchMap('osm')" style="background:#2e7d32;flex:1">🗺️ OpenStreetMap</button><button onclick="switchMap('google')" style="background:#4285F4;flex:1">🗺️ Google Maps</button></div>
+<div class="mapHint">👆 Tap on the map to drop your pin. Drag pin to move it. Or tap GPS button below.</div>
+<div id="mainMap" class="mapBox"></div>
+<div style="display:flex;gap:6px"><button onclick="useMyLocation()" style="background:#25D366;flex:1">📍 Tap — Drop My Location as GPS Shows</button><button onclick="centerMap()" style="background:#0d2f22;flex:1">🎯 Center To Kampala</button></div>
+<p id="clientPin"></p><p id="placeName" style="font-size:13px;color:#333"></p>
+<label><input type="checkbox" id="diffCheck" onchange="document.getElementById('diffBox').style.display=this.checked?'block':'none'" style="width:auto"> Deliver to a different location? (Different address text only — pin stays on ONE map above)</label>
+<div id="diffBox" style="display:none"><input id="delAddress" placeholder="Delivery Address / Landmark e.g. Sonide, Namugongo near Shell"></div>
 <textarea id="note" placeholder="Note (optional)"></textarea>
 </div>
-
 <div class="section"><h2>💳 How Do You Want To Pay?</h2>
 <div class="payOpt sel" id="optHalf" onclick="selectPay('half')"><b>✅ Pay HALF Now (50%) + Half on Delivery</b><br><small>Pay half to confirm, rest when we deliver. Best for big orders.</small><p id="halfAmount"></p></div>
 <div class="payOpt" id="optFull" onclick="selectPay('full')"><b>Pay FULL Now (100%)</b><br><small>Pay everything now manually via MTN / Airtel.</small></div>
-<div class="refundBox"><b>⚠️ Refund Policy — Read Before Paying:</b><br>If you reject / return the product on delivery, we refund <b>ONLY the product price</b>. <b>Delivery / boda cost is NOT refunded</b>, because boda was already paid. Applies to EE Shop, Xposits, Ole Books (hard copies), Agrofarm & Travels.<br>By paying Half or Full, you agree to this.</div>
-<label><input type="checkbox" id="agreeRefund" style="width:auto"> I agree — refund is product price only, delivery NOT refunded *</label>
+<div class="refundBox"><b>⚠️ Refund Policy — Read Before Paying:</b><br>If you cancel <b>before shipping starts</b> (Order Received / Preparing & Packing), we refund <b>Product + Delivery</b>.<br>If shipping has already started, we refund <b>Product ONLY</b>, Delivery is kept, because boda was already paid.<br>Applies to EE Shop, Xposits, Ole Books (hard copies), Agrofarm & Travels.<br>By paying Half or Full, you agree to this.</div>
+<label><input type="checkbox" id="agreeRefund" style="width:auto"> I agree — refund as above *</label>
 <label>Your MoMo / Airtel Number (number you will pay from)</label><input id="momoPhone" placeholder="e.g. 0789698042">
 <button onclick="checkout()" style="font-size:16px">💰 PLACE ORDER & SEE HOW TO PAY →</button>
 <p><small>MTN Merchant: <b>27554906</b> • Airtel: <b>0789698042</b> • EE Ventures Ltd<br>After placing order, Admin gets notification in Admin + WhatsApp.</small></p>
 </div>
-
 <div id="payModal"><div style="background:#fff;max-width:480px;margin:20px auto;border-radius:14px;padding:18px;text-align:center">
-<h2 id="payTitle">💳 Pay Now - Follow Steps Below</h2>
-<p id="payMsg"></p>
-<p><b id="payAmount" style="font-size:18px"></b></p>
-
-<div class="payStep mtn"><b>🟡 MTN MoMo Users - Pay To Merchant:</b><br>
-1. Dial <b>*165*3#</b><br>
-2. Choose <b>Pay Merchant / Pay Bill</b><br>
-3. Enter Merchant Code: <b>27554906</b> <button class="copyBtn" onclick="copyText('27554906')">📋 Copy Code</button><br>
-4. Enter Amount: <b id="payAmountMTN"></b> <button class="copyBtn" onclick="copyText(document.getElementById('payAmountMTN').innerText.replace(/[^0-9]/g,''))">📋 Copy Amount</button><br>
-5. Enter Reference: <b id="payRef"></b><br>
-6. Approve with your <b>MoMo PIN</b><br>
-<small>Merchant Name: EE Ventures Ltd</small></div>
-
-<div class="payStep airtel"><b>🔴 Airtel Money Users - Send To Number:</b><br>
-1. Dial <b>*185#</b> → Send Money<br>
-2. Send To: <b>0789698042</b> <button class="copyBtn" onclick="copyText('0789698042')">📋 Copy Number</button><br>
-3. Amount: <b id="payAmountAirtel"></b><br>
-4. Reference: <b id="payRef2"></b><br>
-5. Approve with your <b>Airtel PIN</b><br>
-<small>Airtel Merchant Code coming soon - for now send to number above.</small></div>
-
+<h2 id="payTitle">💳 Pay Now - Follow Steps Below</h2><p id="payMsg"></p><p><b id="payAmount" style="font-size:18px"></b></p>
+<div class="payStep mtn"><b>🟡 MTN MoMo Users - Pay To Merchant:</b><br>1. Dial <b>*165*3#</b><br>2. Choose <b>Pay Merchant / Pay Bill</b><br>3. Enter Merchant Code: <b>27554906</b> <button class="copyBtn" onclick="copyText('27554906')">📋 Copy Code</button><br>4. Enter Amount: <b id="payAmountMTN"></b> <button class="copyBtn" onclick="copyText(document.getElementById('payAmountMTN').innerText.replace(/[^0-9]/g,''))">📋 Copy Amount</button><br>5. Enter Reference: <b id="payRef"></b><br>6. Approve with your <b>MoMo PIN</b><br><small>Merchant Name: EE Ventures Ltd</small></div>
+<div class="payStep airtel"><b>🔴 Airtel Money Users - Send To Number:</b><br>1. Dial <b>*185#</b> → Send Money<br>2. Send To: <b>0789698042</b> <button class="copyBtn" onclick="copyText('0789698042')">📋 Copy Number</button><br>3. Amount: <b id="payAmountAirtel"></b><br>4. Reference: <b id="payRef2"></b><br>5. Approve with your <b>Airtel PIN</b><br><small>Airtel Merchant Code coming soon - for now send to number above.</small></div>
 <p style="font-size:13px;color:#555">After paying, copy your <b>Transaction ID</b> from SMS, paste it here, then tap I Have Paid.</p>
 <div style="display:flex;gap:6px"><input id="txnInput" placeholder="Transaction ID from SMS * e.g. 1234567890" style="text-align:center;font-weight:700;flex:1"><button onclick="pasteTxn()" style="background:#0d2f22;width:auto;flex-shrink:0">📋 Paste</button></div>
 <button onclick="checkPayment()" style="background:#25D366">✅ I Have Paid - Submit Txn ID</button>
 <button onclick="closePayModal()" style="background:#888">Cancel / I Will Pay Later</button>
 <p><small>Order is already saved in Admin + WhatsApp sent to Admin. Admin will verify your Txn ID in MoMo / Airtel. You can track in My Orders.</small></p>
 </div></div>
+<nav class="bottom-nav"><a href="index.html">🏠<br>Home</a><a href="ee-shop.html">🏪<br>EE Shop</a><a href="xposits.html">🛍️<br>Xposits</a><a href="vencasts.html">🎬<br>Vencasts</a><a href="olebooks.html">📚<br>Ole Books</a><a href="agrofarm.html">🌾<br>Agrofarm</a><a href="travels.html">✈️<br>Travels</a><a href="cart.html" class="active">🛒<br>Cart</a><a href="profile.html">👤<br>Account</a></nav>
 <footer>© 2026 EE Ventures</footer>
 <script>
 var cart=JSON.parse(localStorage.getItem('ee_cart')||'[]');
-var payType='half', curOrderId=null, curPayAmount=0, clientLat="", clientLng="", delLat="", delLng="", clientMapsLink="", delMapsLink="";
+var payType='half', curOrderId=null, curPayAmount=0, clientLat="", clientLng="", clientMapsLink="";
 var ADMIN_WHATSAPP="256789698042";
-var clientMap=null, delMap=null, clientMarker=null, delMarker=null;
+var mainMap=null, mainMarker=null, osmLayer=null, googleLayer=null, mapMode='osm';
+var deliveryPresets={regions:[]};
+var curDelFee=0, curDelFeePending=true, curRegion='', curArea='';
+var pinSaveAsked=false;
+var defaultPresets={regions:[{region:'Kampala',areas:[{area:'Central',fee:0,free:true},{area:'Nakawa',fee:5000},{area:'Rubaga',fee:5000},{area:'Makindye',fee:5000},{area:'Kawempe',fee:5000}]},{region:'Mukono',areas:[{area:'Seeta',fee:10000},{area:'Mukono Town',fee:10000},{area:'Sonide',fee:12000}]},{region:'Wakiso',areas:[{area:'Namugongo',fee:8000},{area:'Kira',fee:8000}]},{region:'Jinja',areas:[{area:'Jinja Town',fee:15000}]}]};
 function copyText(t){ if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ alert('Copied: '+t); }); else { var i=document.createElement('input'); i.value=t; document.body.appendChild(i); i.select(); document.execCommand('copy'); document.body.removeChild(i); alert('Copied: '+t); } }
-async function pasteTxn(){
-  try{ var t=await navigator.clipboard.readText(); if(t){ document.getElementById('txnInput').value=t.trim(); } else { alert('Nothing copied yet. Copy Txn ID from SMS first, then tap Paste.'); } }
-  catch(e){ alert('Tap inside the box and long-press → Paste'); }
-}
+async function pasteTxn(){ try{ var t=await navigator.clipboard.readText(); if(t){ document.getElementById('txnInput').value=t.trim(); } else { alert('Nothing copied yet. Copy Txn ID from SMS first, then tap Paste.'); } }catch(e){ alert('Tap inside the box and long-press → Paste'); } }
+function cartTotal(){return cart.reduce(function(a,i){return a+i.price*i.qty},0);}
+function grandTotal(){return cartTotal()+curDelFee;}
 function render(){
-  var list=document.getElementById('cartList'); if(!cart.length){ list.innerHTML="<p>Cart empty. Go shop.</p>"; document.getElementById('total').innerText="0"; return; }
-  var total=0, h="";
-  cart.forEach(function(it,i){ var sub=it.price*it.qty; total+=sub; h+='<div style="background:#fff;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between"><div><b>'+it.name+'</b><br>UGX '+it.price+' x '+it.qty+' = UGX '+sub+'</div><button style="background:red;width:auto;padding:6px 10px" onclick="removeItem('+i+')">✕</button></div>'; });
-  list.innerHTML=h; document.getElementById('total').innerText=total.toLocaleString();
-  document.getElementById('halfAmount').innerHTML="<b>Pay Now: UGX "+Math.round(total/2).toLocaleString()+" | Balance on Delivery: UGX "+Math.round(total/2).toLocaleString()+"</b>";
-  document.getElementById('halfInfo').style.display='block'; document.getElementById('halfInfo').innerHTML="Pay Half Now: <b>UGX "+Math.round(total/2).toLocaleString()+"</b> • Balance on Delivery: <b>UGX "+Math.round(total/2).toLocaleString()+"</b>";
+  var list=document.getElementById('cartList'); if(!cart.length){ list.innerHTML="<p>Cart empty. Go shop.</p>"; document.getElementById('total').innerText="0"; document.getElementById('grandTotal').innerText="0"; return; }
+  var total=cartTotal(), h="";
+  cart.forEach(function(it,i){ var sub=it.price*it.qty; total+=sub; h+='<div style="background:#fff;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between"><div><b>'+it.name+'</b><br><small>'+(it.section||'')+'</small><br>UGX '+it.price+' x '+it.qty+' = UGX '+sub+'</div><button style="background:red;width:auto;padding:6px 10px" onclick="removeItem('+i+')">✕</button></div>'; });
+  list.innerHTML=h; document.getElementById('total').innerText=cartTotal().toLocaleString(); document.getElementById('delFeeTxt').innerText=curDelFee.toLocaleString(); document.getElementById('grandTotal').innerText=grandTotal().toLocaleString();
+  document.getElementById('halfAmount').innerHTML="<b>Pay Now: UGX "+Math.round(grandTotal()/2).toLocaleString()+" | Balance on Delivery: UGX "+Math.round(grandTotal()/2).toLocaleString()+"</b>";
+  document.getElementById('halfInfo').style.display='block'; document.getElementById('halfInfo').innerHTML="Products: UGX "+cartTotal().toLocaleString()+" + Delivery: UGX "+curDelFee.toLocaleString()+" = Grand: <b>UGX "+grandTotal().toLocaleString()+"</b><br>Pay Half Now: <b>UGX "+Math.round(grandTotal()/2).toLocaleString()+"</b> • Balance on Delivery: <b>UGX "+Math.round(grandTotal()/2).toLocaleString()+"</b>";
 }
 function removeItem(i){ cart.splice(i,1); localStorage.setItem('ee_cart',JSON.stringify(cart)); render(); }
 function selectPay(t){ payType=t; document.querySelectorAll('.payOpt').forEach(function(e){e.classList.remove('sel')}); document.getElementById('opt'+(t==='half'?'Half':'Full')).classList.add('sel'); }
-function setPin(who, lat, lng){
-  var link="https://www.google.com/maps/search/?api=1&query="+lat+","+lng;
-  if(who==='client'){ clientLat=lat; clientLng=lng; clientMapsLink=link; document.getElementById('clientPin').innerHTML="✅ Client Pin: "+lat.toFixed(6)+", "+lng.toFixed(6)+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
-  else{ delLat=lat; delLng=lng; delMapsLink=link; document.getElementById('delPin').innerHTML="✅ Delivery Pin SAVED: "+lat.toFixed(6)+", "+lng.toFixed(6)+" <a href='"+link+"' target='_blank'>[Open Maps]</a>"; }
+async function loadDeliveryPresets(){
+  try{var d=await db.collection('settings').doc('deliveryPresets').get(); if(d.exists&&d.data().regions&&d.data().regions.length) deliveryPresets=d.data(); else deliveryPresets=defaultPresets;}catch(e){deliveryPresets=defaultPresets;}
+  var sel=document.getElementById('delRegion'); sel.innerHTML='<option value="">— Pick Region —</option>'+deliveryPresets.regions.map(function(r){return '<option value="'+r.region+'">'+r.region+'</option>';}).join('');
 }
-function initClientMap(){
-  if(clientMap) return;
-  clientMap=L.map('clientMap').setView([0.3476,32.5825],13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(clientMap);
-  clientMap.on('click', function(e){
-    if(clientMarker) clientMap.removeLayer(clientMarker);
-    clientMarker=L.marker([e.latlng.lat,e.latlng.lng],{draggable:true}).addTo(clientMap);
-    clientMarker.on('dragend', function(){ var p=clientMarker.getLatLng(); setPin('client',p.lat,p.lng); });
-    setPin('client',e.latlng.lat,e.latlng.lng);
-  });
+function onRegionChange(){ curRegion=document.getElementById('delRegion').value; var reg=deliveryPresets.regions.find(function(r){return r.region===curRegion}); var areaSel=document.getElementById('delArea'); if(!reg){areaSel.innerHTML='<option value="">— Pick Area First —</option>';return;} areaSel.innerHTML='<option value="">— Pick Area —</option>'+reg.areas.map(function(a){return '<option value="'+a.area+'">'+a.area+(a.free?' — FREE Delivery':' — UGX '+Number(a.fee||0).toLocaleString())+'</option>';}).join(''); curArea=''; curDelFee=0; curDelFeePending=true; render(); }
+function onAreaChange(){
+  curArea=document.getElementById('delArea').value; var reg=deliveryPresets.regions.find(function(r){return r.region===curRegion}); if(!reg) return; var ar=reg.areas.find(function(a){return a.area===curArea}); if(!ar){curDelFee=0;curDelFeePending=true;return;}
+  if(ar.free){curDelFee=0;curDelFeePending=false; document.getElementById('delFeeBox').innerHTML='✅ <b>FREE Delivery</b> for '+curRegion+' → '+curArea; document.getElementById('contactEEBox').style.display='none';}
+  else {curDelFee=Number(ar.fee||0); curDelFeePending=false; document.getElementById('delFeeBox').innerHTML='🚚 Delivery Fee for '+curRegion+' → '+curArea+': <b>UGX '+curDelFee.toLocaleString()+'</b>'; document.getElementById('contactEEBox').style.display='none';}
+  if(curDelFee===0&&!ar.free){document.getElementById('contactEEBox').style.display='block'; curDelFeePending=true;}
+  render(); initMainMap();
 }
-function initDelMap(){
-  if(delMap){ setTimeout(function(){ delMap.invalidateSize(); },200); return; }
-  delMap=L.map('delMap').setView([0.3476,32.5825],13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(delMap);
-  delMap.on('click', function(e){
-    if(delMarker) delMap.removeLayer(delMarker);
-    delMarker=L.marker([e.latlng.lat,e.latlng.lng],{draggable:true}).addTo(delMap);
-    delMarker.on('dragend', function(){ var p=delMarker.getLatLng(); setPin('del',p.lat,p.lng); });
-    setPin('del',e.latlng.lat,e.latlng.lng);
-  });
-  setTimeout(function(){ delMap.invalidateSize(); },200);
+function setPin(lat,lng,askSave){
+  clientLat=lat; clientLng=lng; clientMapsLink="https://www.google.com/maps/search/?api=1&query="+lat+","+lng;
+  document.getElementById('clientPin').innerHTML="✅ Pin: "+lat.toFixed(6)+", "+lng.toFixed(6)+" <a href='"+clientMapsLink+"' target='_blank'>[Open Maps]</a>";
+  reverseGeocode(lat,lng);
+  if(askSave!==false && !pinSaveAsked){pinSaveAsked=true; if(confirm("Allow EE to save this pin for next time?\nOK = Save pin\nCancel = Don't save")){try{localStorage.setItem('ee_saved_pin',JSON.stringify({lat:lat,lng:lng}));}catch(e){}}}
 }
-function centerMap(who){ var m=who==='client'?clientMap:delMap; if(m) m.setView([0.3476,32.5825],13); }
-function useMyLocation(who){
+async function reverseGeocode(lat,lng){ try{var r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng,{headers:{'Accept':'application/json'}}); var j=await r.json(); if(j.display_name) document.getElementById('placeName').innerText='📍 Near: '+j.display_name;}catch(e){document.getElementById('placeName').innerText='📍 Pin dropped — Admin will see exact location on map.';} }
+function initMainMap(){
+  if(mainMap){setTimeout(function(){mainMap.invalidateSize();},200);return;}
+  mainMap=L.map('mainMap').setView([0.3476,32.5825],13);
+  osmLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mainMap);
+  googleLayer=L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',{maxZoom:19,attribution:'© Google Maps'});
+  mainMap.on('click',function(e){ if(mainMarker) mainMap.removeLayer(mainMarker); mainMarker=L.marker([e.latlng.lat,e.latlng.lng],{draggable:true}).addTo(mainMap); mainMarker.on('dragend',function(){var p=mainMarker.getLatLng(); setPin(p.lat,p.lng);}); setPin(e.latlng.lat,e.latlng.lng); });
+  // Saved pin — ask first
+  try{var saved=JSON.parse(localStorage.getItem('ee_saved_pin')||'null'); if(saved&&saved.lat){ if(confirm("Use your saved pin from last time?\nOK = Use saved pin\nCancel = Pick new pin")){ mainMap.setView([saved.lat,saved.lng],16); mainMarker=L.marker([saved.lat,saved.lng],{draggable:true}).addTo(mainMap); mainMarker.on('dragend',function(){var p=mainMarker.getLatLng(); setPin(p.lat,p.lng,false);}); setPin(saved.lat,saved.lng,false); } }}catch(e){}
+}
+function switchMap(mode){ mapMode=mode; if(!mainMap) initMainMap(); if(mode==='google'){ if(osmLayer) mainMap.removeLayer(osmLayer); if(googleLayer) googleLayer.addTo(mainMap); } else { if(googleLayer) mainMap.removeLayer(googleLayer); if(osmLayer) osmLayer.addTo(mainMap); } }
+function centerMap(){ if(mainMap) mainMap.setView([0.3476,32.5825],13); }
+function useMyLocation(){
   if(!navigator.geolocation) return alert("Enable location");
   navigator.geolocation.getCurrentPosition(function(p){
     var lat=p.coords.latitude, lng=p.coords.longitude;
-    if(who==='client'){
-      setPin('client',lat,lng);
-      if(clientMap){ clientMap.setView([lat,lng],16); if(clientMarker) clientMap.removeLayer(clientMarker); clientMarker=L.marker([lat,lng],{draggable:true}).addTo(clientMap); clientMarker.on('dragend',function(){ var q=clientMarker.getLatLng(); setPin('client',q.lat,q.lng); }); }
-    } else {
-      setPin('del',lat,lng);
-      if(!delMap) initDelMap();
-      if(delMap){ delMap.setView([lat,lng],16); if(delMarker) delMap.removeLayer(delMarker); delMarker=L.marker([lat,lng],{draggable:true}).addTo(delMap); delMarker.on('dragend',function(){ var q=delMarker.getLatLng(); setPin('del',q.lat,q.lng); }); }
-    }
+    if(!mainMap) initMainMap();
+    mainMap.setView([lat,lng],16); if(mainMarker) mainMap.removeLayer(mainMarker); mainMarker=L.marker([lat,lng],{draggable:true}).addTo(mainMap); mainMarker.on('dragend',function(){var q=mainMarker.getLatLng(); setPin(q.lat,q.lng);});
+    setPin(lat,lng);
   },function(){ alert("Could not get GPS. Tap on the map to drop pin instead."); });
-}
-function parseLatLngFromText(t){ if(!t) return null; var m=t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/); if(m) return {lat:parseFloat(m[1]),lng:parseFloat(m[2])}; return null; }
-async function parseMapsLink(who){
-  var raw=document.getElementById('delMapsLink').value.trim(); if(!raw) return false;
-  var d=parseLatLngFromText(raw); if(d){ setPin(who,d.lat,d.lng); return true; }
-  alert("That link is a short goo.gl link - it has no pin inside. Please just TAP ON THE MAP above - it is easier, no link needed.");
-  return false;
 }
 function mapsLink(lat,lng){ if(!lat||!lng) return ""; return "https://www.google.com/maps/search/?api=1&query="+lat+","+lng; }
 function sendDoubleNotification(order){
-  var msg="🔔 NEW EE ORDER #"+order.code+"\n👤 "+order.name+" 📱 "+order.phone+"\n🛒 "+order.product+"\n💰 Total: UGX "+order.price.toLocaleString()+" | Pay Now: UGX "+order.payNow.toLocaleString()+" | Balance: UGX "+order.balance.toLocaleString()+"\n💳 Type: "+(order.payType==='half'?'Pay HALF Now':'Pay FULL Now')+"\n📍 Address: "+order.address+"\n📍 Client Pin: "+(order.clientMapsLink||'No pin')+"\n📍 Delivery: "+(order.useDifferentDelivery?order.deliveryAddress+' | ':'Same as client | ')+(order.deliveryMapsLink||order.clientMapsLink||'No pin')+"\n📝 Note: "+(order.note||'-')+"\n💳 Payment: Manual - Txn ID: "+(order.txnId||'Not yet submitted')+"\n⚠️ Refund: Product price only, delivery NOT refunded.\n✅ Agreed: Yes";
+  var msg="🔔 NEW EE ORDER #"+order.code+"\n👤 "+order.name+" 📱 "+order.phone+"\n🛒 "+order.product+"\n💰 Products: UGX "+order.price.toLocaleString()+" | Delivery: UGX "+(order.deliveryFee||0).toLocaleString()+" | Grand: UGX "+order.total.toLocaleString()+" | Pay Now: UGX "+order.payNow.toLocaleString()+" | Balance: UGX "+order.balance.toLocaleString()+"\n💳 Type: "+(order.payType==='half'?'Pay HALF Now':'Pay FULL Now')+"\n📍 Region: "+(order.deliveryRegion||'')+" → Area: "+(order.deliveryArea||'')+"\n📍 Address: "+order.address+"\n📍 Pin: "+(order.clientMapsLink||'No pin')+" • Place: "+(order.placeName||'')+"\n📍 Delivery: "+(order.useDifferentDelivery?order.deliveryAddress+' | ':'Same as client | ')+(order.deliveryMapsLink||order.clientMapsLink||'No pin')+"\n📝 Note: "+(order.note||'-')+"\n💳 Payment: Manual - Txn ID: "+(order.txnId||'Not yet submitted')+"\n⚠️ Refund: If cancel before shipping, Product + Delivery refunded. If shipping started, Product only.\n✅ Agreed: Yes";
   window.open("https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(msg), "_blank");
 }
 async function checkout(){
   var name=document.getElementById('name').value.trim(), phone=document.getElementById('phone').value.trim(), addr=document.getElementById('address').value.trim();
   if(!cart.length) return alert("Cart empty");
   if(!name||!phone||!addr) return alert("Fill Name, Phone, Address");
-  if(!document.getElementById('agreeRefund').checked) return alert("Tick 'I agree — refund is product price only, delivery NOT refunded' before ordering.");
+  if(!curRegion||!curArea) return alert("Pick Region + Area first — delivery fee depends on it.");
+  if(!clientLat) return alert("Drop your pin on the ONE map below — tap map or tap GPS button.");
+  if(!document.getElementById('agreeRefund').checked) return alert("Tick 'I agree — refund as above' before ordering.");
   var useDiff=document.getElementById('diffCheck').checked;
-  if(useDiff && !delLat) return alert("Tap on the Delivery Map to drop your delivery pin first. No link needed - just tap map.");
-  var finalDelLat = useDiff? delLat : clientLat;
-  var finalDelLng = useDiff? delLng : clientLng;
-  var finalDelLink = useDiff? delMapsLink : clientMapsLink;
-  var total=cart.reduce(function(a,i){return a+i.price*i.qty},0);
-  var payNow = payType==='half' ? Math.round(total/2) : total;
-  var balance = total - payNow;
+  var totalProducts=cartTotal(); var grand=grandTotal();
+  var payNow = payType==='half' ? Math.round(grand/2) : grand;
+  var balance = grand - payNow;
   var momo=document.getElementById('momoPhone').value.trim() || phone;
+  var sections=[]; cart.forEach(function(i){if(i.section&&sections.indexOf(i.section)<0) sections.push(i.section);});
+  var section=sections.length===1?sections[0]:(sections.length===0?'ee-shop':'mixed');
   try{
     var doc=await db.collection('orders').add({
       name:name, phone:phone, address:addr, product: cart.map(function(i){return i.name+" x"+i.qty}).join(", "),
-      items: cart, qty: cart.reduce(function(a,i){return a+i.qty},0), total: total, price: total, payNow: payNow, balance: balance, payType: payType,
+      items: cart, qty: cart.reduce(function(a,i){return a+i.qty},0), total: grand, price: totalProducts, productTotal: totalProducts, deliveryFee: curDelFee, deliveryFeePending: curDelFeePending, deliveryRegion: curRegion, deliveryArea: curArea, section: section, sections: sections, archived: false,
+      payNow: payNow, balance: balance, payType: payType,
       paymentStatus: 'Waiting for Manual Payment', status: 'Order Received', note: document.getElementById('note').value,
-      locationLat: clientLat, locationLng: clientLng, clientMapsLink: clientMapsLink,
+      locationLat: clientLat, locationLng: clientLng, clientMapsLink: clientMapsLink, placeName: document.getElementById('placeName').innerText||'',
       useDifferentDelivery: useDiff,
-      deliveryAddress: document.getElementById('delAddress').value, deliveryLat: finalDelLat, deliveryLng: finalDelLng, deliveryMapsLink: finalDelLink,
-      momoPhone: momo, txnId: "", refundPolicy: 'Product price only, delivery NOT refunded', refundAgreed: true, notifiedAdmin: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      deliveryAddress: document.getElementById('delAddress')?document.getElementById('delAddress').value:'', deliveryLat: clientLat, deliveryLng: clientLng, deliveryMapsLink: clientMapsLink,
+      momoPhone: momo, txnId: "", refundPolicy: 'If cancel before shipping (Order Received / Preparing), refund Product + Delivery. If shipping started, refund Product only, Delivery kept.', refundAgreed: true, notifiedAdmin: true, createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     curOrderId=doc.id; curPayAmount=payNow;
     var orderCode=doc.id.slice(-6).toUpperCase();
-    sendDoubleNotification({code:orderCode, name:name, phone:phone, product: cart.map(function(i){return i.name+" x"+i.qty}).join(", "), price: total, payNow: payNow, balance: balance, payType: payType, address: addr, clientMapsLink: clientMapsLink, useDifferentDelivery: useDiff, deliveryAddress: document.getElementById('delAddress').value, deliveryMapsLink: finalDelLink, note: document.getElementById('note').value, txnId: ""});
+    sendDoubleNotification({code:orderCode, name:name, phone:phone, product: cart.map(function(i){return i.name+" x"+i.qty}).join(", "), price: totalProducts, total: grand, deliveryFee: curDelFee, payNow: payNow, balance: balance, payType: payType, address: addr, clientMapsLink: clientMapsLink, placeName: document.getElementById('placeName').innerText||'', useDifferentDelivery: useDiff, deliveryAddress: document.getElementById('delAddress')?document.getElementById('delAddress').value:'', deliveryMapsLink: clientMapsLink, note: document.getElementById('note').value, txnId: "", deliveryRegion: curRegion, deliveryArea: curArea});
     cart=[]; localStorage.setItem('ee_cart','[]'); render();
     document.getElementById('payTitle').innerText = payType==='half' ? "💳 Pay HALF Now - Follow Steps Below" : "💳 Pay FULL Now - Follow Steps Below";
-    document.getElementById('payMsg').innerHTML = "Order <b>#"+orderCode+"</b> created.<br>Pay <b>UGX "+payNow.toLocaleString()+"</b> now, balance <b>UGX "+balance.toLocaleString()+"</b> on delivery.<br>Admin notified in Admin + WhatsApp.<br><span style='color:#d32f2f'><b>Refund: Product price only, delivery NOT refunded.</b></span>";
+    document.getElementById('payMsg').innerHTML = "Order <b>#"+orderCode+"</b> created.<br>Products UGX "+totalProducts.toLocaleString()+" + Delivery UGX "+curDelFee.toLocaleString()+" = Grand <b>UGX "+grand.toLocaleString()+"</b><br>Pay <b>UGX "+payNow.toLocaleString()+"</b> now, balance <b>UGX "+balance.toLocaleString()+"</b> on delivery.<br>Admin notified in Admin + WhatsApp.<br><span style='color:#d32f2f'><b>Refund: Before shipping = Product + Delivery. After shipping starts = Product only.</b></span>";
     document.getElementById('payAmount').innerText="Amount To Pay: UGX "+payNow.toLocaleString();
     document.getElementById('payAmountMTN').innerText="UGX "+payNow.toLocaleString();
     document.getElementById('payAmountAirtel').innerText="UGX "+payNow.toLocaleString();
@@ -216,6 +189,5 @@ async function checkPayment(){
   closePayModal(); window.location.href='my-orders.html';
 }
 function closePayModal(){ document.getElementById('payModal').style.display='none'; }
-render();
-initClientMap();
+render(); loadDeliveryPresets(); initMainMap();
 </script></body></html>
