@@ -291,4 +291,9 @@ async function load(){
   }catch(e){ console.log(e); }
 }
 load();
-</script></body></html>
+</script><script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js'); }
+window.addEventListener('offline', ()=>{ let b=document.getElementById('ee-offline-bar'); if(!b){ b=document.createElement('div'); b.id='ee-offline-bar'; b.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#d32f2f;color:#fff;text-align:center;padding:10px;font-family:Arial;font-size:13px;z-index:9999'; b.innerHTML='📶 Offline — Pages will open, but products need internet. Switch on data to load latest products.'; document.body.appendChild(b);} });
+window.addEventListener('online', ()=>{ let b=document.getElementById('ee-offline-bar'); if(b) b.remove(); location.reload(); });
+</script>
+</body></html>
