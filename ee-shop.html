@@ -82,4 +82,9 @@ async function loadFlashTimer(){ try{ var d=await db.collection('settings').doc(
 function tickFlash(){ if(!flashEndTime) return; var diff=flashEndTime-Date.now(); if(diff<=0){ document.getElementById('fD').innerText="00";document.getElementById('fH').innerText="00";document.getElementById('fM').innerText="00";document.getElementById('fS').innerText="00";document.getElementById('flashMsg2').innerText="⚡ Flash Deals Ended - New Deals Coming Soon!"; return; } var d=Math.floor(diff/86400000); var h=Math.floor(diff%86400000/3600000); var m=Math.floor(diff%3600000/60000); var s=Math.floor(diff%60000/1000); document.getElementById('fD').innerText=String(d).padStart(2,'0'); document.getElementById('fH').innerText=String(h).padStart(2,'0'); document.getElementById('fM').innerText=String(m).padStart(2,'0'); document.getElementById('fS').innerText=String(s).padStart(2,'0'); document.getElementById('flashMsg2').innerText="Ends on: "+new Date(flashEndTime).toLocaleString(); }
 loadFlashTimer(); setInterval(tickFlash,1000);
 loadCategories(); updateCartCount(); loadProducts();
-</script></body></html>
+</script><script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js'); }
+window.addEventListener('offline', ()=>{ let b=document.getElementById('ee-offline-bar'); if(!b){ b=document.createElement('div'); b.id='ee-offline-bar'; b.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#d32f2f;color:#fff;text-align:center;padding:10px;font-family:Arial;font-size:13px;z-index:9999'; b.innerHTML='📶 Offline — Pages will open, but products need internet. Switch on data to load latest products.'; document.body.appendChild(b);} });
+window.addEventListener('online', ()=>{ let b=document.getElementById('ee-offline-bar'); if(b) b.remove(); location.reload(); });
+</script>
+</body></html>
