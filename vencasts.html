@@ -28,13 +28,6 @@ body{max-width:560px;margin:0 auto;background:#f2f2f2;font-family:Arial,sans-ser
 .bottomNav a.active{color:#0d2f22;font-weight:800}
 #playerBox{display:none;background:#000;margin:10px;border-radius:12px;overflow:hidden}
 #playerBox video,#playerBox audio,#playerBox iframe{width:100%;display:block}
-/* EE TV FEATURED - ONLY NEW STYLE */
-.eeTVBanner{background:linear-gradient(135deg,#0d2f22,#000);color:#fff;border-radius:14px;padding:14px;text-align:center;cursor:pointer;border:2px solid #c9a227}
-.eeTVBanner .liveBadge{display:inline-block;background:#d32f2f;color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:20px}
-.eeTVBanner h2{margin:8px 0 4px;font-size:20px}
-.eeTVBanner p{margin:0 0 10px;color:#ddd;font-size:12px}
-.eeTVBanner button{background:#c9a227;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:800;font-size:15px;width:100%}
-/* E-DZ PORTRAIT */
 #edzFull{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column}
 #edzFull video{flex:1;width:100%;object-fit:cover;background:#000}
 #edzImage{flex:1;width:100%;object-fit:contain;background:#000;display:none}
@@ -90,14 +83,13 @@ body.dark .cat{color:#aaa}
 <div class="sec"><h2>🎬 All Movies</h2><div class="grid" id="gridAll">Loading...</div></div>
 </div>
 <div id="tab-live" style="display:none">
-<!-- EE TV - INBUILT AT TOP - ONLY NEW SECTION -->
-<div class="sec" style="padding:0;background:transparent"><div class="eeTVBanner" onclick="playEETV()">
-<span class="liveBadge">🔴 LIVE • EE TV</span>
-<h2>📺 EE TV — Live From EE Studio</h2>
-<p>Live shows • Music • Talk • News • Entertainment — from Elisha's Studio</p>
-<button onclick="event.stopPropagation();playEETV()">▶️ Watch EE TV Live Now</button>
-<p style="font-size:11px;margin-top:8px;color:#aaa">If it says Coming Soon, the studio is offline. Go live from the studio to start.</p>
-</div></div>
+<!-- EE TV ONLY - TOP OF ALL TV/RADIO -->
+<div class="sec" style="border:2px solid #c9a227;background:#0d2f22;color:#fff">
+<h2 style="color:#fff">🔴 EE TV - LIVE NOW</h2>
+<p style="font-size:12px;color:#ddd;margin:0 0 10px">Live from EE Studio - Music, Shows, Talk &amp; More</p>
+<button onclick="playEETV()" style="background:#c9a227;color:#000;width:100%;padding:14px;border:0;border-radius:10px;font-weight:800;font-size:16px">▶️ WATCH EE TV LIVE</button>
+<p style="font-size:11px;color:#bbb;text-align:center;margin:8px 0 0">Tap to watch - if it says Coming Soon, Elisha is not live yet</p>
+</div>
 <div class="sec"><h2>📺 Live TV Channels</h2><div class="liveGrid" id="gridLiveTV">Loading Live TV...</div></div>
 <div class="sec"><h2>📻 Live Radio Stations</h2><div class="liveGrid" id="gridRadio">Loading Radio...</div></div>
 <div class="sec"><h2>▶️ YouTube Live</h2><div class="liveGrid" id="gridYT">Loading YouTube Live...</div></div>
@@ -113,9 +105,7 @@ body.dark .cat{color:#aaa}
 <div id="tab-adverts" style="display:none"><div class="sec"><h2>📢 Adverts - EE / Partner</h2><div id="advertsList">Loading Adverts...</div></div></div>
 <div id="tab-eepick" style="display:none"><div class="sec"><h2>⭐ EE Pick + 6 More</h2><div class="grid" id="gridPick">Loading EE Pick...</div></div></div>
 <div class="bottomNav"><a href="index.html">🏠<br>Home</a><a href="xposits.html">🛍️<br>Xposits</a><a href="vencasts.html" class="active">📺<br>Vencasts</a><a href="olebooks.html">📚<br>Ole Books</a><a href="cart.html">🛒<br>Cart</a></div>
-
 <div id="askPortrait"><div class="box"><h2>📱 Full Portrait?</h2><p>Watch E-dz in full portrait, full screen?</p><button onclick="confirmPortrait(true)" style="background:#0d2f22;color:#fff;width:100%;padding:12px;border:0;border-radius:10px">✅ Yes - Full Portrait</button><button onclick="confirmPortrait(false)" style="background:#eee;width:100%;padding:12px;border:0;border-radius:10px;margin-top:8px">Stay Here</button></div></div>
-
 <div id="uploadModal"><div class="box"><h2 style="margin:0">➕ Add Your Video / Image</h2><p style="font-size:12px;color:#666">Public viewing. Video max 6 minutes (360 sec). Image: JPG/PNG.</p>
 <label>Type</label><select id="upType"><option value="video">🎥 Video (max 6 min)</option><option value="image">🖼️ Image</option></select>
 <input id="upTitle" placeholder="Title / Caption *">
@@ -124,7 +114,6 @@ body.dark .cat{color:#aaa}
 <p id="upMsg" style="font-size:12px;color:#c00"></p>
 <button onclick="submitUpload()" style="background:#0d2f22;color:#fff;width:100%;padding:12px;border:0;border-radius:10px">📤 Publish for Public Viewing</button>
 <button onclick="closeUpload()" style="background:#eee;width:100%;padding:12px;border:0;border-radius:10px;margin-top:8px">Cancel</button></div></div>
-
 <div id="ownerProfile">
 <div class="head"><button onclick="closeOwnerProfile()" style="position:absolute;left:10px;top:10px;background:#ffffff22;color:#fff;border:0;border-radius:20px;padding:6px 12px">← Back</button>
 <button onclick="toggleDarkMode()" style="position:absolute;right:10px;top:10px;background:#c9a227;color:#000;border:0;border-radius:20px;padding:6px 12px;font-weight:800">🌙 Dark Mode</button>
@@ -135,7 +124,6 @@ body.dark .cat{color:#aaa}
 <button onclick="backToVideo()" style="background:#c9a227;color:#000;width:100%;padding:14px;border:0;border-radius:10px;font-weight:800;font-size:15px">▶️ ⬅️ Back to Video You Were Watching</button>
 <button onclick="closeOwnerProfile()" style="background:#0d2f22;color:#fff;width:100%;padding:12px;border:0;border-radius:10px;margin-top:8px">Close Profile</button>
 </div></div>
-
 <div id="edzFull">
 <div class="edzTop"><button id="tabFriends" onclick="setEdzFeed('friends',this)">Friends</button><button id="tabFollowing" onclick="setEdzFeed('following',this)">Following</button><button id="tabForYou" class="active" onclick="setEdzFeed('foryou',this)">For You</button></div>
 <button class="edzExit" onclick="closeEdzFull()">✕</button>
@@ -153,11 +141,10 @@ body.dark .cat{color:#aaa}
 <div class="edzActions"><button onclick="nextEdz()" style="background:#ffffff22;color:#fff;width:100%;padding:10px;border:0;border-radius:10px">⬇️ Next Video ⬇️</button></div>
 <div id="commentBox"><div style="display:flex;justify-content:space-between"><b>💬 Comments</b><button onclick="closeComments()" style="width:auto;background:#d32f2f;color:#fff;border:0;border-radius:10px;padding:6px 12px">✕</button></div><div id="commentList" style="margin:10px 0"></div><input id="commentInput" placeholder="Write a comment..."><button onclick="sendComment()" style="background:#0d2f22;color:#fff;width:100%;padding:10px;border:0;border-radius:10px">Send Comment</button></div>
 </div>
-
 <script>
-/* EE TV - PUT YOUR REAL WATCH LINK HERE */
-var EE_TV_HLS = "https://YOUR-RAILWAY-URL/ee-tv/index.m3u8";
-function playEETV(){ playChannel({name:'EE TV - Live From EE Studio', type:'tv', streamUrl: EE_TV_HLS, category:'EE TV'}); }
+/* EE TV ONLY - YOUR WATCH LINK */
+var EE_TV_HLS = "https://mediamtx-production-42e7517c.up.railway.app/ee-tv/index.m3u8";
+function playEETV(){ playChannel({name:'EE TV - LIVE',type:'tv',streamUrl:EE_TV_HLS,category:'EE TV'}); }
 var allMovies=[], heroMovie=null, hls=null, liveArr=[];
 var edzAll=[], edzFeed=[], edzIndex=0, edzMode='foryou', currentUser=null, likedSet={};
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -217,7 +204,7 @@ async function loadEdz(){
     var e=await db.collection('vencasts_clips').limit(50).get(); var arr=[]; e.forEach(function(doc){var c=doc.data(); c._id=doc.id; if(c.status==='approved'||!c.status) arr.push(c)});
     arr.sort(function(a,b){return toMs(b.createdAt)-toMs(a.createdAt)});
     var ads=[]; try{ var adSnap=await db.collection('vencasts_adverts').limit(20).get(); adSnap.forEach(function(doc){var ad=doc.data(); if(ad.active!==false) ads.push(ad)}); }catch(err){}
-    edzAll=[]; var ai=0; arr.forEach(function(c,i){ edzAll.push({kind:'video',data:c}); if((i+1)%10===0 && ads.length){ edzAll.push({kind:'advert',data:ads[ai%ads.length]}); ai++; } });
+    edzAll=[]; var ai=0; arr.forEach(function(c,i){ edzAll.push({kind:'video',data:c}); if((i+1)%10===0 && ads.length){ edzAll.push({kind:'advert',data:ads[ai % ads.length]}); ai++; } });
     var h=''; edzAll.forEach(function(item,idx){ if(item.kind==='advert'){ h+='<div style="background:#fff3e0;border:1px solid #ffcc80;padding:10px;border-radius:12px;margin:8px 0;text-align:center"><small>📢 Sponsored - EE Advert</small><br><b>'+esc(item.data.title||'Advert')+'</b></div>'; } else { var c=item.data; var thumb=c.mediaType==='image' ? '<img src="'+(c.image||c.url||'')+'" style="width:100%;max-height:320px;object-fit:cover">' : '<video src="'+(c.video||c.url||'')" style="width:100%;max-height:320px;background:#000" preload="metadata"></video>'; h+='<div style="background:#000;color:#fff;border-radius:12px;overflow:hidden;margin:8px 0;cursor:pointer" onclick="openEdzFromList('+idx+')">'+thumb+'<div style="padding:10px"><b>'+esc(c.title||'E-dz')+'</b><br><small>👤 '+esc(c.social||c.author||'')+' • ❤️ '+(c.likes||0)+'</small></div></div>'; } });
     document.getElementById('edzList').innerHTML=h||'No E-dz yet';
     buildFeed();
