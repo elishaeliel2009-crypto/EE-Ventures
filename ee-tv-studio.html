@@ -2,81 +2,85 @@
 <title>EE STREAM TV - TV Station Studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#070a12;color:#fff;font-family:Arial}
-header{background:#0a0f1e;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #c9a227}
-.logo{font-weight:900}.logo b{color:#c9a227}.gold{color:#c9a227}
-nav span{margin:0 8px;font-size:12px;opacity:.8}.live{background:#e11d48;padding:6px 12px;border-radius:20px;font-weight:800;font-size:12px}
-.grid{display:grid;grid-template-columns:250px 1fr 1fr 250px;gap:10px;padding:10px}
-.card{background:#111827;border-radius:12px;padding:12px;border:1px solid #263048}
-h3{font-size:12px;margin:0 0 10px;color:#c9a227;letter-spacing:.5px}
-.video{aspect-ratio:16/9;background:#000;border-radius:10px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.video img{width:100%;height:100%;object-fit:cover}
-.tag{position:absolute;left:8px;bottom:8px;background:#e11d48;padding:5px 8px;border-radius:6px;font-size:11px;font-weight:800}
-.tag2{position:absolute;left:8px;bottom:34px;background:#0d4a2e;padding:5px 8px;border-radius:6px;font-size:11px;font-weight:800}
-.top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;font-size:11px;background:rgba(0,0,0,.55);padding:5px;border-radius:6px}
-.row{display:flex;gap:8px;flex-wrap:wrap}button{background:#1f2937;color:#fff;border:1px solid #374151;padding:9px 11px;border-radius:8px;font-weight:700;cursor:pointer}
-button.on{background:#c9a227;color:#000}.big{width:100%;background:#e11d48;padding:13px;font-size:15px}
+header{background:#0a0f1e;padding:10px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #c9a227;position:sticky;top:0;z-index:10}
+.logo{font-weight:900}.gold{color:#c9a227}nav span{margin:0 6px;font-size:12px;opacity:.8}.live{background:#e11d48;padding:6px 10px;border-radius:20px;font-weight:800;font-size:12px}
+.grid{display:grid;grid-template-columns:260px 1fr 1fr 260px;gap:10px;padding:10px}
+.card{background:#111827;border-radius:12px;padding:12px;border:1px solid #263048;margin-bottom:10px}
+h3{font-size:12px;margin:0 0 10px;color:#c9a227}.video{aspect-ratio:16/9;background:#000;border-radius:10px;position:relative;overflow:hidden}
+.video video,.video img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;left:8px;bottom:28px;background:#e11d48;padding:5px 8px;border-radius:6px;font-size:11px;font-weight:800}
+.tag2{position:absolute;left:8px;bottom:52px;background:#0d4a2e;padding:5px 8px;border-radius:6px;font-size:11px}.top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;font-size:11px;background:rgba(0,0,0,.6);padding:5px;border-radius:6px;z-index:2}
+.ticker{position:absolute;left:0;right:0;bottom:0;background:#c9a227;color:#000;padding:6px;font-size:11px;white-space:nowrap;overflow:hidden;z-index:2}
+.row{display:flex;gap:6px;flex-wrap:wrap}button{background:#1f2937;color:#fff;border:1px solid #374151;padding:10px 11px;border-radius:8px;font-weight:700;cursor:pointer}
+button.on{background:#c9a227;color:#000}button.red{background:#e11d48}.big{width:100%;background:#e11d48;padding:13px;font-size:15px}
 input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #374151;background:#0b1220;color:#fff;margin:5px 0}
-.scene{width:31%;aspect-ratio:16/9;background:#1e293b;border-radius:8px;display:flex;align-items:flex-end;padding:6px;font-size:10px;cursor:pointer;border:2px solid transparent}
-.scene.active{border-color:#c9a227}.tick{background:#c9a227;color:#000;padding:7px;border-radius:7px;font-size:12px;margin:5px 0;white-space:nowrap;overflow:hidden}
-.bar{height:8px;background:#333;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#22c55e;width:70%}
-.small{font-size:11px;opacity:.75}.stat{font-size:24px;font-weight:900}
+.scene{width:31%;aspect-ratio:16/9;background:linear-gradient(135deg,#0d4a2e,#111);border-radius:8px;display:flex;align-items:flex-end;padding:6px;font-size:10px;cursor:pointer;border:2px solid transparent}
+.scene.active{border-color:#c9a227;outline:2px solid #c9a227}.small{font-size:11px;opacity:.8}.stat{font-size:24px;font-weight:900}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#c9a227;color:#000;padding:12px 18px;border-radius:10px;font-weight:800;display:none;z-index:99;max-width:90%;text-align:center}
 @media(max-width:900px){.grid{grid-template-columns:1fr}nav{display:none}}
 </style></head><body>
-<header><div class="logo">EE <b>STREAM TV</b> <span style="font-size:11px">TV STATION STUDIO</span></div>
+<header><div class="logo">EE <span class="gold">STREAM TV</span> <span style="font-size:10px">TV STATION STUDIO</span></div>
 <nav><span>Dashboard</span><span>Studio</span><span>Programs</span><span>Media</span><span>Branding</span><span>Reports</span></nav>
-<div><span id="clock">14:32:18</span> <span class="live">● ON AIR</span></div></header>
+<div><span id="clock">14:32:18</span> <span class="live" id="onair">● ON AIR</span></div></header>
 
 <div class="grid">
 <div>
-<div class="card"><h3>BRANDING KIT</h3><div style="text-align:center;font-size:42px;font-weight:900">EE<br><span style="font-size:12px">STREAM TV</span></div>
+<div class="card"><h3>BRANDING KIT <span style="float:right;color:#fff" onclick="toast('Branding Editor opened')">Edit</span></h3>
+<div style="text-align:center;font-size:38px;font-weight:900">EE<br><span style="font-size:12px">STREAM TV</span></div>
 <div class="row"><span style="background:#0f5132;padding:6px;border-radius:5px;font-size:11px">EE Green</span><span style="background:#c9a227;color:#000;padding:6px;border-radius:5px;font-size:11px">Lime Gold</span><span style="background:#0b1220;padding:6px;border-radius:5px;font-size:11px">Midnight</span></div>
-<p class="small">LOWER THIRD</p><input id="lowerName" value="Sarah Namono" oninput="updateLower()"><input id="lowerRole" value="News Anchor" oninput="updateLower()"></div>
+<p class="small">LOWER THIRD</p><input id="lowerName" value="Sarah Namono"><input id="lowerRole" value="News Anchor">
+<button onclick="updateLower()">Apply Lower Third</button></div>
 <div class="card"><h3>MULTI-LANGUAGE TICKER</h3>
-<div class="tick" id="tickEN">EN: Breaking News: Power restored in Kampala CBD...</div>
-<div class="tick" style="background:#0d4a2e;color:#fff">LG: Amakuru: Amasannyalaze gakomeddewo mu Kampala...</div>
-<input id="tickInput" placeholder="Type ticker text" oninput="tickEN.textContent='EN: '+this.value">
-<button onclick="alert('Ticker preview updated')">▶ Preview Ticker</button></div>
+<div style="background:#c9a227;color:#000;padding:7px;border-radius:7px;font-size:12px" id="tickPreview">EN: Breaking News: Power restored in Kampala CBD...</div>
+<input id="tickInput" placeholder="Type ticker text"><button onclick="applyTicker()">▶ Preview Ticker</button></div>
 </div>
 
 <div>
-<div class="card"><h3>PROGRAM - LIVE</h3><div class="video" id="progVideo"><video id="cam" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
-<div class="top"><span>PGM • EE STREAM TV</span><span>00:14:32:08 • 1080p HD</span></div>
-<div class="tag2" id="lowerOut">Sarah Namono • News Anchor</div><div class="tag">LIVE EE NEWS AT TWO</div></div>
-<div class="row" style="margin-top:8px"><button onclick="startCam()">📷 Camera</button><button onclick="startScreen()">🖥 Screen</button><button onclick="goLive()">🔴 Go Live</button><button onclick="stopLive()">⏹ Stop</button></div>
-<p id="status" class="small">Ready. Tap Camera to start.</p></div>
-<div class="card"><h3>ACTIVE SCENES <span style="float:right">6 / 12</span></h3><div class="row" id="scenes">
-<div class="scene active" onclick="pickScene(this,'News Desk')">01 NEWS DESK</div><div class="scene" onclick="pickScene(this,'Studio Cam 2')">02 STUDIO CAM 2</div><div class="scene" onclick="pickScene(this,'Guest Interview')">03 GUEST INTERVIEW</div>
-<div class="scene" onclick="pickScene(this,'Sports')">04 SPORTS</div><div class="scene" onclick="pickScene(this,'Weather')">05 WEATHER</div><div class="scene" onclick="pickScene(this,'Music / Vibes')">06 MUSIC</div></div></div>
-<div class="card"><h3>PROGRAM LINEUP - Today</h3><p class="small">06:00 Good Morning Uganda ✓</p><p class="small">10:00 Tech Talk ✓</p><p class="small"><b style="color:#f87171">12:00 EE News At Two • LIVE</b></p><p class="small">14:00 Sports Arena</p><p class="small">16:00 Culture & Life</p></div>
+<div class="card"><h3>PROGRAM - LIVE</h3><div class="video"><video id="cam" autoplay playsinline muted></video>
+<div class="top"><span>PGM • EE STREAM TV • LIVE</span><span id="pgmTime">00:14:32:08 • 1080p HD</span></div>
+<div class="tag2" id="lowerOut">Sarah Namono • News Anchor</div><div class="tag" id="progTitle">LIVE EE NEWS AT TWO</div>
+<div class="ticker" id="progTicker">EN: Breaking News: Power restored in Kampala CBD...</div></div>
+<div class="row" style="margin-top:8px"><button onclick="startCam()">📷 Camera</button><button onclick="startScreen()">🖥 Screen</button><button onclick="startSample()">🎬 Sample Video</button></div>
+<div class="row"><button onclick="takeBtn('TAKE')">TAKE</button><button onclick="takeBtn('CUT')">CUT</button><button onclick="takeBtn('AUTO')">AUTO</button><button onclick="ftb()">FTB</button></div>
+<p id="status" class="small">Tap Camera. If black, open published link in Chrome.</p></div>
+<div class="card"><h3>ACTIVE SCENES <span style="float:right">6 / 12</span></h3><div class="row">
+<div class="scene active" data-name="News Desk">01 NEWS DESK</div><div class="scene" data-name="Studio Cam 2">02 STUDIO CAM 2</div><div class="scene" data-name="Guest Interview">03 GUEST INTERVIEW</div>
+<div class="scene" data-name="Sports">04 SPORTS</div><div class="scene" data-name="Weather">05 WEATHER</div><div class="scene" data-name="Music / Vibes">06 MUSIC / VIBES</div></div>
+<p class="small">Tap a scene = Preview. Tap TAKE = Make it Program.</p></div>
+<div class="card"><h3>PROGRAM LINEUP - Today</h3><p class="small">06:00 Good Morning Uganda ✓ Aired</p><p class="small">10:00 Tech Talk ✓ Aired</p><p class="small"><b>12:00 EE News At Two • LIVE</b></p><p class="small">14:00 Sports Arena</p><p class="small">16:00 Culture & Life</p></div>
 </div>
 
 <div>
-<div class="card"><h3>PREVIEW - NEXT SCENE</h3><div class="video"><div style="text-align:center"><div style="font-size:22px;font-weight:900">GOOD MORNING<br>UGANDA</div><p class="small">INTERVIEW • Hon. Okello</p></div><div class="top"><span>PVW • SCENE 03</span><span>READY</span></div></div>
-<div class="row" style="margin-top:8px"><button class="on" onclick="take()">CUT</button><button onclick="take()">AUTO</button><button>TRANSITION 0.5s</button></div>
+<div class="card"><h3>PREVIEW - NEXT SCENE</h3><div class="video" style="background:#123"><div style="padding:30px 12px;text-align:center"><div style="font-size:22px;font-weight:900" id="prevTitle">GOOD MORNING UGANDA</div><p class="small" id="prevSub">INTERVIEW • Hon. Okello</p></div><div class="top"><span>PVW • SCENE 03</span><span>READY</span></div></div>
+<div class="row" style="margin-top:8px"><button onclick="takeBtn('CUT')">CUT</button><button onclick="takeBtn('AUTO')">AUTO</button><button onclick="toast('Transition 0.5s applied')">TRANSITION 0.5s</button></div>
 <p class="small">Next: <b id="nextScene">Guest Interview</b></p></div>
-<div class="card"><h3>RUNDOWN - 13 May</h3><p class="small">1. Opening Titles - Done</p><p class="small">2. Top Stories - Done</p><p class="small">3. Live Report - On Air</p><p class="small">4. Interview - 06:00</p><p class="small">5. Weather Update - 04:10</p></div>
-<div class="card"><h3>ADVERT REPORT</h3><div class="stat">UGX 48.6M</div><p class="small">Total Revenue • +32.4% last week</p><div class="bar"><i></i></div><p class="small">Ads Served: 1,248 • CTR: 4.8%</p></div>
+<div class="card"><h3>RUNDOWN - 13 May <button onclick="addRundown()">+ Add Item</button></h3><div id="rundown"><p class="small">1. Opening Titles - Done</p><p class="small">2. Top Stories - Done</p><p class="small">3. Live Report - On Air</p><p class="small">4. Interview - 06:00</p></div></div>
+<div class="card"><h3>ADVERT REPORT</h3><div class="stat">UGX 48.6M</div><p class="small">Total Revenue • +32.4% last week</p><p class="small">Ads Served: 1,248 • CTR: 4.8%</p><button onclick="toast('Advert Report exported as PDF (demo)')">Export Report</button></div>
 </div>
 
 <div>
-<div class="card"><h3>GO LIVE NOW</h3><div class="row"><button onclick="toggle(this,'YouTube')">YouTube ✓</button><button onclick="toggle(this,'Facebook')">Facebook ✓</button><button onclick="toggle(this,'TikTok')">TikTok ✓</button><button onclick="toggle(this,'RTMP')">RTMP ✓</button><button onclick="toggle(this,'Vencasts')">Vencasts ✓</button></div>
-<button class="big" onclick="goLive()">((•)) GO LIVE NOW</button><p class="small">Viewers: <b id="viewers">12,480</b> • +18% • Duration 01:24:32</p></div>
-<div class="card"><h3>HOST & GUEST MANAGEMENT</h3><p class="small">● Sarah Namono - News Anchor - On-Air</p><p class="small">● Hon. Okello - Guest - In Studio</p><p class="small">● Brian Kato - Producer - Standby</p><p class="small">● Grace Achieng - Guest Analyst - Scheduled</p><button onclick="addGuest()">+ Add Guest</button></div>
-<div class="card"><h3>✅ VERIFIED STATION</h3><p class="small">EE Ventures Ltd • Verified for broadcast quality & compliance</p><p class="small"><b>UGANDA • LICENSED</b></p></div>
+<div class="card"><h3>GO LIVE NOW</h3><div class="row" id="plats"><button class="on" onclick="togglePlat(this)">YouTube ✓</button><button class="on" onclick="togglePlat(this)">Facebook ✓</button><button class="on" onclick="togglePlat(this)">TikTok ✓</button><button class="on" onclick="togglePlat(this)">RTMP ✓</button><button class="on" onclick="togglePlat(this)">Vencasts ✓</button></div>
+<button class="big" onclick="goLive()">((•)) GO LIVE NOW</button><button onclick="stopLive()">⏹ Stop Live</button>
+<p class="small">Viewers: <b id="viewers">12,480</b> • +18% • Duration <span id="dur">01:24:32</span></p></div>
+<div class="card"><h3>HOST & GUEST MANAGEMENT <button onclick="addGuest()">+ Add Guest</button></h3><div id="guests"><p class="small">● Sarah Namono - News Anchor - On-Air</p><p class="small">● Hon. Okello - Guest - In Studio</p><p class="small">● Brian Kato - Producer - Standby</p></div><button onclick="toast('Manage People opened')">Manage People</button></div>
+<div class="card"><h3>✅ VERIFIED STATION</h3><p class="small">EE Ventures Ltd • Verified for broadcast quality & compliance</p><button onclick="toast('Certificate: EE Ventures Ltd - UGANDA LICENSED')">View Certificate</button></div>
 </div>
 </div>
-
+<div id="toast"></div>
 <script>
-let stream, live=false, views=12480;
-setInterval(()=>{let d=new Date();clock.textContent=d.toLocaleTimeString()},1000);
-async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});cam.srcObject=stream;status.textContent='Camera ON - Program is live preview'}catch(e){status.textContent='Camera blocked. Open in Chrome and allow camera'}}
-async function startScreen(){try{stream=await navigator.mediaDevices.getDisplayMedia({video:true});cam.srcObject=stream;status.textContent='Screen sharing ON'}catch(e){status.textContent='Screen share cancelled'}}
-function pickScene(el,name){document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));el.classList.add('active');nextScene.textContent=name}
-function take(){status.textContent='TAKE: '+nextScene.textContent+' is now PROGRAM'}
-function updateLower(){lowerOut.textContent=lowerName.value+' • '+lowerRole.value}
-function toggle(btn,name){btn.textContent=btn.textContent.includes('✓')?name:name+' ✓'}
-function addGuest(){let n=prompt('Guest name?');if(n)alert(n+' added. Send them EE Guest Link in v2')}
-function goLive(){live=true;status.textContent='🔴 LIVE ON ALL PLATFORMS - EE STREAM TV';setInterval(()=>{if(live){views+=Math.floor(Math.random()*20);viewers.textContent=views.toLocaleString()}},3000)}
-function stopLive(){live=false;status.textContent='Stream stopped'}
-// Filters
+let stream=null, live=false, views=12480, selected='Guest Interview';
+function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString()},1000);
+async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});document.getElementById('cam').srcObject=stream;document.getElementById('status').textContent='Camera ON - PROGRAM';toast('Camera ON')}catch(e){toast('Camera blocked - Open published link in Chrome and Allow Camera');document.getElementById('status').textContent='Camera blocked: '+e.message}}
+async function startScreen(){try{stream=await navigator.mediaDevices.getDisplayMedia({video:true});document.getElementById('cam').srcObject=stream;toast('Screen Sharing ON')}catch(e){toast('Screen share cancelled')}}
+function startSample(){document.getElementById('cam').srcObject=null;document.getElementById('cam').src='https://www.w3schools.com/html/mov_bbb.mp4';document.getElementById('cam').play();toast('Sample Video playing in PROGRAM')}
+document.querySelectorAll('.scene').forEach(s=>{s.addEventListener('click',()=>{document.querySelectorAll('.scene').forEach(x=>x.classList.remove('active'));s.classList.add('active');selected=s.dataset.name;document.getElementById('nextScene').textContent=selected;document.getElementById('prevTitle').textContent=selected.toUpperCase();document.getElementById('prevSub').textContent='PREVIEW • '+selected;toast('Preview: '+selected)})});
+function takeBtn(mode){document.getElementById('progTitle').textContent='LIVE '+selected.toUpperCase();document.getElementById('status').textContent=mode+' DONE: '+selected+' is now PROGRAM';toast(mode+' - '+selected+' is now LIVE')}
+function ftb(){document.getElementById('cam').srcObject=null;document.getElementById('cam').removeAttribute('src');document.getElementById('progTitle').textContent='FADE TO BLACK';toast('Fade To Black')}
+function updateLower(){document.getElementById('lowerOut').textContent=document.getElementById('lowerName').value+' • '+document.getElementById('lowerRole').value;toast('Lower Third Applied')}
+function applyTicker(){let v=document.getElementById('tickInput').value;if(!v)return toast('Type ticker text first');document.getElementById('tickPreview').textContent='EN: '+v;document.getElementById('progTicker').textContent='EN: '+v;toast('Ticker Updated on PROGRAM')}
+function togglePlat(b){b.classList.toggle('on');b.textContent=b.textContent.includes('✓')?b.textContent.replace(' ✓',''):b.textContent+' ✓';toast(b.textContent)}
+function addGuest(){let n=prompt('Guest name?');if(n){let p=document.createElement('p');p.className='small';p.textContent='● '+n+' - Guest - Scheduled';document.getElementById('guests').appendChild(p);toast(n+' added')}}
+function addRundown(){let n=prompt('Rundown item?');if(n){let p=document.createElement('p');p.className='small';p.textContent=n+' - Queued';document.getElementById('rundown').appendChild(p);toast('Rundown added')}}
+function goLive(){live=true;document.getElementById('onair').textContent='● LIVE NOW';toast('GO LIVE - YouTube + Facebook + TikTok + RTMP + Vencasts');setInterval(()=>{if(live){views+=Math.floor(Math.random()*15);document.getElementById('viewers').textContent=views.toLocaleString()}},3000)}
+function stopLive(){live=false;document.getElementById('onair').textContent='● OFF AIR';toast('Stream Stopped')}
 </script></body></html>
